@@ -14,7 +14,11 @@ npm start
 - http://127.0.0.1:3000/central — console del Centralinista.
 - http://127.0.0.1:3000/player — area giocatore responsive.
 
-Il primo avvio genera demo-credentials.json. Il login seleziona l'area in base al ruolo verificato dal server. Conserva i token con cura.
+Apri `/login` e scegli **Crea stanza** per avviare una partita come host. Il codice casuale viene mostrato nella console Centralinista. Gli altri giocatori aprono lo stesso indirizzo del PC host e inseriscono il codice. Il codice a 9 cifre è selezionato per impostazione predefinita; è disponibile anche quello a 4 cifre.
+
+Per collegare altri dispositivi alla rete locale, trova l'indirizzo IPv4 del PC host con `ipconfig` e fai aprire ai giocatori `http://INDIRIZZO-IP:3000/login` (per esempio `http://192.168.1.20:3000/login`). Tutti devono usare la stessa rete Wi-Fi. Se Windows chiede di consentire Node.js sulla rete privata, consenti l'accesso. Il server ascolta sulle interfacce di rete del PC.
+
+Il primo avvio crea anche una sessione demo in `demo-credentials.json`, utile per prove manuali.
 
 ## Android
 

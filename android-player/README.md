@@ -16,7 +16,7 @@ Avvia il backend dalla cartella principale con `npm start`. Con un emulatore o u
 adb reverse tcp:3000 tcp:3000
 ```
 
-Nell'app debug usa `http://127.0.0.1:3000` e un token giocatore da demo-credentials.json. Il microfono viene richiesto quando si accetta una chiamata. Per un server remoto usa un'origine HTTPS raggiungibile, WSS e TURN per le chiamate su reti differenti.
+Per giocare nella stessa rete Wi-Fi, avvia il server sul PC host e crea una stanza dal browser. Nell'app inserisci l'indirizzo IPv4 del PC (per esempio `http://192.168.1.20:3000`) e il codice stanza. Per un emulatore Android usa `http://10.0.2.2:3000` dopo `adb reverse`. Il microfono viene richiesto quando si accetta una chiamata.
 
 ## Struttura
 

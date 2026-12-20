@@ -7,6 +7,7 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -23,6 +24,7 @@ import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -58,7 +60,7 @@ class MainActivity : Activity() {
     private var pendingMic: PermissionRequest? = null
     private val background = Color.rgb(10, 16, 20)
     private val foreground = Color.rgb(226, 237, 238)
-    private val accent = Color.rgb(140, 222, 176)
+    private val accent = Color.rgb(216, 75, 79)
     private val debug get() = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -70,6 +72,36 @@ class MainActivity : Activity() {
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
+    private fun horrorBanner() = ImageView(this).apply {
+        setImageResource(R.drawable.horror_header)
+        scaleType = ImageView.ScaleType.CENTER_CROP
+        contentDescription = "Illustrazione horror: sagome nella foresta e una figura nell’ombra"
+        background = GradientDrawable().apply { setColor(Color.rgb(20, 17, 20)); cornerRadius = dp(14).toFloat() }
+        clipToOutline = true
+    }
+
+    private fun styleField(field: EditText) {
+        field.textSize = 16f
+        field.setPadding(dp(14), dp(12), dp(14), dp(12))
+        field.background = GradientDrawable().apply {
+            setColor(Color.rgb(24, 24, 29)); cornerRadius = dp(11).toFloat()
+            setStroke(dp(1), Color.rgb(76, 57, 61))
+        }
+    }
+
+    private fun styleButton(button: Button, primary: Boolean = false) {
+        button.isAllCaps = false
+        button.textSize = 15f
+        button.minHeight = dp(52)
+        button.setPadding(dp(16), dp(10), dp(16), dp(10))
+        button.setTextColor(if (primary) Color.WHITE else foreground)
+        button.background = GradientDrawable().apply {
+            setColor(if (primary) Color.rgb(166, 42, 51) else Color.rgb(37, 27, 31))
+            cornerRadius = dp(12).toFloat()
+            setStroke(dp(1), if (primary) Color.rgb(232, 111, 105) else Color.rgb(104, 60, 64))
+        }
+    }
+
     private fun showLogin() {
         handler.removeCallbacks(refreshStatus)
         statusText = null
@@ -78,7 +110,7 @@ class MainActivity : Activity() {
         web?.let { it.stopLoading(); it.destroy() }
         web = null
         token = ""
-        val scroll = ScrollView(this).apply { setBackgroundColor(background) }
+        val scroll = ScrollView(this).apply { setBackgroundColor(this@MainActivity.background) }
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(24), dp(44), dp(24), dp(24))
@@ -90,35 +122,32 @@ class MainActivity : Activity() {
             column.addView(this)
         }
         text("LIBERATE / PLAYER", 13f, accent).typeface = Typeface.MONOSPACE
-        text("Accesso giocatore", 32f).typeface = Typeface.DEFAULT_BOLD
-        text("Collegati al server e inserisci il token della partita.", 15f)
+        column.addView(horrorBanner(), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(154)).apply {
+            topMargin = dp(8); bottomMargin = dp(8)
+        })
+        text("Entra nella partita", 30f).typeface = Typeface.DEFAULT_BOLD
+        text("Inserisci l’indirizzo locale dell’host e il codice stanza.", 15f)
         text("Indirizzo del server", 13f, accent)
         val server = EditText(this).apply {
             setSingleLine()
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
-            setTextColor(foreground)
+            setTextColor(this@MainActivity.foreground)
             setHintTextColor(Color.GRAY)
             hint = "https://server.example"
             if (debug) setText("http://127.0.0.1:3000")
         }
+        styleField(server)
         column.addView(server)
-        text("Token di sessione", 13f, accent)
+        text("Codice stanza", 13f, accent)
         val secret = EditText(this).apply {
             setSingleLine()
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
-            setTextColor(foreground); hint = "Incolla il token"
+            inputType = InputType.TYPE_CLASS_NUMBER
+            setTextColor(this@MainActivity.foreground); hint = "Codice di 4 o 9 cifre"
         }
+        styleField(secret)
         column.addView(secret)
-        val show = CheckBox(this).apply {
-            text = "Mostra token"; setTextColor(foreground)
-            setOnCheckedChangeListener { _, checked ->
-                secret.inputType = InputType.TYPE_CLASS_TEXT or if (checked)
-                    InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD else InputType.TYPE_TEXT_VARIATION_PASSWORD
-                secret.setSelection(secret.text.length)
-            }
-        }
-        column.addView(show)
-        val button = Button(this).apply { text = "Accedi"; setTextColor(background); setBackgroundColor(accent) }
+        val button = Button(this).apply { text = "Entra nella stanza" }
+        styleButton(button, true)
         column.addView(button)
         val error = text("", 14f, Color.rgb(255, 170, 160))
         button.setOnClickListener {
@@ -126,27 +155,27 @@ class MainActivity : Activity() {
             val base = try { normalizeOrigin(server.text.toString().trim()) } catch (e: Exception) {
                 error.text = e.message ?: "Indirizzo non valido"; return@setOnClickListener
             }
-            if (value.isEmpty()) { error.text = "Inserisci il token."; return@setOnClickListener }
+            if (value.isEmpty()) { error.text = "Inserisci il codice stanza."; return@setOnClickListener }
             button.isEnabled = false
             error.text = "Connessione in corso…"
             thread {
                 val result = runCatching {
-                    val connection = URL("$base/session").openConnection() as HttpURLConnection
+                    val connection = URL("$base/rooms/join").openConnection() as HttpURLConnection
                     try {
                         connection.connectTimeout = 10000; connection.readTimeout = 10000
                         connection.instanceFollowRedirects = false
-                        connection.setRequestProperty("Authorization", "Bearer $value")
-                        if (connection.responseCode != 200) error("Token non valido o server non disponibile.")
-                        val role = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
-                            .getJSONObject("me").getString("role")
-                        if (role !in listOf("explorer", "impostor")) error("Usa il portale Centralinista per questo token.")
-                        role
+                        connection.requestMethod = "POST"; connection.doOutput = true
+                        connection.setRequestProperty("Content-Type", "application/json")
+                        connection.outputStream.use { it.write(JSONObject().put("code", value).toString().toByteArray(Charsets.UTF_8)) }
+                        if (connection.responseCode != 200) error("Codice non valido o stanza piena.")
+                        val joined = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
+                        Pair(joined.getString("token"), joined.getString("role"))
                     } finally { connection.disconnect() }
                 }
                 runOnUiThread {
                     if (isFinishing || isDestroyed) return@runOnUiThread
                     button.isEnabled = true
-                    result.onSuccess { role -> origin = base; token = value; playerRole = role; showPlayer() }
+                    result.onSuccess { (joinedToken, role) -> origin = base; token = joinedToken; playerRole = role; showPlayer() }
                         .onFailure { error.text = it.message ?: "Connessione fallita." }
                 }
             }
@@ -193,7 +222,9 @@ class MainActivity : Activity() {
         val host = uri.host ?: throw IllegalArgumentException("Indirizzo non valido.")
         require(uri.userInfo == null && uri.query == null && uri.fragment == null &&
             (uri.path.isNullOrEmpty() || uri.path == "/")) { "Inserisci solo l'origine del server." }
-        val local = host in listOf("127.0.0.1", "localhost", "10.0.2.2")
+        val local = host in listOf("127.0.0.1", "localhost", "10.0.2.2") || host.endsWith(".local") ||
+            host.startsWith("192.168.") || host.startsWith("10.") ||
+            (host.startsWith("172.") && host.split('.').getOrNull(1)?.toIntOrNull()?.let { it in 16..31 } == true)
         require(uri.scheme == "https" || (debug && local && uri.scheme == "http")) {
             "Usa HTTPS. In debug HTTP è consentito solo per il server locale."
         }
@@ -254,30 +285,34 @@ class MainActivity : Activity() {
             }
         }
         val page = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setBackgroundColor(background)
+            orientation = LinearLayout.VERTICAL; setBackgroundColor(this@MainActivity.background)
         }
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(12), dp(16), dp(8))
         }
+        header.addView(horrorBanner(), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(110)).apply {
+            bottomMargin = dp(12)
+        })
         header.addView(TextView(this).apply {
             text = "LIBERATE / " + if (playerRole == "impostor") "IMPOSTORE" else "ESPLORATORE"
             setTextColor(accent); typeface = Typeface.MONOSPACE; textSize = 13f
         })
         statusText = TextView(this).apply {
-            text = "Connessione in corso…"; setTextColor(foreground); textSize = 16f
+            text = "Connessione in corso…"; setTextColor(this@MainActivity.foreground); textSize = 16f
         }
         header.addView(statusText)
-        val actions = LinearLayout(this)
-        if (playerRole == "explorer") actions.addView(Button(this).apply {
-            text = "Check-in"; setOnClickListener { gameAction("REQUEST_CHECKIN") }
-        })
-        actions.addView(Button(this).apply {
-            text = "Esci base"; setOnClickListener { gameAction("LEAVE_BASE") }
-        })
-        actions.addView(Button(this).apply {
-            text = "Esci"; setOnClickListener { showLogin() }
-        })
+        val actions = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        fun addAction(label: String, primary: Boolean = false, action: () -> Unit) {
+            val button = Button(this).apply { text = label; setOnClickListener { action() } }
+            styleButton(button, primary)
+            actions.addView(button, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(54)).apply {
+                topMargin = dp(5); bottomMargin = dp(5)
+            })
+        }
+        if (playerRole == "explorer") addAction("Richiedi check-in", true) { gameAction("REQUEST_CHECKIN") }
+        addAction("Esci dalla base") { gameAction("LEAVE_BASE") }
+        addAction("Esci dalla partita") { showLogin() }
         header.addView(actions)
         page.addView(header)
         page.addView(view, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))

@@ -2,20 +2,28 @@ import http from 'node:http';
 import fs from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {WebSocketServer,WebSocket} from 'ws';
-import {openDB,seed,authenticate,execute,snapshot} from './game.js';
+import {openDB,seed,createRoom,joinRoom,authenticate,execute,snapshot} from './game.js';
 import {initWorker,tick} from './worker.js';
 const db=openDB(process.env.DB_PATH||'game.sqlite');initWorker(db);
 if(!db.prepare('SELECT id FROM games LIMIT 1').get()){
  const demo=seed(db);fs.writeFileSync('demo-credentials.json',JSON.stringify(demo,null,2));console.log('Demo tokens saved to demo-credentials.json');
 }
-const assets={'/':'../public/index.html','/login':'../public/index.html','/central':'../public/central.html','/player':'../public/player.html','/login.js':'../public/login.js','/signals.js':'../public/signals.js','/signals.css':'../public/signals.css'};
+const assets={'/':'../public/index.html','/login':'../public/index.html','/central':'../public/central.html','/player':'../public/player.html','/login.js':'../public/login.js','/signals.js':'../public/signals.js','/signals.css':'../public/signals.css','/horror-scene.svg':'../public/horror-scene.svg'};
 const server=http.createServer(async(req,res)=>{
  const send=(code,obj)=>{res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))};
  try{
   const path=new URL(req.url,'http://localhost').pathname;
   if(req.method==='GET'&&assets[path]){
-   const mime=path.endsWith('.js')?'text/javascript':path.endsWith('.css')?'text/css':'text/html; charset=utf-8';
+   const mime=path.endsWith('.js')?'text/javascript':path.endsWith('.css')?'text/css':path.endsWith('.svg')?'image/svg+xml':'text/html; charset=utf-8';
    res.writeHead(200,{'Content-Type':mime});res.end(fs.readFileSync(new URL(assets[path],import.meta.url)));return;
+  }
+  if(req.method==='POST'&&path==='/rooms'){
+   let body='';for await(const chunk of req){body+=chunk;if(body.length>1024)return send(413,{error:'too large'})}
+   const a=JSON.parse(body||'{}');return send(201,createRoom(db,a.digits===4?4:9));
+  }
+  if(req.method==='POST'&&path==='/rooms/join'){
+   let body='';for await(const chunk of req){body+=chunk;if(body.length>1024)return send(413,{error:'too large'})}
+   const a=JSON.parse(body||'{}');return send(200,joinRoom(db,String(a.code||'')));
   }
   const p=authenticate(db,(req.headers.authorization||'').replace(/^Bearer /,''));if(!p)return send(401,{error:'unauthorized'});
   if(req.method==='GET'&&['/state','/session'].includes(path))return send(200,snapshot(db,p.game_id,p.id));
@@ -84,4 +92,4 @@ wss.on('connection',ws=>{
  }catch(e){send(ws,{type:'error',error:e.message})}});
 });
 setInterval(()=>{try{tick(db);broadcast()}catch(e){console.error(e)}},1000).unref();
-server.listen(Number(process.env.PORT||3000),'127.0.0.1',()=>console.log('Console http://127.0.0.1:'+(process.env.PORT||3000)));
+server.listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log('Console http://0.0.0.0:'+(process.env.PORT||3000)));

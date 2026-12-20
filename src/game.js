@@ -16,6 +16,7 @@ export function openDB(path=':memory:'){
  CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT, game_id TEXT NOT NULL REFERENCES games(id), actor TEXT NOT NULL, key TEXT NOT NULL, request_hash TEXT NOT NULL, type TEXT NOT NULL, payload TEXT NOT NULL, result TEXT NOT NULL, created INTEGER NOT NULL, UNIQUE(game_id,actor,key));
  CREATE TABLE IF NOT EXISTS inventory(game_id TEXT NOT NULL, player_id TEXT NOT NULL, item TEXT NOT NULL, quantity INTEGER NOT NULL, PRIMARY KEY(game_id,player_id,item));
  CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY, game_id TEXT NOT NULL, owner TEXT NOT NULL, mime TEXT NOT NULL, data BLOB NOT NULL, created INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS room_codes(code TEXT PRIMARY KEY, game_id TEXT NOT NULL UNIQUE REFERENCES games(id), joined INTEGER NOT NULL DEFAULT 0);
  `);
  return db;
 }
@@ -28,6 +29,24 @@ export function seed(db){
  }
  for(const p of profiles) db.prepare('INSERT INTO entities VALUES(?,?,?,?,?)').run(id,p.id,100,100,Date.now()+10000);
  return {id,tokens};
+}
+export function createRoom(db,digits=9){
+ if(digits!==4&&digits!==9)throw new Error('Scegli un codice di 4 o 9 cifre.');
+ const created=seed(db), hostToken=created.tokens.host;
+ db.prepare("DELETE FROM players WHERE game_id=? AND role<>'host'").run(created.id);
+ let code;
+ do{code=String(Number(randomBytes(4).readUInt32BE(0))%10**digits).padStart(digits,'0')}while(db.prepare('SELECT 1 FROM room_codes WHERE code=?').get(code));
+ db.prepare('INSERT INTO room_codes(code,game_id) VALUES(?,?)').run(code,created.id);
+ return {code,token:hostToken};
+}
+export function joinRoom(db,code){
+ if(typeof code!=='string'||!/^\d{4}(?:\d{5})?$/.test(code))throw new Error('Inserisci il codice di 4 o 9 cifre.');
+ const room=db.prepare('SELECT * FROM room_codes WHERE code=?').get(code);
+ if(!room)throw new Error('Codice stanza non valido.');
+ const role=room.joined===2?'impostor':'explorer', token=randomBytes(24).toString('hex');
+ db.prepare('INSERT INTO players(id,game_id,role,token_hash,inside_base) VALUES(?,?,?,?,0)').run(room.game_id+'-'+randomUUID(),room.game_id,role,hash(token));
+ db.prepare('UPDATE room_codes SET joined=joined+1 WHERE code=?').run(code);
+ return {token,role};
 }
 export function authenticate(db,token){return typeof token==='string'?db.prepare('SELECT * FROM players WHERE token_hash=?').get(hash(token)):undefined}
 export function segmentDistance(ax,ay,bx,by,x,y){

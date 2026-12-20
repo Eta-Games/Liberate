@@ -2,10 +2,25 @@ const $=id=>document.getElementById(id);
 let iceServers=[],socket,session,online=[],call,pc,stream,ice=[],muted=false,lastRoster='',samples=[],pingTimer;
 const labels={SIGNAL_LOST:'Segnale perso',SIGNAL_RESTORED:'Segnale ripristinato',BRIEFING:'Briefing remoto',RETURN_BASE:'Rientro alla base'};
 const roleNames={host:'Centralinista',explorer:'Esploratore',impostor:'Impostore'};
+const roomCode=sessionStorage.getItem('liberateRoomCode');
+if(roomCode&&$('roomInfo')){$('roomInfo').hidden=false;$('roomCodeDisplay').textContent=roomCode;$('copyRoom').onclick=()=>navigator.clipboard?.writeText(roomCode)}
 const nameOf=p=>p?.id?.split('-').at(-1)?.toUpperCase()||'Giocatore';
 function log(text){const row=document.createElement('div');row.className='entry';const t=document.createElement('time');t.textContent=new Date().toLocaleTimeString('it-IT');const s=document.createElement('span');s.textContent=text;row.append(t,s);$('events').prepend(row);while($('events').children.length>100)$('events').lastChild.remove()}
 function send(data){if(socket?.readyState===WebSocket.OPEN){socket.send(JSON.stringify(data));return true}return false}
-function connection(on){$('dot').classList.toggle('on',on);$('status').textContent=on?'Connesso':'Disconnesso';$('disconnect').hidden=!on;$('token').disabled=on;$('login').querySelector('button').hidden=on}
+function connection(on){$('dot').classList.toggle('on',on);$('status').textContent=on?'Connesso':'Disconnesso';$('disconnect').hidden=!on;$('token').disabled=on;$('login').querySelector('button').hidden=on;refreshControls()}
+function refreshControls(){
+ const ready=socket?.readyState===WebSocket.OPEN&&!!session;
+ document.querySelectorAll('[data-game]').forEach(b=>{
+  b.disabled=!ready||!session.me.alive;
+  if(ready&&b.dataset.game==='ADVANCE')b.disabled=!session.me.alive||!['ACT1','ACT2'].includes(session.game.phase);
+  if(ready&&b.dataset.game==='VOTE')b.disabled=!session.me.alive||session.game.phase!=='LAST_MAN_STANDING';
+  if(ready&&b.dataset.game==='REQUEST_CHECKIN')b.disabled=!session.me.alive||session.me.inside_base===1||session.me.pending===1;
+  if(ready&&b.dataset.game==='LEAVE_BASE')b.disabled=!session.me.alive||session.me.inside_base!==1;
+ });
+ if($('pass'))$('pass').disabled=!ready||!session.me.alive||!$('handoff').value;
+ if($('buy')){const costs={'PING-SCAN':3,SQUELCH:2,'LOCK-RELAY':4,'DEAD-DROP':3,'DARK-OPTIC':4,'PATCH-LINK':3};$('buy').disabled=!ready||!session.me.alive||session.game.wallet<costs[$('shopItem').value]}
+ if($('shadowBuy')){const costs={'GHOST-FRAME':2,'NOISE-BLEED':1,'DROP-CALL':2,DELAY:1,'BREACH-NUDGE':3};$('shadowBuy').disabled=!ready||!session.me.alive||session.me.role!=='impostor'||session.game.wallet<costs[$('shadowItem').value]}
+}
 function drawRoster(){
  if(!session)return;
  const key=JSON.stringify([session.me.id,session.me.role,session.players.map(p=>[p.id,p.role,p.alive,p.inside_base]),online]);
@@ -86,12 +101,12 @@ function renderGame(){
  if($('shadowPanel'))$('shadowPanel').hidden=session.me.role!=='impostor';
  if($('playerStatus'))$('playerStatus').textContent=(session.me.alive?'In gioco':'Eliminato')+' · '+(session.me.inside_base?'Dentro la base':'Fuori base');
  const key=JSON.stringify(session.players.map(p=>[p.id,p.role,p.pending,p.inside_base,p.alive]));
- if(key===gameKey)return;gameKey=key;
+ if(key===gameKey){refreshControls();return}gameKey=key;
  if($('handoff')){
   $('handoff').replaceChildren();$('checkins').replaceChildren();
   for(const p of session.players){
    if(p.role==='explorer'&&p.inside_base&&p.alive)$('handoff').add(new Option(nameOf(p),p.id));
-   if(p.pending&&p.role==='explorer'){const b=document.createElement('button');b.textContent='Approva '+nameOf(p);b.onclick=()=>gameAction('APPROVE_CHECKIN',{target:p.id});$('checkins').append(b)}
+   if(p.pending&&p.role==='explorer'){const b=document.createElement('button');b.textContent='Approva '+nameOf(p);b.className='primary';b.disabled=!online.includes(session.me.id);b.onclick=()=>gameAction('APPROVE_CHECKIN',{target:p.id});$('checkins').append(b)}
   }
  }
 }
@@ -99,7 +114,7 @@ async function handle(m){
  if(m.type==='state'){
   const hostPage=location.pathname==='/central';
   if(hostPage!==(m.state.me.role==='host')){location.replace(m.state.me.role==='host'?'/central':'/player');return}
-  session=m.state;renderGame();online=m.online||[];iceServers=m.iceServers||[];drawRoster();return}
+  session=m.state;online=m.online||[];iceServers=m.iceServers||[];renderGame();drawRoster();refreshControls();return}
  if(m.type==='pong'){
   const ms=Math.max(0,Math.round(performance.now()-m.stamp));$('latency').textContent=ms+' ms';samples.push(ms);if(samples.length>18)samples.shift();
   $('graph').replaceChildren(...samples.map(v=>{const b=document.createElement('i');b.style.height=Math.max(4,Math.min(28,v/4))+'px';return b}));return;
@@ -139,9 +154,12 @@ $('login').onsubmit=e=>{e.preventDefault();window.startSession($('token').value.
 $('logout').onclick=()=>{sessionStorage.removeItem('liberateToken');if(socket)socket.close();location.replace('/login')};
 const saved=sessionStorage.getItem('liberateToken');
 if(saved)window.startSession(saved);else if(!location.search.includes('native=1'))location.replace('/login');
-function gameAction(action,payload={}){send({type:'action',key:crypto.randomUUID(),action,payload})}
+function gameAction(action,payload={}){if(!send({type:'action',key:crypto.randomUUID(),action,payload})){log('Azione non inviata · connessione assente');return false}return true}
 document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>gameAction(b.dataset.game));
+if($('handoff'))$('handoff').onchange=refreshControls;
 if($('pass'))$('pass').onclick=()=>gameAction('HANDOFF',{target:$('handoff').value});
+if($('shopItem'))$('shopItem').onchange=refreshControls;
+if($('shadowItem'))$('shadowItem').onchange=refreshControls;
 $('disconnect').onclick=()=>socket?.close();
 $('clear').onclick=()=>$('events').replaceChildren();
 
