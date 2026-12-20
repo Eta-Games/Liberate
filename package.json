@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "funnel": "tailscale funnel 3000"
   },
   "dependencies": {
     "ws": "^8.18.0"
