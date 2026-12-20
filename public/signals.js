@@ -114,7 +114,7 @@ async function handle(m){
  if(m.type==='state'){
   const hostPage=location.pathname==='/central';
   if(hostPage!==(m.state.me.role==='host')){location.replace(m.state.me.role==='host'?'/central':'/player');return}
-  session=m.state;online=m.online||[];iceServers=m.iceServers||[];renderGame();drawRoster();refreshControls();return}
+  session=m.state;online=m.online||[];if(m.iceServers)iceServers=m.iceServers;renderGame();drawRoster();refreshControls();return}
  if(m.type==='pong'){
   const ms=Math.max(0,Math.round(performance.now()-m.stamp));$('latency').textContent=ms+' ms';samples.push(ms);if(samples.length>18)samples.shift();
   $('graph').replaceChildren(...samples.map(v=>{const b=document.createElement('i');b.style.height=Math.max(4,Math.min(28,v/4))+'px';return b}));return;

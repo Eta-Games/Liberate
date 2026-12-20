@@ -4,6 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {WebSocketServer,WebSocket} from 'ws';
 import {openDB,seed,createRoom,joinRoom,authenticate,execute,snapshot} from './game.js';
 import {initWorker,tick} from './worker.js';
+import {createIce} from './ice.js';
 const db=openDB(process.env.DB_PATH||'game.sqlite');initWorker(db);
 if(!db.prepare('SELECT id FROM games LIMIT 1').get()){
  const demo=seed(db);fs.writeFileSync('demo-credentials.json',JSON.stringify(demo,null,2));console.log('Demo tokens saved to demo-credentials.json');
@@ -34,9 +35,9 @@ const server=http.createServer(async(req,res)=>{
   send(404,{error:'not found'});
  }catch(e){send(400,{error:e.message})}
 });
-const wss=new WebSocketServer({noServer:true,maxPayload:16384});
+const wss=new WebSocketServer({noServer:true,maxPayload:16384,perMessageDeflate:false});
 const calls=new Map();
-const iceServers=process.env.ICE_SERVERS_JSON?JSON.parse(process.env.ICE_SERVERS_JSON):[];
+const ice=createIce().start();
 server.on('upgrade',(req,sock,head)=>{if(req.url!=='/ws'){sock.destroy();return}wss.handleUpgrade(req,sock,head,ws=>wss.emit('connection',ws,req))});
 const send=(ws,data)=>{if(ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify(data))};
 function current(ws){return ws.player&&db.prepare('SELECT * FROM players WHERE id=?').get(ws.player.id)}
@@ -46,7 +47,11 @@ function broadcast(){
  const games=new Set([...wss.clients].filter(w=>w.player).map(w=>w.player.game_id));
  for(const g of games){
   const online=[...new Set(peers(g).map(w=>w.player.id))];
-  for(const w of peers(g))send(w,{type:'state',state:snapshot(db,g,w.player.id),online,iceServers});
+  for(const w of peers(g)){
+   const m={type:'state',state:snapshot(db,g,w.player.id),online};
+   if(w.iceVersion!==ice.state.version){m.iceServers=ice.state.servers;w.iceVersion=ice.state.version}
+   send(w,m);
+  }
  }
 }
 function endCall(id,reason){
@@ -79,6 +84,7 @@ function handleSignal(ws,a){
  throw Error('Messaggio non valido');
 }
 wss.on('connection',ws=>{
+ ws.isAlive=true;ws.on('pong',()=>{ws.isAlive=true});
  const timeout=setTimeout(()=>{if(!ws.player)ws.close(1008,'authentication required')},5000);
  ws.on('close',()=>{clearTimeout(timeout);if(ws.player){const c=callFor(ws.player.game_id,ws.player.id);if(c)endCall(c.id,'Connessione interrotta');broadcast()}});
  ws.on('message',raw=>{try{
@@ -91,5 +97,7 @@ wss.on('connection',ws=>{
   handleSignal(ws,a);
  }catch(e){send(ws,{type:'error',error:e.message})}});
 });
+// Heartbeat: scopre in ~5-10 s i telefoni spariti (dati mobili, tunnel) e chiude chiamata e sessione.
+setInterval(()=>{for(const w of wss.clients){if(!w.isAlive){w.terminate();continue}w.isAlive=false;w.ping()}},5000).unref();
 setInterval(()=>{try{tick(db);broadcast()}catch(e){console.error(e)}},1000).unref();
 server.listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log('Console http://0.0.0.0:'+(process.env.PORT||3000)));
