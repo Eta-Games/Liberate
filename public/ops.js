@@ -1,4 +1,4 @@
-import {drawSatellite,drawZone} from '/satmap.js';
+import {drawSatellite,drawZone,toLatLon} from '/satmap.js';
 const $=id=>document.getElementById(id);
 const page=location.pathname.split('/')[2]||'overview';
 const names={overview:'Panoramica',cameras:'Telecamere',evidence:'Tabellone prove',radar:'Radar & utenti',comms:'Comunicazioni'};
@@ -69,7 +69,7 @@ function renderBoard(){
  }
 }
 if(page==='evidence')new ResizeObserver(()=>{boardKey='';renderBoard()}).observe($('board'));
-let satOn=true,inputsSynced=false,scatterKey='',scale=1,pan={x:0,y:0},points=[],mapDrag=null,mapFitted=false;
+let placing=false,satOn=true,inputsSynced=false,scatterKey='',scale=1,pan={x:0,y:0},points=[],mapDrag=null,mapFitted=false;
 const canvas=$('radarCanvas'),ctx=canvas?.getContext('2d');
 function mapSize(){return {w:canvas.clientWidth,h:canvas.clientHeight}}
 function unit(){const {w,h}=mapSize();return Math.min(w,h)/130*scale}
@@ -117,6 +117,9 @@ if(canvas&&page==='radar'){
  canvas.onpointerdown=e=>{mapDrag={x:e.clientX,y:e.clientY,px:pan.x,py:pan.y,moved:false};canvas.setPointerCapture(e.pointerId)};
  canvas.onpointermove=e=>{if(!mapDrag)return;const dx=e.clientX-mapDrag.x,dy=e.clientY-mapDrag.y;if(Math.hypot(dx,dy)>4)mapDrag.moved=true;if(mapDrag.moved){pan.x=mapDrag.px+dx;pan.y=mapDrag.py+dy}};
  canvas.onpointerup=e=>{if(!mapDrag)return;if(!mapDrag.moved){const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+  if(placing){const g=state.game,[wx,wy]=world(x,y),o=toLatLon({lat:g.origin_lat,lon:g.origin_lon,base_x:g.base_x,base_y:g.base_y},wx,wy);
+   placing=false;canvas.style.cursor='';$('placeOrigin').classList.remove('selected');
+   if(confirm('Spostare la base qui ('+o.lat.toFixed(6)+', '+o.lon.toFixed(6)+')?'))action('SET_ORIGIN',{lat:o.lat,lon:o.lon});mapDrag=null;return}
   selected=points.find(p=>Math.hypot(p.sx-x,p.sy-y)<15)||null;selection(selected)
  }mapDrag=null};
  canvas.onpointercancel=()=>mapDrag=null;
@@ -126,11 +129,24 @@ if(canvas&&page==='radar'){
   if(!confirm('Rigenerare token, prop e posizione dei mostri? Le posizioni attuali e i token raccolti vengono azzerati.'))return;
   action('SCATTER',{radius:Number($('scatterRadius').value),tokens:Number($('scatterTokens').value),props:Number($('scatterProps').value)});
  };
+ $('setOriginCoords').onclick=()=>{
+  const m=$('originCoords').value.trim().match(/^(-?\d+(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d+(?:[.,]\d+)?)$/);
+  const lat=m&&Number(m[1].replace(',','.')),lon=m&&Number(m[2].replace(',','.'));
+  if(!m||Math.abs(lat)>89||Math.abs(lon)>180){$('originStatus').textContent='Coordinate non valide: usa il formato 43.7696, 11.2558';return}
+  action('SET_ORIGIN',{lat,lon});$('originCoords').value='';
+ };
+ $('placeOrigin').onclick=()=>{
+  if(!state?.game.origin_set){$('originStatus').textContent='Imposta prima una base con la posizione o le coordinate.';return}
+  placing=!placing;canvas.style.cursor=placing?'crosshair':'';$('placeOrigin').classList.toggle('selected',placing);
+  if(placing)$('originStatus').textContent='Clicca sulla mappa dove vuoi la base.';
+ };
  $('setOrigin').onclick=()=>{
   if(!navigator.geolocation){$('originStatus').textContent='Geolocalizzazione non disponibile';return}
   if(!confirm('Usare la tua posizione attuale come riferimento della base per questa partita?'))return;
   $('originStatus').textContent='Acquisizione posizione…';
-  navigator.geolocation.getCurrentPosition(p=>action('SET_ORIGIN',{lat:p.coords.latitude,lon:p.coords.longitude}),e=>$('originStatus').textContent='Posizione non disponibile: '+e.message,{enableHighAccuracy:true,timeout:15000});
+  navigator.geolocation.getCurrentPosition(p=>{
+   if(p.coords.accuracy>100&&!confirm('Precisione scarsa (±'+Math.round(p.coords.accuracy)+' m): la posizione del PC potrebbe essere sbagliata. Usarla lo stesso? In alternativa incolla le coordinate o clicca sulla mappa.')){$('originStatus').textContent='Posizione scartata (±'+Math.round(p.coords.accuracy)+' m)';return}
+   action('SET_ORIGIN',{lat:p.coords.latitude,lon:p.coords.longitude})},e=>$('originStatus').textContent='Posizione non disponibile: '+e.message,{enableHighAccuracy:true,timeout:15000});
  };
 }
 function fitMap(){
@@ -155,7 +171,8 @@ function selection(p){
 window.addEventListener('liberate:state',e=>{
  state=e.detail.state;online=e.detail.online||[];
  if(page==='evidence')renderBoard();
- if(page==='radar'){$('originStatus').textContent=state.game.origin_set?'Riferimento impostato':'Riferimento non impostato';const key=state.game.radius_m+':'+(state.tokens||[]).map(t=>t.id+t.x+t.y).join();if(!mapFitted||key!==scatterKey){fitMap();mapFitted=true;scatterKey=key}
+ if(page==='radar'){if(!placing){const g=state.game;$('originStatus').textContent=g.origin_set?'Riferimento impostato · '+g.origin_lat.toFixed(5)+', '+g.origin_lon.toFixed(5):'Riferimento non impostato'}
+  const link=$('originLink');link.hidden=!state.game.origin_set;if(state.game.origin_set)link.href='https://www.google.com/maps?q='+state.game.origin_lat+','+state.game.origin_lon;const key=state.game.radius_m+':'+(state.tokens||[]).map(t=>t.id+t.x+t.y).join();if(!mapFitted||key!==scatterKey){fitMap();mapFitted=true;scatterKey=key}
   const tp=state.token_progress||{total:0,collected:0};
   $('scatterStatus').textContent=state.game.radius_m?('Area attiva: raggio '+state.game.radius_m+' m · token raccolti '+tp.collected+'/'+tp.total):(state.game.origin_set?'Area non ancora generata.':'Imposta prima il riferimento GPS.');
   if(state.game.radius_m&&!inputsSynced){inputsSynced=true;$('scatterRadius').value=state.game.radius_m;$('scatterTokens').value=tp.total;$('scatterProps').value=state.props.length}}
