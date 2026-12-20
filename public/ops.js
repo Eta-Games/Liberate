@@ -68,7 +68,7 @@ function renderBoard(){
  }
 }
 if(page==='evidence')new ResizeObserver(()=>{boardKey='';renderBoard()}).observe($('board'));
-let scale=1,pan={x:0,y:0},points=[],mapDrag=null,mapFitted=false;
+let inputsSynced=false,scatterKey='',scale=1,pan={x:0,y:0},points=[],mapDrag=null,mapFitted=false;
 const canvas=$('radarCanvas'),ctx=canvas?.getContext('2d');
 function mapSize(){return {w:canvas.clientWidth,h:canvas.clientHeight}}
 function unit(){const {w,h}=mapSize();return Math.min(w,h)/130*scale}
@@ -78,6 +78,7 @@ function marker(x,y,color,label,kind,id){
  const [sx,sy]=screen(x,y);const {w,h}=mapSize();if(sx<0||sy<0||sx>w||sy>h)return;
  points.push({sx,sy,kind,id,label});ctx.fillStyle=color;ctx.strokeStyle='#0a1112';ctx.lineWidth=2;ctx.beginPath();
  if(kind==='prop'){ctx.moveTo(sx,sy-7);ctx.lineTo(sx+7,sy);ctx.lineTo(sx,sy+7);ctx.lineTo(sx-7,sy);ctx.closePath()}
+ else if(kind==='token'){ctx.rect(sx-5,sy-5,10,10)}
  else if(kind==='entity'){ctx.moveTo(sx,sy-8);ctx.lineTo(sx+8,sy+6);ctx.lineTo(sx-8,sy+6);ctx.closePath()}
  else{ctx.arc(sx,sy,kind==='base'?9:6,0,Math.PI*2)}
  ctx.fill();ctx.stroke();ctx.font='12px system-ui';ctx.fillStyle='#e2e8de';ctx.fillText(label,sx+11,sy+4);
@@ -95,7 +96,9 @@ function drawMap(){
  const grad=ctx.createRadialGradient(ox,oy,0,ox,oy,rad);grad.addColorStop(0,'#5dbe8b20');grad.addColorStop(1,'#5dbe8b00');
  ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(ox,oy);ctx.arc(ox,oy,rad,angle-.28,angle);ctx.closePath();ctx.fill();
  if(!state)return;
+ if(state.game.radius_m){const [bx,by]=screen(state.game.base_x,state.game.base_y);ctx.strokeStyle='#e4b46e66';ctx.setLineDash([6,6]);ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(bx,by,state.game.radius_m*u,0,Math.PI*2);ctx.stroke();ctx.setLineDash([])}
  marker(state.game.base_x,state.game.base_y,'#c7d9d3','Base','base','base');
+ for(const t of state.tokens||[])if(!t.collected_by)marker(t.x,t.y,'#f2d95c',t.id.replace('TOKEN-','T'),'token',t.id);
  for(const p of state.props||[])marker(p.x,p.y,'#e4b46e',p.id,'prop',p.id);
  for(const e of state.entities||[])marker(e.x,e.y,'#f27671',e.id,'entity',e.id);
  for(const p of state.players||[])if(p.alive&&p.gps_at&&Date.now()-p.gps_at<15000&&Number.isFinite(p.x)&&Number.isFinite(p.y))
@@ -113,6 +116,11 @@ if(canvas&&page==='radar'){
  }mapDrag=null};
  canvas.onpointercancel=()=>mapDrag=null;
  canvas.addEventListener('wheel',e=>{e.preventDefault();scale=Math.max(.15,Math.min(5,scale*(e.deltaY>0?.85:1.15)))},{passive:false});
+ $('scatter').onclick=()=>{
+  if(!state?.game.origin_set){$('scatterStatus').textContent='Imposta prima il riferimento GPS.';return}
+  if(!confirm('Rigenerare token, prop e posizione dei mostri? Le posizioni attuali e i token raccolti vengono azzerati.'))return;
+  action('SCATTER',{radius:Number($('scatterRadius').value),tokens:Number($('scatterTokens').value),props:Number($('scatterProps').value)});
+ };
  $('setOrigin').onclick=()=>{
   if(!navigator.geolocation){$('originStatus').textContent='Geolocalizzazione non disponibile';return}
   if(!confirm('Usare la tua posizione attuale come riferimento della base per questa partita?'))return;
@@ -122,7 +130,8 @@ if(canvas&&page==='radar'){
 }
 function fitMap(){
  if(!canvas||!state)return;
- const list=[{x:state.game.base_x,y:state.game.base_y},...(state.props||[]),...(state.entities||[]),
+ const r=state.game.radius_m,bx=state.game.base_x,by=state.game.base_y;
+ const list=[{x:bx,y:by},...(r?[{x:bx-r,y:by-r},{x:bx+r,y:by+r}]:[]),...(state.tokens||[]).filter(t=>!t.collected_by),...(state.props||[]),...(state.entities||[]),
   ...(state.players||[]).filter(p=>p.gps_at&&Date.now()-p.gps_at<15000)];
  const xs=list.map(p=>p.x).filter(Number.isFinite),ys=list.map(p=>p.y).filter(Number.isFinite);
  if(!xs.length)return;
@@ -135,11 +144,14 @@ function selection(p){
  const box=$('mapSelection');if(!box)return;box.replaceChildren();
  if(!p){box.textContent='Seleziona un punto sulla mappa.';return}
  const title=document.createElement('b');title.textContent=p.label;box.append(title);
- const detail=document.createElement('p');detail.textContent={player:'Giocatore con posizione recente',prop:'Oggetto di scena',entity:'Entità simulata',base:'Base di gioco'}[p.kind];box.append(detail);
+ const detail=document.createElement('p');detail.textContent={player:'Giocatore con posizione recente',prop:'Oggetto di scena',token:'Token da raccogliere',entity:'Entità simulata',base:'Base di gioco'}[p.kind];box.append(detail);
  if(p.kind==='player'&&p.id!==state?.me.id){const b=document.createElement('button');b.className='primary';b.textContent='Chiama';b.disabled=!online.includes(p.id);b.onclick=()=>window.liberateCall?.(p.id);box.append(b)}
 }
 window.addEventListener('liberate:state',e=>{
  state=e.detail.state;online=e.detail.online||[];
  if(page==='evidence')renderBoard();
- if(page==='radar'){$('originStatus').textContent=state.game.origin_set?'Riferimento impostato':'Riferimento non impostato';if(!mapFitted){fitMap();mapFitted=true}}
+ if(page==='radar'){$('originStatus').textContent=state.game.origin_set?'Riferimento impostato':'Riferimento non impostato';const key=state.game.radius_m+':'+(state.tokens||[]).map(t=>t.id+t.x+t.y).join();if(!mapFitted||key!==scatterKey){fitMap();mapFitted=true;scatterKey=key}
+  const tp=state.token_progress||{total:0,collected:0};
+  $('scatterStatus').textContent=state.game.radius_m?('Area attiva: raggio '+state.game.radius_m+' m · token raccolti '+tp.collected+'/'+tp.total):(state.game.origin_set?'Area non ancora generata.':'Imposta prima il riferimento GPS.');
+  if(state.game.radius_m&&!inputsSynced){inputsSynced=true;$('scatterRadius').value=state.game.radius_m;$('scatterTokens').value=tp.total;$('scatterProps').value=state.props.length}}
 });

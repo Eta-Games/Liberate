@@ -32,6 +32,16 @@ Il radar è una mappa schematica interattiva con base, prop, entità e posizioni
 
 All'accesso ciascuno sceglie il proprio nome. Il Centralinista può chiamare un giocatore dal radar o dalla rubrica. Su schermo piccolo la chiamata occupa tutta la pagina e offre accettazione, rifiuto e silenziamento. La connessione WebSocket tenta di ripristinarsi dopo interruzioni brevi e WebRTC tenta il recupero del collegamento voce.
 
+## Area di gioco: token, prop e mostri
+
+Nella pagina Radar il Centralinista imposta prima il riferimento GPS (la base), poi sceglie **raggio**, numero di **token** e di **prop** e preme *Spargi token, prop e mostri*. Il backend (azione `SCATTER`) genera punti casuali dentro il cerchio centrato sulla base:
+
+- token e prop: almeno qualche metro dalla base e distanziati tra loro;
+- mostri: nella fascia esterna (dal 40% del raggio in poi), con 10 secondi di tregua prima del primo movimento;
+- ogni nuovo spargimento sostituisce quello precedente e azzera token raccolti e avvisi.
+
+Il giocatore raccoglie un token camminandoci sopra: ogni aggiornamento GPS entro 6 m lo raccoglie, a meno che la precisione dichiarata sia peggiore di 25 m. Il Centralinista vede tutto sul radar (cerchio tratteggiato = raggio); il giocatore vede solo i progressi e i token entro 40 m. Il Centralinista non raccoglie token.
+
 ## Comunicazioni
 
 Il Centralinista può inviare segnali e chiamare un giocatore connesso. L'altra persona accetta la chiamata e autorizza il microfono. WebRTC usa TURN se configurato tramite ICE_SERVERS_JSON. Per accesso remoto servono HTTPS e WSS tramite reverse proxy. Il backend ascolta su loopback.

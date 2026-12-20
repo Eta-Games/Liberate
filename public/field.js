@@ -7,6 +7,14 @@ function stop(){
  if($('gpsToggle'))$('gpsToggle').textContent='Condividi posizione';
  status('Condivisione disattivata');
 }
+function tokenInfo(s){
+ const el=$('tokenStatus');if(!el)return;const tp=s.token_progress;
+ if(!tp||!tp.total){el.textContent='';return}
+ let t='Token raccolti: '+tp.collected+'/'+tp.total;
+ const me=s.me,near=(s.tokens_nearby||[]).map(k=>Math.hypot(k.x-me.x,k.y-me.y)).sort((a,b)=>a-b)[0];
+ if(near!==undefined)t+=' · token vicino a '+Math.round(near)+' m';
+ el.textContent=t;
+}
 if($('gpsToggle')){
  $('gpsToggle').onclick=()=>{
   if(watch!==null){stop();return}
@@ -15,12 +23,12 @@ if($('gpsToggle')){
   status('In attesa del permesso…');
   watch=navigator.geolocation.watchPosition(p=>{
    const now=Date.now();if(now-lastSent<4000)return;
-   if(act('GPS',{lat:p.coords.latitude,lon:p.coords.longitude})){lastSent=now;status('Posizione condivisa con il Centralinista')}
+   if(act('GPS',{lat:p.coords.latitude,lon:p.coords.longitude,accuracy:p.coords.accuracy})){lastSent=now;status('Posizione condivisa con il Centralinista')}
   },e=>{stop();status('GPS non disponibile · '+e.message)},{enableHighAccuracy:true,maximumAge:3000,timeout:15000});
   $('gpsToggle').textContent='Interrompi condivisione';
  };
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&watch!==null)stop()});
- window.addEventListener('liberate:state',e=>{originReady=e.detail.state.game.origin_set;connected=true});
+ window.addEventListener('liberate:state',e=>{originReady=e.detail.state.game.origin_set;connected=true;tokenInfo(e.detail.state)});
  window.addEventListener('liberate:disconnected',()=>{connected=false;if(watch!==null)stop()});
 }
 if($('fieldEvidence'))$('fieldEvidence').onsubmit=e=>{
