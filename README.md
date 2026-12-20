@@ -42,6 +42,10 @@ Nella pagina Radar il Centralinista imposta prima il riferimento GPS (la base), 
 
 Il giocatore raccoglie un token camminandoci sopra: ogni aggiornamento GPS entro 6 m lo raccoglie, a meno che la precisione dichiarata sia peggiore di 25 m. Il Centralinista vede tutto sul radar (cerchio tratteggiato = raggio); il giocatore vede solo i progressi e i token entro 40 m. Il Centralinista non raccoglie token.
 
+### Correzione automatica della base
+
+Il GPS di un PC è spesso impreciso, quello di un telefono molto meno. Se la base è stata impostata con la posizione del PC, durante l'Atto 1 viene corretta dai telefoni **verificati**: giocatori con check-in approvato dal Centralinista che condividono il GPS con precisione dichiarata di 25 m o migliore. Se ce n'è più di uno devono concordare entro 30 m, altrimenti la base non si muove; la posizione risultante è la media pesata sulla precisione. Sotto i 15 m di differenza non succede nulla, per evitare oscillazioni. Token, prop e mostri si spostano insieme alla base. La correzione si ferma con l'Atto 2, si disattiva dalla casella nel pannello Riferimento GPS e non si attiva se la base è stata fissata a mano (coordinate o clic sulla mappa), a meno di riattivarla.
+
 Il radar ha uno sfondo **satellitare** (pulsante *Satellite* per attivarlo o spegnerlo): la zona di gioco è il cerchio giallo, fuori dal quale la mappa è oscurata. Anche la pagina del giocatore mostra una mini-mappa satellitare con la zona, la base, la propria posizione e i token vicini. Le immagini sono tile Esri World Imagery, caricate direttamente dal browser (serve connessione e vale l'attribuzione mostrata in mappa); per un uso intensivo conviene passare a un provider con chiave API cambiando `TILE_URL` in `public/satmap.js`.
 
 ## Comunicazioni

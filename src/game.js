@@ -24,7 +24,7 @@ export function openDB(path=':memory:'){
  CREATE TABLE IF NOT EXISTS room_invites(invite TEXT PRIMARY KEY, game_id TEXT NOT NULL UNIQUE REFERENCES games(id), joined INTEGER NOT NULL DEFAULT 0);
  `);
  const columns=(table)=>db.prepare('PRAGMA table_info('+table+')').all().map(c=>c.name);
- for(const [table,column,definition] of [['players','name','TEXT'],['games','origin_lat','REAL'],['games','origin_lon','REAL'],['games','radius_m','REAL']]){
+ for(const [table,column,definition] of [['players','name','TEXT'],['games','origin_lat','REAL'],['games','origin_lon','REAL'],['games','radius_m','REAL'],['games','origin_auto','INTEGER NOT NULL DEFAULT 1'],['players','lat','REAL'],['players','lon','REAL'],['players','acc','REAL']]){
   if(!columns(table).includes(column))db.exec('ALTER TABLE '+table+' ADD COLUMN '+column+' '+definition);
  }
  for(const g of db.prepare('SELECT id FROM games WHERE radius_m IS NULL').all())ensureProps(db,g.id);
@@ -51,6 +51,26 @@ export function scatterPoints(n,{radius,minR=0,minSep=0,cx=0,cy=0,rng=Math.rando
   pts.push(c);
  }
  return pts;
+}
+const metersBetween=(aLat,aLon,bLat,bLon)=>Math.hypot((bLon-aLon)*Math.PI/180*6371000*Math.cos(aLat*Math.PI/180),(bLat-aLat)*Math.PI/180*6371000);
+// Corregge la base con i telefoni "verificati" (check-in approvato dall'host, precisione dichiarata <= 25 m).
+// Solo in ACT1 e solo se l'host non ha fissato la base a mano.
+function refineOrigin(db,s,g,now){
+ if(!s.origin_auto||s.origin_lat==null||s.phase!=='ACT1')return;
+ const ps=db.prepare("SELECT id,lat,lon,acc FROM players WHERE game_id=? AND role='explorer' AND alive=1 AND inside_base=1 AND lat IS NOT NULL AND acc IS NOT NULL AND acc<=? AND gps_at BETWEEN ? AND ?").all(g,MAX_GPS_ACCURACY_M,now-15000,now);
+ if(!ps.length)return;
+ for(const a of ps)for(const b of ps)if(metersBetween(a.lat,a.lon,b.lat,b.lon)>Math.max(30,a.acc+b.acc))return;
+ let w=0,lat=0,lon=0;
+ for(const q of ps){const k=1/Math.max(3,q.acc)**2;w+=k;lat+=k*q.lat;lon+=k*q.lon}
+ lat/=w;lon/=w;
+ const dist=metersBetween(s.origin_lat,s.origin_lon,lat,lon),best=Math.min(...ps.map(q=>q.acc));
+ if(dist<=Math.max(15,best)||dist>5000)return;
+ const moved={...s,origin_lat:lat,origin_lon:lon};
+ db.prepare('UPDATE games SET origin_lat=?,origin_lon=? WHERE id=?').run(lat,lon,g);
+ for(const q of db.prepare('SELECT id,lat,lon FROM players WHERE game_id=? AND lat IS NOT NULL').all(g)){
+  const c=coordinates(moved,q.lat,q.lon);db.prepare('UPDATE players SET x=?,y=? WHERE id=?').run(c.x,c.y,q.id);
+ }
+ db.prepare('INSERT INTO events(game_id,actor,key,request_hash,type,payload,result,created) VALUES(?,?,?,?,?,?,?,?)').run(g,'system',randomUUID(),'system','ORIGIN_CORRECTED',JSON.stringify({meters:Math.round(dist),players:ps.length}),'{}',now);
 }
 function intIn(value,def,min,max,label){
  const n=value===undefined?def:Number(value);
@@ -141,9 +161,9 @@ export function snapshot(db,g,actor){
  const s=game(db,g), ps=db.prepare('SELECT id,name,role,alive,inside_base,pending,x,y,gps_at FROM players WHERE game_id=?').all(g);
  const me=ps.find(p=>p.id===actor);
  const display=p=>({...p,name:p.name||p.id.split('-').at(-1)});
- const {origin_lat,origin_lon,radius_m,...safeGame}=s;
+ const {origin_lat,origin_lon,radius_m,origin_auto,...safeGame}=s;
  const host=me?.role==='host';
- return {game:{...safeGame,origin_set:origin_lat!=null,...(host?{origin_lat,origin_lon,radius_m}:radius_m&&origin_lat!=null?{zone:{lat:origin_lat,lon:origin_lon,radius:radius_m,base_x:s.base_x,base_y:s.base_y}}:{})},me:me?display(me):null,
+ return {game:{...safeGame,origin_set:origin_lat!=null,...(host?{origin_lat,origin_lon,radius_m,origin_auto}:radius_m&&origin_lat!=null?{zone:{lat:origin_lat,lon:origin_lon,radius:radius_m,base_x:s.base_x,base_y:s.base_y}}:{})},me:me?display(me):null,
  players:host?ps.map(display):ps.map(p=>({id:p.id,name:display(p).name,alive:p.alive,inside_base:p.inside_base,...(p.id===actor?display(p):{})})),
  entities:host?db.prepare('SELECT * FROM entities WHERE game_id=?').all(g):undefined,
  props:host?db.prepare('SELECT id,x,y FROM props WHERE game_id=? ORDER BY id').all(g):undefined,
@@ -184,10 +204,11 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
    case 'SET_ORIGIN':{
     host();const {lat,lon}=payload;
     if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>89||Math.abs(lon)>180)fail('Coordinate non valide.');
-    db.prepare('UPDATE games SET origin_lat=?,origin_lon=? WHERE id=?').run(lat,lon,g);break;
+    db.prepare('UPDATE games SET origin_lat=?,origin_lon=?,origin_auto=? WHERE id=?').run(lat,lon,payload.source==='manual'?0:1,g);break;
    }
+   case 'ORIGIN_AUTO':host();db.prepare('UPDATE games SET origin_auto=? WHERE id=?').run(payload.enabled===true?1:0,g);break;
    case 'SCATTER':{host();extra.scatter=scatter(db,s,payload,now);break}
-   case 'GPS_STOP':db.prepare('UPDATE players SET x=NULL,y=NULL,gps_at=NULL WHERE id=?').run(p.id);break;
+   case 'GPS_STOP':db.prepare('UPDATE players SET x=NULL,y=NULL,gps_at=NULL,lat=NULL,lon=NULL,acc=NULL WHERE id=?').run(p.id);break;
    case 'ADD_EVIDENCE':{
     const title=String(payload.title||'').trim(),description=String(payload.description||'').trim(),category=payload.category||'Osservazione';
     if(title.length<2||title.length>80||description.length>1000||!['Osservazione','Traccia','Evento','Oggetto'].includes(category))fail('Prova non valida.');
@@ -202,7 +223,9 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
    }
    case 'GPS':{
     const {x,y}=payload.lat!==undefined?coordinates(s,payload.lat,payload.lon):payload;if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>1e6||Math.abs(y)>1e6)fail('invalid local coordinates');
-    db.prepare('UPDATE players SET x=?,y=?,gps_at=? WHERE id=?').run(x,y,now,p.id);
+    const raw=payload.lat!==undefined;
+    db.prepare('UPDATE players SET x=?,y=?,gps_at=?,lat=?,lon=?,acc=? WHERE id=?').run(x,y,now,raw?payload.lat:null,raw?payload.lon:null,raw&&Number.isFinite(payload.accuracy)?payload.accuracy:null,p.id);
+    if(raw&&p.role!=='host'&&p.inside_base)refineOrigin(db,s,g,now);
     if(p.role!=='host'&&!(Number.isFinite(payload.accuracy)&&payload.accuracy>MAX_GPS_ACCURACY_M)){
      const hits=db.prepare('SELECT id FROM tokens WHERE game_id=? AND collected_by IS NULL AND (x-?)*(x-?)+(y-?)*(y-?)<=?').all(g,x,x,y,y,TOKEN_RANGE_M*TOKEN_RANGE_M);
      for(const t of hits)db.prepare('UPDATE tokens SET collected_by=?,collected_at=? WHERE game_id=? AND id=?').run(p.id,now,g,t.id);

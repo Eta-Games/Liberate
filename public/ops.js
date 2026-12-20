@@ -119,7 +119,7 @@ if(canvas&&page==='radar'){
  canvas.onpointerup=e=>{if(!mapDrag)return;if(!mapDrag.moved){const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
   if(placing){const g=state.game,[wx,wy]=world(x,y),o=toLatLon({lat:g.origin_lat,lon:g.origin_lon,base_x:g.base_x,base_y:g.base_y},wx,wy);
    placing=false;canvas.style.cursor='';$('placeOrigin').classList.remove('selected');
-   if(confirm('Spostare la base qui ('+o.lat.toFixed(6)+', '+o.lon.toFixed(6)+')?'))action('SET_ORIGIN',{lat:o.lat,lon:o.lon});mapDrag=null;return}
+   if(confirm('Spostare la base qui ('+o.lat.toFixed(6)+', '+o.lon.toFixed(6)+')?'))action('SET_ORIGIN',{lat:o.lat,lon:o.lon,source:'manual'});mapDrag=null;return}
   selected=points.find(p=>Math.hypot(p.sx-x,p.sy-y)<15)||null;selection(selected)
  }mapDrag=null};
  canvas.onpointercancel=()=>mapDrag=null;
@@ -129,11 +129,12 @@ if(canvas&&page==='radar'){
   if(!confirm('Rigenerare token, prop e posizione dei mostri? Le posizioni attuali e i token raccolti vengono azzerati.'))return;
   action('SCATTER',{radius:Number($('scatterRadius').value),tokens:Number($('scatterTokens').value),props:Number($('scatterProps').value)});
  };
+ $('originAuto').onchange=()=>action('ORIGIN_AUTO',{enabled:$('originAuto').checked});
  $('setOriginCoords').onclick=()=>{
   const m=$('originCoords').value.trim().match(/^(-?\d+(?:[.,]\d+)?)\s*[,;\s]\s*(-?\d+(?:[.,]\d+)?)$/);
   const lat=m&&Number(m[1].replace(',','.')),lon=m&&Number(m[2].replace(',','.'));
   if(!m||Math.abs(lat)>89||Math.abs(lon)>180){$('originStatus').textContent='Coordinate non valide: usa il formato 43.7696, 11.2558';return}
-  action('SET_ORIGIN',{lat,lon});$('originCoords').value='';
+  action('SET_ORIGIN',{lat,lon,source:'manual'});$('originCoords').value='';
  };
  $('placeOrigin').onclick=()=>{
   if(!state?.game.origin_set){$('originStatus').textContent='Imposta prima una base con la posizione o le coordinate.';return}
@@ -172,6 +173,9 @@ window.addEventListener('liberate:state',e=>{
  state=e.detail.state;online=e.detail.online||[];
  if(page==='evidence')renderBoard();
  if(page==='radar'){if(!placing){const g=state.game;$('originStatus').textContent=g.origin_set?'Riferimento impostato · '+g.origin_lat.toFixed(5)+', '+g.origin_lon.toFixed(5):'Riferimento non impostato'}
+  $('originAuto').checked=!!state.game.origin_auto;
+  const fix=(state.activity||[]).find(e=>e.type==='ORIGIN_CORRECTED');
+  $('originAutoNote').textContent=fix?'Ultima correzione: base spostata di '+fix.payload.meters+' m con '+fix.payload.players+' telefono/i alle '+new Date(fix.created).toLocaleTimeString('it-IT'):(state.game.origin_auto?'Si attiva quando un giocatore con check-in approvato condivide il GPS con buona precisione, durante l’Atto 1.':'Correzione automatica disattivata.');
   const link=$('originLink');link.hidden=!state.game.origin_set;if(state.game.origin_set)link.href='https://www.google.com/maps?q='+state.game.origin_lat+','+state.game.origin_lon;const key=state.game.radius_m+':'+(state.tokens||[]).map(t=>t.id+t.x+t.y).join();if(!mapFitted||key!==scatterKey){fitMap();mapFitted=true;scatterKey=key}
   const tp=state.token_progress||{total:0,collected:0};
   $('scatterStatus').textContent=state.game.radius_m?('Area attiva: raggio '+state.game.radius_m+' m · token raccolti '+tp.collected+'/'+tp.total):(state.game.origin_set?'Area non ancora generata.':'Imposta prima il riferimento GPS.');

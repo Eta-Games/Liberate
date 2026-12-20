@@ -113,7 +113,7 @@ wss.on('connection',ws=>{
    disconnected.delete(key);if(findPeer(g,id))return;
    const c=callFor(g,id);if(c)endCall(c.id,'Connessione interrotta');
    pendingSignals.delete(key);
-   db.prepare('UPDATE players SET x=NULL,y=NULL,gps_at=NULL WHERE id=?').run(id);
+   db.prepare('UPDATE players SET x=NULL,y=NULL,gps_at=NULL,lat=NULL,lon=NULL,acc=NULL WHERE id=?').run(id);
    broadcast();
   },25000).unref());
   broadcast();
