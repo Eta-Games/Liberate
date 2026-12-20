@@ -3,8 +3,25 @@ let iceServers=[],socket,session,online=[],call,pc,stream,ice=[],muted=false,las
 let retryTimer,retryCount=0,manualClose=false,rtcChain=Promise.resolve(),rtcTimer,restartAttempted=false;
 const labels={SIGNAL_LOST:'Segnale perso',SIGNAL_RESTORED:'Segnale ripristinato',BRIEFING:'Briefing remoto',RETURN_BASE:'Rientro alla base'};
 const roleNames={host:'Centralinista',explorer:'Esploratore',impostor:'Impostore'};
-const roomCode=sessionStorage.getItem('liberateRoomCode');
-if(roomCode&&$('roomInfo')){$('roomInfo').hidden=false;$('roomCodeDisplay').textContent=roomCode;$('copyRoom').onclick=()=>navigator.clipboard?.writeText(roomCode)}
+async function loadInvite(){
+ if(!$('roomInfo'))return;
+ try{
+  const r=await fetch('/invite',{headers:{Authorization:'Bearer '+sessionStorage.getItem('liberateToken')},cache:'no-store'});
+  if(!r.ok)return;const data=await r.json();
+  const local=['localhost','127.0.0.1','[::1]'].includes(location.hostname);
+  const bases=data.publicBase?[data.publicBase.replace(/\/$/,'')]:local&&data.addresses.length?
+   data.addresses.map(ip=>location.protocol+'//'+ip+(location.port?':'+location.port:'')):[location.origin];
+  const select=$('shareAddress');select.replaceChildren(...bases.map(b=>new Option(b,b)));select.hidden=bases.length<2;
+  const update=()=>{$('roomLink').value=select.value+'/join/'+data.invite};select.onchange=update;update();
+  $('roomInfo').hidden=false;
+  $('copyRoom').onclick=async()=>{
+   const input=$('roomLink');try{if(!navigator.clipboard)throw Error();await navigator.clipboard.writeText(input.value)}
+   catch{input.focus();input.select();if(!document.execCommand('copy')){$('copyStatus').textContent='Seleziona e copia il link.';return}}
+   $('copyStatus').textContent='Link copiato.';
+  };
+ }catch{}
+}
+loadInvite();
 const nameOf=p=>p?.name||p?.id?.split('-').at(-1)?.toUpperCase()||'Giocatore';
 function log(text){const row=document.createElement('div');row.className='entry';const t=document.createElement('time');t.textContent=new Date().toLocaleTimeString('it-IT');const s=document.createElement('span');s.textContent=text;row.append(t,s);$('events').prepend(row);while($('events').children.length>100)$('events').lastChild.remove()}
 function send(data){if(socket?.readyState===WebSocket.OPEN){socket.send(JSON.stringify(data));return true}return false}

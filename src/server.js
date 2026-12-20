@@ -1,5 +1,6 @@
 import http from 'node:http';
 import fs from 'node:fs';
+import os from 'node:os';
 import {randomUUID} from 'node:crypto';
 import {WebSocketServer,WebSocket} from 'ws';
 import {openDB,seed,createRoom,joinRoom,authenticate,execute,snapshot} from './game.js';
@@ -14,19 +15,27 @@ const server=http.createServer(async(req,res)=>{
  const send=(code,obj)=>{res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))};
  try{
   const path=new URL(req.url,'http://localhost').pathname;
-  if(req.method==='GET'&&assets[path]){
+  const asset=/^\/join\/[A-Za-z0-9_-]{32}$/.test(path)?'../public/index.html':assets[path];
+  if(req.method==='GET'&&asset){
    const mime=path.endsWith('.js')?'text/javascript':path.endsWith('.css')?'text/css':path.endsWith('.svg')?'image/svg+xml':'text/html; charset=utf-8';
-   res.writeHead(200,{'Content-Type':mime});res.end(fs.readFileSync(new URL(assets[path],import.meta.url)));return;
+   res.writeHead(200,{'Content-Type':mime,'Referrer-Policy':'no-referrer'});res.end(fs.readFileSync(new URL(asset,import.meta.url)));return;
   }
   if(req.method==='POST'&&path==='/rooms'){
    let body='';for await(const chunk of req){body+=chunk;if(body.length>1024)return send(413,{error:'too large'})}
-   const a=JSON.parse(body||'{}');return send(201,createRoom(db,a.digits===4?4:9,a.name||"Centralinista"));
+   const a=JSON.parse(body||'{}');return send(201,createRoom(db,a.name||"Centralinista"));
   }
   if(req.method==='POST'&&path==='/rooms/join'){
    let body='';for await(const chunk of req){body+=chunk;if(body.length>1024)return send(413,{error:'too large'})}
-   const a=JSON.parse(body||'{}');return send(200,joinRoom(db,String(a.code||''),a.name||'Giocatore'));
+   const a=JSON.parse(body||'{}');return send(200,joinRoom(db,a.invite,a.name||'Giocatore'));
   }
   const p=authenticate(db,(req.headers.authorization||'').replace(/^Bearer /,''));if(!p)return send(401,{error:'unauthorized'});
+  if(req.method==='GET'&&path==='/invite'){
+   if(p.role!=='host')return send(403,{error:'Solo il Centralinista può vedere l’invito.'});
+   const room=db.prepare('SELECT invite FROM room_invites WHERE game_id=?').get(p.game_id);
+   if(!room)return send(404,{error:'Invito non disponibile.'});
+   const addresses=Object.values(os.networkInterfaces()).flat().filter(a=>a&&a.family==='IPv4'&&!a.internal).map(a=>a.address);
+   return send(200,{invite:room.invite,publicBase:process.env.PUBLIC_BASE_URL||null,addresses});
+  }
   if(req.method==='GET'&&['/state','/session'].includes(path))return send(200,snapshot(db,p.game_id,p.id));
   if(req.method==='POST'&&path==='/action'){
    let body='';for await(const chunk of req){body+=chunk;if(body.length>16384)return send(413,{error:'too large'})}

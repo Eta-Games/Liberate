@@ -16,7 +16,7 @@ Avvia il backend dalla cartella principale con `npm start`. Con un emulatore o u
 adb reverse tcp:3000 tcp:3000
 ```
 
-Per giocare nella stessa rete Wi-Fi, avvia il server sul PC host e crea una stanza dal browser. Nell'app inserisci l'indirizzo IPv4 del PC (per esempio `http://192.168.1.20:3000`) e il codice stanza. Per un emulatore Android usa `http://10.0.2.2:3000` dopo `adb reverse`. Il microfono viene richiesto quando si accetta una chiamata.
+Avvia il server sul PC host e crea una lobby dal browser. Apri il link ricevuto e scegli **Apri nell’app Android**, oppure incollalo nella schermata di accesso dell’app. Conferma il nome e l’ingresso. In debug è consentito HTTP per indirizzi locali, mentre la versione release richiede HTTPS. Il microfono viene richiesto quando si accetta una chiamata.
 
 ## Struttura
 

@@ -19,12 +19,15 @@ export function openDB(path=':memory:'){
  CREATE TABLE IF NOT EXISTS evidence(id TEXT PRIMARY KEY, game_id TEXT NOT NULL REFERENCES games(id), author TEXT NOT NULL, title TEXT NOT NULL, description TEXT NOT NULL, category TEXT NOT NULL, pinned INTEGER NOT NULL DEFAULT 0, x REAL NOT NULL DEFAULT 0, y REAL NOT NULL DEFAULT 0, created INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS props(game_id TEXT NOT NULL REFERENCES games(id), id TEXT NOT NULL, x REAL NOT NULL, y REAL NOT NULL, PRIMARY KEY(game_id,id));
  CREATE TABLE IF NOT EXISTS room_codes(code TEXT PRIMARY KEY, game_id TEXT NOT NULL UNIQUE REFERENCES games(id), joined INTEGER NOT NULL DEFAULT 0);
+ CREATE TABLE IF NOT EXISTS room_invites(invite TEXT PRIMARY KEY, game_id TEXT NOT NULL UNIQUE REFERENCES games(id), joined INTEGER NOT NULL DEFAULT 0);
  `);
  const columns=(table)=>db.prepare('PRAGMA table_info('+table+')').all().map(c=>c.name);
  for(const [table,column,definition] of [['players','name','TEXT'],['games','origin_lat','REAL'],['games','origin_lon','REAL']]){
   if(!columns(table).includes(column))db.exec('ALTER TABLE '+table+' ADD COLUMN '+column+' '+definition);
  }
  for(const g of db.prepare('SELECT id FROM games').all())ensureProps(db,g.id);
+ for(const r of db.prepare('SELECT game_id,joined FROM room_codes WHERE game_id NOT IN (SELECT game_id FROM room_invites)').all())
+  db.prepare('INSERT INTO room_invites VALUES(?,?,?)').run(randomBytes(24).toString('base64url'),r.game_id,r.joined);
  return db;
 }
 function ensureProps(db,g){
@@ -54,28 +57,26 @@ export function seed(db){
  for(const [i,p] of profiles.entries()) db.prepare('INSERT INTO entities VALUES(?,?,?,?,?)').run(id,p.id,100+i*18,100+(i%3)*22,Date.now()+10000);
  return {id,tokens};
 }
-export function createRoom(db,digits=9,name="Centralinista"){
+export function createRoom(db,name="Centralinista"){
  validName(name);
- if(digits!==4&&digits!==9)throw new Error('Scegli un codice di 4 o 9 cifre.');
  const created=seed(db), hostToken=created.tokens.host;
  setName(db,created.id,created.id+"-host",name);
  db.prepare("DELETE FROM players WHERE game_id=? AND role<>'host'").run(created.id);
- let code;
- do{code=String(Number(randomBytes(4).readUInt32BE(0))%10**digits).padStart(digits,'0')}while(db.prepare('SELECT 1 FROM room_codes WHERE code=?').get(code));
- db.prepare('INSERT INTO room_codes(code,game_id) VALUES(?,?)').run(code,created.id);
- return {code,token:hostToken};
+ const invite=randomBytes(24).toString('base64url');
+ db.prepare('INSERT INTO room_invites(invite,game_id) VALUES(?,?)').run(invite,created.id);
+ return {invite,token:hostToken};
 }
-export function joinRoom(db,code,name="Giocatore"){
+export function joinRoom(db,invite,name="Giocatore"){
  validName(name);
- if(typeof code!=='string'||!/^\d{4}(?:\d{5})?$/.test(code))throw new Error('Inserisci il codice di 4 o 9 cifre.');
- const room=db.prepare('SELECT * FROM room_codes WHERE code=?').get(code);
- if(!room)throw new Error('Codice stanza non valido.');
+ if(typeof invite!=='string'||!/^[A-Za-z0-9_-]{32}$/.test(invite))throw new Error('Link di invito non valido.');
+ const room=db.prepare('SELECT * FROM room_invites WHERE invite=?').get(invite);
+ if(!room)throw new Error('Invito non trovato.');
  const role=room.joined===2?'impostor':'explorer', token=randomBytes(24).toString('hex');
  const id=room.game_id+'-'+randomUUID();
  if(db.prepare('SELECT 1 FROM players WHERE game_id=? AND lower(name)=lower(?)').get(room.game_id,validName(name)))throw new Error('Nome già utilizzato.');
  db.prepare('INSERT INTO players(id,game_id,role,token_hash,inside_base) VALUES(?,?,?,?,0)').run(id,room.game_id,role,hash(token));
  setName(db,room.game_id,id,name);
- db.prepare('UPDATE room_codes SET joined=joined+1 WHERE code=?').run(code);
+ db.prepare('UPDATE room_invites SET joined=joined+1 WHERE invite=?').run(invite);
  return {token,role};
 }
 export function authenticate(db,token){return typeof token==='string'?db.prepare('SELECT * FROM players WHERE token_hash=?').get(hash(token)):undefined}

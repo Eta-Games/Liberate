@@ -14,9 +14,9 @@ npm start
 - http://127.0.0.1:3000/central — console del Centralinista.
 - http://127.0.0.1:3000/player — area giocatore responsive.
 
-Apri `/login` e scegli **Crea stanza** per avviare una partita come host. Il codice casuale viene mostrato nella console Centralinista. Gli altri giocatori aprono lo stesso indirizzo del PC host e inseriscono il codice. Il codice a 9 cifre è selezionato per impostazione predefinita; è disponibile anche quello a 4 cifre.
+Apri `/login` e scegli **Crea lobby come Centralinista**. Nella panoramica copia il link di invito e condividilo con i giocatori. Il link apre la lobby corretta. Al primo accesso il giocatore sceglie il nome, che viene ricordato dal browser per gli inviti successivi.
 
-Per collegare altri dispositivi alla rete locale, trova l'indirizzo IPv4 del PC host con `ipconfig` e fai aprire ai giocatori `http://INDIRIZZO-IP:3000/login` (per esempio `http://192.168.1.20:3000/login`). Tutti devono usare la stessa rete Wi-Fi. Se Windows chiede di consentire Node.js sulla rete privata, consenti l'accesso. Il server ascolta sulle interfacce di rete del PC.
+In rete locale la console propone gli indirizzi IPv4 disponibili. Seleziona quello della rete Wi-Fi prima di copiare il link. Per un server pubblico imposta `PUBLIC_BASE_URL` all'origine HTTPS raggiungibile dai giocatori. Chiunque possieda il link può entrare nella lobby, quindi condividilo solo con i partecipanti. Il link non concede accesso da Centralinista.
 
 Il primo avvio crea anche una sessione demo in `demo-credentials.json`, utile per prove manuali.
 

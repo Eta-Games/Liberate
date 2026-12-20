@@ -139,30 +139,25 @@ class MainActivity : Activity() {
             topMargin = dp(8); bottomMargin = dp(8)
         })
         text("Entra nella partita", 30f).typeface = Typeface.DEFAULT_BOLD
-        text("Inserisci l’indirizzo locale dell’host e il codice stanza.", 15f)
-        text("Indirizzo del server", 13f, accent)
-        val server = EditText(this).apply {
-            setSingleLine()
-            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
-            setTextColor(this@MainActivity.foreground)
-            setHintTextColor(Color.GRAY)
-            hint = "https://server.example"
-            if (debug) setText("http://127.0.0.1:3000")
-        }
-        styleField(server)
-        column.addView(server)
+        text("Incolla il link di invito ricevuto dal Centralinista.", 15f)
         text("Nome visualizzato", 13f, accent)
         val displayName = EditText(this).apply {
             setSingleLine()
             setTextColor(this@MainActivity.foreground); hint = "Scegli il tuo nome"
             filters = arrayOf(android.text.InputFilter.LengthFilter(24))
+            setText(getSharedPreferences("player", MODE_PRIVATE).getString("name", "") ?: "")
         }
         styleField(displayName); column.addView(displayName)
-        text("Codice stanza", 13f, accent)
+        text("Link di invito", 13f, accent)
         val secret = EditText(this).apply {
             setSingleLine()
-            inputType = InputType.TYPE_CLASS_NUMBER
-            setTextColor(this@MainActivity.foreground); hint = "Codice di 4 o 9 cifre"
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_URI
+            setTextColor(this@MainActivity.foreground); hint = "https://host/join/…"
+            val incoming = intent?.data
+            if (incoming?.scheme == "liberate" && incoming.host == "join") {
+                setText(incoming.getQueryParameter("link") ?: "")
+                intent?.setData(null)
+            }
         }
         styleField(secret)
         column.addView(secret)
@@ -174,10 +169,16 @@ class MainActivity : Activity() {
             val value = secret.text.toString().trim()
             val nameValue = displayName.text.toString().trim()
             if (nameValue.length !in 2..24) { error.text = "Inserisci un nome di 2-24 caratteri."; return@setOnClickListener }
-            val base = try { normalizeOrigin(server.text.toString().trim()) } catch (e: Exception) {
+            val link = try { URI(value) } catch (_: Exception) {
+                error.text = "Link di invito non valido."; return@setOnClickListener
+            }
+            val invite = link.rawPath?.let { Regex("^/join/([A-Za-z0-9_-]{32})$").matchEntire(it)?.groupValues?.get(1) }
+            if (invite == null || link.rawQuery != null || link.rawFragment != null || link.rawUserInfo != null) {
+                error.text = "Link di invito non valido."; return@setOnClickListener
+            }
+            val base = try { normalizeOrigin("${link.scheme}://${link.rawAuthority}") } catch (e: Exception) {
                 error.text = e.message ?: "Indirizzo non valido"; return@setOnClickListener
             }
-            if (value.isEmpty()) { error.text = "Inserisci il codice stanza."; return@setOnClickListener }
             button.isEnabled = false
             error.text = "Connessione in corso…"
             thread {
@@ -188,8 +189,8 @@ class MainActivity : Activity() {
                         connection.instanceFollowRedirects = false
                         connection.requestMethod = "POST"; connection.doOutput = true
                         connection.setRequestProperty("Content-Type", "application/json")
-                        connection.outputStream.use { it.write(JSONObject().put("code", value).put("name", nameValue).toString().toByteArray(Charsets.UTF_8)) }
-                        if (connection.responseCode != 200) error("Codice non valido o stanza piena.")
+                        connection.outputStream.use { it.write(JSONObject().put("invite", invite).put("name", nameValue).toString().toByteArray(Charsets.UTF_8)) }
+                        if (connection.responseCode != 200) error("Invito non valido o lobby non disponibile.")
                         val joined = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
                         Pair(joined.getString("token"), joined.getString("role"))
                     } finally { connection.disconnect() }
@@ -197,7 +198,10 @@ class MainActivity : Activity() {
                 runOnUiThread {
                     if (isFinishing || isDestroyed) return@runOnUiThread
                     button.isEnabled = true
-                    result.onSuccess { (joinedToken, role) -> origin = base; token = joinedToken; playerRole = role; showPlayer() }
+                    result.onSuccess { (joinedToken, role) ->
+                        getSharedPreferences("player", MODE_PRIVATE).edit().putString("name", nameValue).apply()
+                        origin = base; token = joinedToken; playerRole = role; showPlayer()
+                    }
                         .onFailure { error.text = it.message ?: "Connessione fallita." }
                 }
             }
