@@ -18,3 +18,8 @@ button,input,select{font:inherit;border:1px solid #51464a;border-radius:10px;bac
 @media(max-width:760px){main{padding:20px 14px 34px}.grid{grid-template-columns:1fr}.metrics{gap:8px}.metric{padding:12px;min-height:94px}.metric strong{font-size:20px}.graph{display:none}.brand .mark{display:grid;width:42px;height:42px}header{flex-wrap:wrap;gap:10px}.connection{margin-left:auto}.player{align-items:flex-start}.actions{width:100%}.actions button,.actions select{flex:1}.auth form{width:100%}.auth input{flex:1;min-width:0}}
 @media(max-width:440px){main{padding-inline:11px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{min-width:0}.game-actions{padding:15px}.game-actions>button,.game-actions>select{width:100%;margin:7px 0 0}.actions button,.actions select{min-width:0}.sectionhead{padding:15px}.entry{padding:11px 14px}footer{gap:8px;align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+@media(max-width:720px){
+ .player-page .callbox,.ops .callbox{position:fixed!important;inset:0!important;width:100%!important;height:100dvh!important;z-index:100!important;margin:0!important;border:0;border-radius:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;background:radial-gradient(ellipse at 50% 20%,#50232a,#100e13 65%)}
+ .callbox[hidden]{display:none!important}.callbox .actions{justify-content:center}.callbox .actions button{min-width:100px}
+}
+[hidden]{display:none!important}

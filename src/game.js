@@ -16,9 +16,32 @@ export function openDB(path=':memory:'){
  CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT, game_id TEXT NOT NULL REFERENCES games(id), actor TEXT NOT NULL, key TEXT NOT NULL, request_hash TEXT NOT NULL, type TEXT NOT NULL, payload TEXT NOT NULL, result TEXT NOT NULL, created INTEGER NOT NULL, UNIQUE(game_id,actor,key));
  CREATE TABLE IF NOT EXISTS inventory(game_id TEXT NOT NULL, player_id TEXT NOT NULL, item TEXT NOT NULL, quantity INTEGER NOT NULL, PRIMARY KEY(game_id,player_id,item));
  CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY, game_id TEXT NOT NULL, owner TEXT NOT NULL, mime TEXT NOT NULL, data BLOB NOT NULL, created INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS evidence(id TEXT PRIMARY KEY, game_id TEXT NOT NULL REFERENCES games(id), author TEXT NOT NULL, title TEXT NOT NULL, description TEXT NOT NULL, category TEXT NOT NULL, pinned INTEGER NOT NULL DEFAULT 0, x REAL NOT NULL DEFAULT 0, y REAL NOT NULL DEFAULT 0, created INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS props(game_id TEXT NOT NULL REFERENCES games(id), id TEXT NOT NULL, x REAL NOT NULL, y REAL NOT NULL, PRIMARY KEY(game_id,id));
  CREATE TABLE IF NOT EXISTS room_codes(code TEXT PRIMARY KEY, game_id TEXT NOT NULL UNIQUE REFERENCES games(id), joined INTEGER NOT NULL DEFAULT 0);
  `);
+ const columns=(table)=>db.prepare('PRAGMA table_info('+table+')').all().map(c=>c.name);
+ for(const [table,column,definition] of [['players','name','TEXT'],['games','origin_lat','REAL'],['games','origin_lon','REAL']]){
+  if(!columns(table).includes(column))db.exec('ALTER TABLE '+table+' ADD COLUMN '+column+' '+definition);
+ }
+ for(const g of db.prepare('SELECT id FROM games').all())ensureProps(db,g.id);
  return db;
+}
+function ensureProps(db,g){
+ const insert=db.prepare('INSERT OR IGNORE INTO props VALUES(?,?,?,?)');
+ const seed=createHash('sha256').update(g).digest();
+ for(let i=0;i<3;i++)insert.run(g,'PROP-0'+(i+1),Math.round((seed[i]/255-.5)*100),Math.round((seed[i+3]/255-.5)*100));
+}
+function validName(value){
+ if(typeof value!=='string')throw new Error('Inserisci un nome.');
+ const n=value.trim().replace(/\s+/g,' ');
+ if(n.length<2||n.length>24||!/^[\p{L}\p{N} _.-]+$/u.test(n))throw new Error('Nome non valido (2-24 caratteri).');
+ return n;
+}
+function setName(db,g,id,value){
+ const n=validName(value);
+ if(db.prepare('SELECT 1 FROM players WHERE game_id=? AND id<>? AND lower(name)=lower(?)').get(g,id,n))throw new Error('Nome già utilizzato.');
+ db.prepare('UPDATE players SET name=? WHERE id=? AND game_id=?').run(n,id,g);
 }
 export function seed(db){
  const id=randomUUID(), tokens={};
@@ -27,24 +50,31 @@ export function seed(db){
   const token=randomBytes(24).toString('hex'); tokens[name]=token;
   db.prepare('INSERT INTO players(id,game_id,role,token_hash,inside_base) VALUES(?,?,?,?,?)').run(id+'-'+name,id,role,hash(token),role==='host'?1:0);
  }
- for(const p of profiles) db.prepare('INSERT INTO entities VALUES(?,?,?,?,?)').run(id,p.id,100,100,Date.now()+10000);
+ ensureProps(db,id);
+ for(const [i,p] of profiles.entries()) db.prepare('INSERT INTO entities VALUES(?,?,?,?,?)').run(id,p.id,100+i*18,100+(i%3)*22,Date.now()+10000);
  return {id,tokens};
 }
-export function createRoom(db,digits=9){
+export function createRoom(db,digits=9,name="Centralinista"){
+ validName(name);
  if(digits!==4&&digits!==9)throw new Error('Scegli un codice di 4 o 9 cifre.');
  const created=seed(db), hostToken=created.tokens.host;
+ setName(db,created.id,created.id+"-host",name);
  db.prepare("DELETE FROM players WHERE game_id=? AND role<>'host'").run(created.id);
  let code;
  do{code=String(Number(randomBytes(4).readUInt32BE(0))%10**digits).padStart(digits,'0')}while(db.prepare('SELECT 1 FROM room_codes WHERE code=?').get(code));
  db.prepare('INSERT INTO room_codes(code,game_id) VALUES(?,?)').run(code,created.id);
  return {code,token:hostToken};
 }
-export function joinRoom(db,code){
+export function joinRoom(db,code,name="Giocatore"){
+ validName(name);
  if(typeof code!=='string'||!/^\d{4}(?:\d{5})?$/.test(code))throw new Error('Inserisci il codice di 4 o 9 cifre.');
  const room=db.prepare('SELECT * FROM room_codes WHERE code=?').get(code);
  if(!room)throw new Error('Codice stanza non valido.');
  const role=room.joined===2?'impostor':'explorer', token=randomBytes(24).toString('hex');
- db.prepare('INSERT INTO players(id,game_id,role,token_hash,inside_base) VALUES(?,?,?,?,0)').run(room.game_id+'-'+randomUUID(),room.game_id,role,hash(token));
+ const id=room.game_id+'-'+randomUUID();
+ if(db.prepare('SELECT 1 FROM players WHERE game_id=? AND lower(name)=lower(?)').get(room.game_id,validName(name)))throw new Error('Nome già utilizzato.');
+ db.prepare('INSERT INTO players(id,game_id,role,token_hash,inside_base) VALUES(?,?,?,?,0)').run(id,room.game_id,role,hash(token));
+ setName(db,room.game_id,id,name);
  db.prepare('UPDATE room_codes SET joined=joined+1 WHERE code=?').run(code);
  return {token,role};
 }
@@ -65,15 +95,31 @@ function settle(db,g,now){
  if(!host?.alive&&!ps.some(p=>p.alive&&p.inside_base&&p.role==='explorer')){
   db.prepare("UPDATE games SET phase='GAME_OVER_WIPE' WHERE id=?").run(g);return;
  }
- if(host?.alive&&!explorers.length&&s.phase!=='LAST_MAN_STANDING'){
+ if(host?.alive&&!explorers.length&&s.phase!=='LAST_MAN_STANDING'&&(ps.some(p=>p.role==='explorer')||s.phase!=='ACT1')){
   db.prepare("UPDATE games SET phase='LAST_MAN_STANDING',vote_deadline=? WHERE id=?").run(now+60000,g);
  }
 }
 export function snapshot(db,g,actor){
- const s=game(db,g), ps=db.prepare('SELECT id,role,alive,inside_base,pending,x,y FROM players WHERE game_id=?').all(g);
+ const s=game(db,g), ps=db.prepare('SELECT id,name,role,alive,inside_base,pending,x,y,gps_at FROM players WHERE game_id=?').all(g);
  const me=ps.find(p=>p.id===actor);
- return {game:s,me,players:me?.role==='host'?ps:ps.map(p=>({id:p.id,alive:p.alive,inside_base:p.inside_base,...(p.id===actor?{role:p.role,x:p.x,y:p.y}: {})})),
- entities:me?.role==='host'?db.prepare('SELECT * FROM entities WHERE game_id=?').all(g):undefined};
+ const display=p=>({...p,name:p.name||p.id.split('-').at(-1)});
+ const {origin_lat,origin_lon,...safeGame}=s;
+ const host=me?.role==='host';
+ return {game:{...safeGame,origin_set:origin_lat!=null,...(host?{origin_lat,origin_lon}:{})},me:me?display(me):null,
+ players:host?ps.map(display):ps.map(p=>({id:p.id,name:display(p).name,alive:p.alive,inside_base:p.inside_base,...(p.id===actor?display(p):{})})),
+ entities:host?db.prepare('SELECT * FROM entities WHERE game_id=?').all(g):undefined,
+ props:host?db.prepare('SELECT id,x,y FROM props WHERE game_id=? ORDER BY id').all(g):undefined,
+ evidence:host?db.prepare('SELECT * FROM evidence WHERE game_id=? ORDER BY created DESC').all(g):db.prepare('SELECT * FROM evidence WHERE game_id=? AND author=? ORDER BY created DESC').all(g,actor),
+ activity:host?db.prepare("SELECT seq,type,payload,created FROM events WHERE game_id=? AND actor='system' ORDER BY seq DESC LIMIT 50").all(g).map(e=>({...e,payload:JSON.parse(e.payload)})):undefined};
+}
+function coordinates(s,lat,lon){
+ if(s.origin_lat==null||s.origin_lon==null)fail('Imposta prima il riferimento GPS.');
+ if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)fail('Coordinate non valide.');
+ const rad=Math.PI/180,R=6371000;
+ const x=(lon-s.origin_lon)*rad*R*Math.cos(s.origin_lat*rad)+s.base_x;
+ const y=(lat-s.origin_lat)*rad*R+s.base_y;
+ if(Math.abs(x)>1e6||Math.abs(y)>1e6)fail('Posizione fuori area.');
+ return {x,y};
 }
 export function execute(db,actor,key,type,payload={},now=Date.now()){
  if(!actor||typeof key!=='string'||!key.length||key.length>120||!payload||typeof payload!=='object')fail('invalid request');
@@ -88,8 +134,27 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
   const host=()=>{if(p.role!=='host')fail('host required')};
   const target=()=>player(db,payload.target,g);
   switch(type){
+   case 'SET_NAME':setName(db,g,p.id,payload.name);break;
+   case 'SET_ORIGIN':{
+    host();const {lat,lon}=payload;
+    if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>89||Math.abs(lon)>180)fail('Coordinate non valide.');
+    db.prepare('UPDATE games SET origin_lat=?,origin_lon=? WHERE id=?').run(lat,lon,g);break;
+   }
+   case 'GPS_STOP':db.prepare('UPDATE players SET x=NULL,y=NULL,gps_at=NULL WHERE id=?').run(p.id);break;
+   case 'ADD_EVIDENCE':{
+    const title=String(payload.title||'').trim(),description=String(payload.description||'').trim(),category=payload.category||'Osservazione';
+    if(title.length<2||title.length>80||description.length>1000||!['Osservazione','Traccia','Evento','Oggetto'].includes(category))fail('Prova non valida.');
+    db.prepare('INSERT INTO evidence VALUES(?,?,?,?,?,?,?,?,?,?)').run(randomUUID(),g,p.id,title,description,category,p.role==='host'?1:0,60+Math.random()*650,45+Math.random()*460,now);break;
+   }
+   case 'PIN_EVIDENCE':case 'MOVE_EVIDENCE':case 'DELETE_EVIDENCE':{
+    host();const e=db.prepare('SELECT * FROM evidence WHERE id=? AND game_id=?').get(payload.id,g);if(!e)fail('Prova non trovata.');
+    if(type==='PIN_EVIDENCE')db.prepare('UPDATE evidence SET pinned=1 WHERE id=?').run(e.id);
+    if(type==='MOVE_EVIDENCE'){if(!Number.isFinite(payload.x)||!Number.isFinite(payload.y))fail('Posizione non valida.');db.prepare('UPDATE evidence SET x=?,y=? WHERE id=?').run(Math.max(0,Math.min(900,payload.x)),Math.max(0,Math.min(650,payload.y)),e.id)}
+    if(type==='DELETE_EVIDENCE')db.prepare('DELETE FROM evidence WHERE id=?').run(e.id);
+    break;
+   }
    case 'GPS':{
-    const {x,y}=payload;if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>1e6||Math.abs(y)>1e6)fail('invalid local coordinates');
+    const {x,y}=payload.lat!==undefined?coordinates(s,payload.lat,payload.lon):payload;if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>1e6||Math.abs(y)>1e6)fail('invalid local coordinates');
     db.prepare('UPDATE players SET x=?,y=?,gps_at=? WHERE id=?').run(x,y,now,p.id);break;
    }
    case 'REQUEST_CHECKIN': if(p.role!=='explorer')fail('explorer required');db.prepare('UPDATE players SET pending=1 WHERE id=?').run(p.id);break;
@@ -118,7 +183,7 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
   settle(db,g,now);
   db.prepare('UPDATE games SET version=version+1 WHERE id=?').run(g);
   const result={ok:true,version:game(db,g).version};
-  db.prepare('INSERT INTO events(game_id,actor,key,request_hash,type,payload,result,created) VALUES(?,?,?,?,?,?,?,?)').run(g,p.id,key,digest,type,JSON.stringify(payload),JSON.stringify(result),now);
+  db.prepare('INSERT INTO events(game_id,actor,key,request_hash,type,payload,result,created) VALUES(?,?,?,?,?,?,?,?)').run(g,p.id,key,digest,type,JSON.stringify(type==='GPS'?{shared:true}:type==='SET_ORIGIN'?{configured:true}:payload),JSON.stringify(result),now);
   db.exec('COMMIT');return result;
  }catch(e){db.exec('ROLLBACK');throw e}
 }

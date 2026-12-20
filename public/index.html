@@ -3,7 +3,8 @@
 </style></head><body><main class="login-layout"><section class="panel login-card">
 <div class="brand"><div class="mark">L</div><div class="eyebrow">LIBERATE / CENTRAL SYSTEM</div></div>
 <div class="eyebrow">ACCESSO SESSIONE</div><h2>Gioca in rete locale</h2><p>L’host crea una stanza. Gli altri inseriscono il suo indirizzo di rete e il codice.</p>
-<form id="create"><label for="digits">Crea una partita come host</label><select id="digits"><option value="9">Codice a 9 cifre · consigliato</option><option value="4">Codice a 4 cifre</option></select><button class="primary" id="createButton">Crea stanza</button></form>
-<form id="join"><label for="serverAddress">Indirizzo host</label><input id="serverAddress" placeholder="http://192.168.1.20:3000" required><label for="roomCode">Codice stanza</label><input id="roomCode" inputmode="numeric" autocomplete="one-time-code" placeholder="Codice di 4 o 9 cifre" required><button id="joinButton">Entra nella stanza</button><div id="error" role="alert"></div></form>
+<label for="displayName">Nome visualizzato</label><input id="displayName" minlength="2" maxlength="24" placeholder="Scegli il tuo nome" required>
+<form id="create"><label for="digits">Crea una partita come host</label><select id="digits"><option value="9">Codice a 9 cifre · consigliato</option><option value="4">Codice a 4 cifre</option></select><button class="primary" id="createButton" type="submit">Crea stanza</button></form>
+<form id="join"><label for="serverAddress">Indirizzo host</label><input id="serverAddress" placeholder="http://192.168.1.20:3000" required><label for="roomCode">Codice stanza</label><input id="roomCode" inputmode="numeric" autocomplete="one-time-code" placeholder="Codice di 4 o 9 cifre" required><button id="joinButton" type="submit">Entra nella stanza</button><div id="error" role="alert"></div></form>
 <small class="muted">I dispositivi devono essere collegati alla stessa rete Wi‑Fi.</small></section></main>
 <script type="module" src="/login.js"></script></body></html>

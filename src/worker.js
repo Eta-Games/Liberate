@@ -28,7 +28,7 @@ export function tick(db,now=Date.now()){
    }
    const ps=db.prepare('SELECT * FROM players WHERE game_id=?').all(g.id),h=ps.find(p=>p.role==='host');
    if(!h?.alive&&!ps.some(p=>p.alive&&p.inside_base&&p.role==='explorer')){db.prepare("UPDATE games SET phase='GAME_OVER_WIPE' WHERE id=?").run(g.id);log(g.id,'GAME_OVER_WIPE',{})}
-   else if(h?.alive&&!ps.some(p=>p.alive&&p.role==='explorer')&&g.phase!=='LAST_MAN_STANDING'){db.prepare("UPDATE games SET phase='LAST_MAN_STANDING',vote_deadline=? WHERE id=?").run(now+60000,g.id);log(g.id,'LAST_MAN_STANDING',{})}
+   else if(h?.alive&&!ps.some(p=>p.alive&&p.role==='explorer')&&g.phase!=='LAST_MAN_STANDING'&&(ps.some(p=>p.role==='explorer')||g.phase!=='ACT1')){db.prepare("UPDATE games SET phase='LAST_MAN_STANDING',vote_deadline=? WHERE id=?").run(now+60000,g.id);log(g.id,'LAST_MAN_STANDING',{})}
   }
   db.exec('COMMIT')
  }catch(e){db.exec('ROLLBACK');throw e}

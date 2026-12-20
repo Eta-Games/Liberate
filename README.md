@@ -24,6 +24,14 @@ Il primo avvio crea anche una sessione demo in `demo-credentials.json`, utile pe
 
 Apri [android-player](android-player/README.md) in Android Studio. Il progetto contiene accesso e controlli partita Kotlin con un pannello WebView per segnali e chiamate.
 
+## Console operativa
+
+La console del Centralinista include pagine separate per telecamere, tabellone prove, radar e comunicazioni. Le telecamere sono per ora offline e mostrano statica. Il tabellone permette di aggiungere note, fissare segnalazioni dei giocatori e spostare le prove. Gli eventi delle entità possono essere aggiunti al tabellone dalla lista delle attività.
+
+Il radar è una mappa schematica interattiva con base, prop, entità e posizioni condivise. Il Centralinista imposta il riferimento GPS dalla pagina Radar. Ogni giocatore può attivare e interrompere la condivisione dalla propria pagina. Per GPS e microfono sui telefoni serve un'origine HTTPS con i relativi permessi. La condivisione web si interrompe quando la pagina passa in secondo piano.
+
+All'accesso ciascuno sceglie il proprio nome. Il Centralinista può chiamare un giocatore dal radar o dalla rubrica. Su schermo piccolo la chiamata occupa tutta la pagina e offre accettazione, rifiuto e silenziamento. La connessione WebSocket tenta di ripristinarsi dopo interruzioni brevi e WebRTC tenta il recupero del collegamento voce.
+
 ## Comunicazioni
 
 Il Centralinista può inviare segnali e chiamare un giocatore connesso. L'altra persona accetta la chiamata e autorizza il microfono. WebRTC usa TURN se configurato tramite ICE_SERVERS_JSON. Per accesso remoto servono HTTPS e WSS tramite reverse proxy. Il backend ascolta su loopback.
@@ -55,4 +63,4 @@ Le credenziali vengono create in background all'avvio e rinnovate a metà TTL. I
 (e a ogni rinnovo), non a ogni aggiornamento di stato. Se Cloudflare non risponde, restano quelle precedenti oppure STUN.
 Senza chiavi vale `ICE_SERVERS_JSON`, e in mancanza anche di quella solo STUN. La chiave TURN è un segreto: non va nel repository né nei log.
 
-Il server controlla ogni 5 secondi che i telefoni rispondano (ping WebSocket). Un client sparito viene chiuso entro ~10 s e la sua chiamata termina.
+Il server controlla periodicamente i telefoni tramite heartbeat WebSocket. Dopo una disconnessione concede fino a 25 secondi per riconnettersi prima di terminare la chiamata.

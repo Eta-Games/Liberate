@@ -15,6 +15,8 @@ import java.util.UUID
 import android.text.InputType
 import android.view.Gravity
 import android.view.View
+import android.webkit.JavascriptInterface
+import android.webkit.GeolocationPermissions
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -58,6 +60,14 @@ class MainActivity : Activity() {
         }
     }
     private var pendingMic: PermissionRequest? = null
+    private var pendingLocation: Pair<String, GeolocationPermissions.Callback>? = null
+    private var playerHeader: View? = null
+    inner class VoiceUiBridge {
+        @JavascriptInterface
+        fun setCallOverlay(open: Boolean) {
+            runOnUiThread { playerHeader?.visibility = if (open) View.GONE else View.VISIBLE }
+        }
+    }
     private val background = Color.rgb(10, 16, 20)
     private val foreground = Color.rgb(226, 237, 238)
     private val accent = Color.rgb(216, 75, 79)
@@ -105,6 +115,9 @@ class MainActivity : Activity() {
     private fun showLogin() {
         handler.removeCallbacks(refreshStatus)
         statusText = null
+        pendingLocation?.let { it.second.invoke(it.first, false, false) }
+        pendingLocation = null
+        playerHeader = null
         pendingMic?.deny()
         pendingMic = null
         web?.let { it.stopLoading(); it.destroy() }
@@ -138,6 +151,13 @@ class MainActivity : Activity() {
         }
         styleField(server)
         column.addView(server)
+        text("Nome visualizzato", 13f, accent)
+        val displayName = EditText(this).apply {
+            setSingleLine()
+            setTextColor(this@MainActivity.foreground); hint = "Scegli il tuo nome"
+            filters = arrayOf(android.text.InputFilter.LengthFilter(24))
+        }
+        styleField(displayName); column.addView(displayName)
         text("Codice stanza", 13f, accent)
         val secret = EditText(this).apply {
             setSingleLine()
@@ -152,6 +172,8 @@ class MainActivity : Activity() {
         val error = text("", 14f, Color.rgb(255, 170, 160))
         button.setOnClickListener {
             val value = secret.text.toString().trim()
+            val nameValue = displayName.text.toString().trim()
+            if (nameValue.length !in 2..24) { error.text = "Inserisci un nome di 2-24 caratteri."; return@setOnClickListener }
             val base = try { normalizeOrigin(server.text.toString().trim()) } catch (e: Exception) {
                 error.text = e.message ?: "Indirizzo non valido"; return@setOnClickListener
             }
@@ -166,7 +188,7 @@ class MainActivity : Activity() {
                         connection.instanceFollowRedirects = false
                         connection.requestMethod = "POST"; connection.doOutput = true
                         connection.setRequestProperty("Content-Type", "application/json")
-                        connection.outputStream.use { it.write(JSONObject().put("code", value).toString().toByteArray(Charsets.UTF_8)) }
+                        connection.outputStream.use { it.write(JSONObject().put("code", value).put("name", nameValue).toString().toByteArray(Charsets.UTF_8)) }
                         if (connection.responseCode != 200) error("Codice non valido o stanza piena.")
                         val joined = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
                         Pair(joined.getString("token"), joined.getString("role"))
@@ -241,6 +263,7 @@ class MainActivity : Activity() {
     private fun showPlayer() {
         val view = WebView(this)
         web = view
+        view.addJavascriptInterface(VoiceUiBridge(), "LiberateNative")
         view.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
@@ -265,6 +288,21 @@ class MainActivity : Activity() {
             }
         }
         view.webChromeClient = object : WebChromeClient() {
+            override fun onGeolocationPermissionsShowPrompt(originUrl: String, callback: GeolocationPermissions.Callback) {
+                if (!trusted(originUrl)) { callback.invoke(originUrl, false, false); return }
+                if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED ||
+                    checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                    callback.invoke(originUrl, true, false)
+                } else {
+                    pendingLocation?.let { it.second.invoke(it.first, false, false) }
+                    pendingLocation = Pair(originUrl, callback)
+                    requestPermissions(arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION), 101)
+                }
+            }
+            override fun onGeolocationPermissionsHidePrompt() {
+                pendingLocation?.let { it.second.invoke(it.first, false, false) }
+                pendingLocation = null
+            }
             override fun onPermissionRequest(request: PermissionRequest) {
                 runOnUiThread {
                     if (!trusted(request.origin.toString()) ||
@@ -314,6 +352,7 @@ class MainActivity : Activity() {
         addAction("Esci dalla base") { gameAction("LEAVE_BASE") }
         addAction("Esci dalla partita") { showLogin() }
         header.addView(actions)
+        playerHeader = header
         page.addView(header)
         page.addView(view, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(page)
@@ -323,6 +362,12 @@ class MainActivity : Activity() {
 
     override fun onRequestPermissionsResult(code: Int, permissions: Array<String>, results: IntArray) {
         super.onRequestPermissionsResult(code, permissions, results)
+        if (code == 101) {
+            val pending = pendingLocation
+            pendingLocation = null
+            if (pending != null) pending.second.invoke(pending.first,
+                results.any { it == PackageManager.PERMISSION_GRANTED } && trusted(pending.first), false)
+        }
         if (code == 100) {
             val request = pendingMic
             pendingMic = null
