@@ -3,3 +3,4 @@
 android-player/gradlew text eol=lf
 android-player/gradlew.bat text eol=crlf
 *.jar binary
+*.bat text eol=crlf

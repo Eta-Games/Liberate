@@ -7,3 +7,6 @@ android-player/.gradle/
 android-player/.idea/
 android-player/local.properties
 android-player/**/build/
+
+turn-credenziali.json
+tunnel-url.txt
