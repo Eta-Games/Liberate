@@ -1,0 +1,87 @@
+import http from 'node:http';
+import fs from 'node:fs';
+import {randomUUID} from 'node:crypto';
+import {WebSocketServer,WebSocket} from 'ws';
+import {openDB,seed,authenticate,execute,snapshot} from './game.js';
+import {initWorker,tick} from './worker.js';
+const db=openDB(process.env.DB_PATH||'game.sqlite');initWorker(db);
+if(!db.prepare('SELECT id FROM games LIMIT 1').get()){
+ const demo=seed(db);fs.writeFileSync('demo-credentials.json',JSON.stringify(demo,null,2));console.log('Demo tokens saved to demo-credentials.json');
+}
+const assets={'/':'../public/index.html','/login':'../public/index.html','/central':'../public/central.html','/player':'../public/player.html','/login.js':'../public/login.js','/signals.js':'../public/signals.js','/signals.css':'../public/signals.css'};
+const server=http.createServer(async(req,res)=>{
+ const send=(code,obj)=>{res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))};
+ try{
+  const path=new URL(req.url,'http://localhost').pathname;
+  if(req.method==='GET'&&assets[path]){
+   const mime=path.endsWith('.js')?'text/javascript':path.endsWith('.css')?'text/css':'text/html; charset=utf-8';
+   res.writeHead(200,{'Content-Type':mime});res.end(fs.readFileSync(new URL(assets[path],import.meta.url)));return;
+  }
+  const p=authenticate(db,(req.headers.authorization||'').replace(/^Bearer /,''));if(!p)return send(401,{error:'unauthorized'});
+  if(req.method==='GET'&&['/state','/session'].includes(path))return send(200,snapshot(db,p.game_id,p.id));
+  if(req.method==='POST'&&path==='/action'){
+   let body='';for await(const chunk of req){body+=chunk;if(body.length>16384)return send(413,{error:'too large'})}
+   const a=JSON.parse(body),r=execute(db,p,a.key,a.type,a.payload||{});broadcast();return send(200,r);
+  }
+  send(404,{error:'not found'});
+ }catch(e){send(400,{error:e.message})}
+});
+const wss=new WebSocketServer({noServer:true,maxPayload:16384});
+const calls=new Map();
+const iceServers=process.env.ICE_SERVERS_JSON?JSON.parse(process.env.ICE_SERVERS_JSON):[];
+server.on('upgrade',(req,sock,head)=>{if(req.url!=='/ws'){sock.destroy();return}wss.handleUpgrade(req,sock,head,ws=>wss.emit('connection',ws,req))});
+const send=(ws,data)=>{if(ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify(data))};
+function current(ws){return ws.player&&db.prepare('SELECT * FROM players WHERE id=?').get(ws.player.id)}
+function peers(g){return [...wss.clients].filter(w=>w.player?.game_id===g&&w.readyState===WebSocket.OPEN)}
+function findPeer(g,id){return peers(g).find(w=>w.player.id===id)}
+function broadcast(){
+ const games=new Set([...wss.clients].filter(w=>w.player).map(w=>w.player.game_id));
+ for(const g of games){
+  const online=[...new Set(peers(g).map(w=>w.player.id))];
+  for(const w of peers(g))send(w,{type:'state',state:snapshot(db,g,w.player.id),online,iceServers});
+ }
+}
+function endCall(id,reason){
+ const c=calls.get(id);if(!c)return;
+ calls.delete(id);for(const p of [c.host,c.target])send(findPeer(c.game,p),{type:'call_end',id,reason});
+}
+function callFor(g,id){return [...calls.values()].find(c=>c.game===g&&(c.host===id||c.target===id))}
+function handleSignal(ws,a){
+ const p=current(ws);if(!p)return;
+ if(a.type==='ping'){send(ws,{type:'pong',stamp:a.stamp});return}
+ if(a.type==='notice'){
+  if(p.role!=='host'||!['SIGNAL_LOST','SIGNAL_RESTORED','BRIEFING','RETURN_BASE'].includes(a.signal))throw Error('Segnale non autorizzato');
+  const target=findPeer(p.game_id,a.target);if(!target||target===ws)throw Error('Giocatore offline');
+  send(target,{type:'notice',signal:a.signal,from:p.id});send(ws,{type:'notice_sent',signal:a.signal,target:a.target});return;
+ }
+ if(a.type==='call_start'){
+  const target=findPeer(p.game_id,a.target);
+  if(p.role!=='host'||!target||target===ws||callFor(p.game_id,p.id)||callFor(p.game_id,a.target))throw Error('Chiamata non disponibile');
+  const id=randomUUID();const c={id,game:p.game_id,host:p.id,target:a.target,accepted:false};calls.set(id,c);
+  send(ws,{type:'call_ringing',id,target:a.target});send(target,{type:'call_incoming',id,from:p.id});return;
+ }
+ const c=calls.get(a.id);
+ if(!c||c.game!==p.game_id||![c.host,c.target].includes(p.id))throw Error('Chiamata non valida');
+ const other=findPeer(c.game,p.id===c.host?c.target:c.host);
+ if(a.type==='call_end'){endCall(c.id,'Terminata');return}
+ if(a.type==='call_accept'&&p.id===c.target&&!c.accepted){c.accepted=true;send(other,{type:'call_accepted',id:c.id});send(ws,{type:'call_connected',id:c.id});return}
+ if(a.type==='rtc'&&c.accepted&&a.data&&['offer','answer','ice'].includes(a.data.kind)){
+  send(other,{type:'rtc',id:c.id,data:a.data});return;
+ }
+ throw Error('Messaggio non valido');
+}
+wss.on('connection',ws=>{
+ const timeout=setTimeout(()=>{if(!ws.player)ws.close(1008,'authentication required')},5000);
+ ws.on('close',()=>{clearTimeout(timeout);if(ws.player){const c=callFor(ws.player.game_id,ws.player.id);if(c)endCall(c.id,'Connessione interrotta');broadcast()}});
+ ws.on('message',raw=>{try{
+  const a=JSON.parse(raw);
+  if(!ws.player){ws.player=authenticate(db,a.token);if(!ws.player){ws.close(1008,'unauthorized');return}clearTimeout(timeout);
+   for(const other of peers(ws.player.game_id))if(other!==ws&&other.player.id===ws.player.id)other.close(1000,'Nuova sessione');
+   broadcast();return;
+  }
+  if(a.type==='action'){const result=execute(db,current(ws),a.key,a.action,a.payload||{});send(ws,{type:'ack',key:a.key,result});broadcast();return}
+  handleSignal(ws,a);
+ }catch(e){send(ws,{type:'error',error:e.message})}});
+});
+setInterval(()=>{try{tick(db);broadcast()}catch(e){console.error(e)}},1000).unref();
+server.listen(Number(process.env.PORT||3000),'127.0.0.1',()=>console.log('Console http://127.0.0.1:'+(process.env.PORT||3000)));

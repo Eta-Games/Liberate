@@ -1,0 +1,5 @@
+* text=auto
+*.sh text eol=lf
+android-player/gradlew text eol=lf
+android-player/gradlew.bat text eol=crlf
+*.jar binary

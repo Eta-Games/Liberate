@@ -1,0 +1,10 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Liberate · Accesso</title><link rel="stylesheet" href="/signals.css"><style>
+.login-layout{min-height:85vh;display:grid;place-items:center}.login-card{width:min(440px,100%);padding:30px}.login-card form{display:grid;gap:12px;margin-top:24px}.login-card input{width:100%}.login-card label{color:#b4c6c7;font-size:13px}.login-card h2{font-size:30px}.login-card p{color:#91a5a9}.login-card .brand{margin-bottom:24px}#error{color:#ffb5ad;min-height:20px}.login-card button{width:100%}
+</style></head><body><main class="login-layout"><section class="panel login-card">
+<div class="brand"><div class="mark">L</div><div class="eyebrow">LIBERATE / CENTRAL SYSTEM</div></div>
+<div class="eyebrow">ACCESSO SESSIONE</div><h2>Entra in partita</h2><p>Inserisci il token fornito dall'organizzatore. La tua area si aprirà in base al ruolo.</p>
+<form id="access"><label for="accessToken">Token di accesso</label><input id="accessToken" type="password" autocomplete="off" placeholder="Incolla il token" required>
+<label style="display:flex;align-items:center;gap:8px"><input id="show" type="checkbox" style="width:auto"> Mostra token</label>
+<button class="primary" id="enter">Accedi</button><div id="error" role="alert"></div></form>
+<small class="muted">Centralinista e giocatori · Accesso protetto</small></section></main>
+<script type="module" src="/login.js"></script></body></html>
