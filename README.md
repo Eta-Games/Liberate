@@ -42,6 +42,8 @@ Nella pagina Radar il Centralinista imposta prima il riferimento GPS (la base), 
 
 Il giocatore raccoglie un token camminandoci sopra: ogni aggiornamento GPS entro 6 m lo raccoglie, a meno che la precisione dichiarata sia peggiore di 25 m. Il Centralinista vede tutto sul radar (cerchio tratteggiato = raggio); il giocatore vede solo i progressi e i token entro 40 m. Il Centralinista non raccoglie token.
 
+Il radar ha uno sfondo **satellitare** (pulsante *Satellite* per attivarlo o spegnerlo): la zona di gioco è il cerchio giallo, fuori dal quale la mappa è oscurata. Anche la pagina del giocatore mostra una mini-mappa satellitare con la zona, la base, la propria posizione e i token vicini. Le immagini sono tile Esri World Imagery, caricate direttamente dal browser (serve connessione e vale l'attribuzione mostrata in mappa); per un uso intensivo conviene passare a un provider con chiave API cambiando `TILE_URL` in `public/satmap.js`.
+
 ## Comunicazioni
 
 Il Centralinista può inviare segnali e chiamare un giocatore connesso. L'altra persona accetta la chiamata e autorizza il microfono. WebRTC usa TURN se configurato tramite ICE_SERVERS_JSON. Per accesso remoto servono HTTPS e WSS tramite reverse proxy. Il backend ascolta su loopback.

@@ -73,3 +73,30 @@ test('players collect tokens by walking over them; players see only nearby ones'
  assert.equal(snapshot(db,h.game_id,h.id).token_progress.collected,1);
  db.close();
 });
+
+import {toLocal,toLatLon,lonToTileX,latToTileY,tileXToLon,tileYToLat} from '../public/satmap.js';
+test('satellite projection matches the server local frame and tile grid',()=>{
+ const o={lat:43.7696,lon:11.2558,base_x:0,base_y:0};
+ const p=toLocal(o,o.lat+0.001,o.lon+0.001),back=toLatLon(o,p.x,p.y);
+ assert.ok(Math.abs(back.lat-(o.lat+0.001))<1e-9&&Math.abs(back.lon-(o.lon+0.001))<1e-9);
+ assert.ok(p.y>100&&p.y<120&&p.x>75&&p.x<85);
+ for(const z of [10,15,19]){
+  const x=lonToTileX(o.lon,z),y=latToTileY(o.lat,z);
+  assert.ok(Math.abs(tileXToLon(x,z)-o.lon)<1e-9&&Math.abs(tileYToLat(y,z)-o.lat)<1e-9);
+ }
+ // a tile is ~ 40075 km * cos(lat) / 2^z wide: sanity check at z=15 (~ 700 m at Florence)
+ const w=toLocal(o,o.lat,tileXToLon(Math.floor(lonToTileX(o.lon,15))+1,15)).x-toLocal(o,o.lat,tileXToLon(Math.floor(lonToTileX(o.lon,15)),15)).x;
+ assert.ok(w>800&&w<900);
+});
+
+test('players get the zone (for the map) but not monsters, props or all tokens',()=>{
+ const {db,h,p}=setup();
+ assert.equal(snapshot(db,p.game_id,p.id).game.zone,undefined);
+ execute(db,h,'o','SET_ORIGIN',{lat:43.77,lon:11.25});
+ assert.equal(snapshot(db,p.game_id,p.id).game.zone,undefined);
+ execute(db,h,'s','SCATTER',{radius:90,tokens:4,props:2});
+ const ps=snapshot(db,p.game_id,p.id);
+ assert.deepEqual(ps.game.zone,{lat:43.77,lon:11.25,radius:90,base_x:0,base_y:0});
+ assert.equal(ps.entities,undefined);assert.equal(ps.props,undefined);assert.equal(ps.tokens,undefined);
+ db.close();
+});

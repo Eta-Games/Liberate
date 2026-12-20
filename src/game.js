@@ -143,7 +143,7 @@ export function snapshot(db,g,actor){
  const display=p=>({...p,name:p.name||p.id.split('-').at(-1)});
  const {origin_lat,origin_lon,radius_m,...safeGame}=s;
  const host=me?.role==='host';
- return {game:{...safeGame,origin_set:origin_lat!=null,...(host?{origin_lat,origin_lon,radius_m}:{})},me:me?display(me):null,
+ return {game:{...safeGame,origin_set:origin_lat!=null,...(host?{origin_lat,origin_lon,radius_m}:radius_m&&origin_lat!=null?{zone:{lat:origin_lat,lon:origin_lon,radius:radius_m,base_x:s.base_x,base_y:s.base_y}}:{})},me:me?display(me):null,
  players:host?ps.map(display):ps.map(p=>({id:p.id,name:display(p).name,alive:p.alive,inside_base:p.inside_base,...(p.id===actor?display(p):{})})),
  entities:host?db.prepare('SELECT * FROM entities WHERE game_id=?').all(g):undefined,
  props:host?db.prepare('SELECT id,x,y FROM props WHERE game_id=? ORDER BY id').all(g):undefined,

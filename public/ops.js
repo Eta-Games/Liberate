@@ -1,3 +1,4 @@
+import {drawSatellite,drawZone} from '/satmap.js';
 const $=id=>document.getElementById(id);
 const page=location.pathname.split('/')[2]||'overview';
 const names={overview:'Panoramica',cameras:'Telecamere',evidence:'Tabellone prove',radar:'Radar & utenti',comms:'Comunicazioni'};
@@ -68,7 +69,7 @@ function renderBoard(){
  }
 }
 if(page==='evidence')new ResizeObserver(()=>{boardKey='';renderBoard()}).observe($('board'));
-let inputsSynced=false,scatterKey='',scale=1,pan={x:0,y:0},points=[],mapDrag=null,mapFitted=false;
+let satOn=true,inputsSynced=false,scatterKey='',scale=1,pan={x:0,y:0},points=[],mapDrag=null,mapFitted=false;
 const canvas=$('radarCanvas'),ctx=canvas?.getContext('2d');
 function mapSize(){return {w:canvas.clientWidth,h:canvas.clientHeight}}
 function unit(){const {w,h}=mapSize();return Math.min(w,h)/130*scale}
@@ -88,15 +89,18 @@ function drawMap(){
  if(!canvas)return;const {w,h}=mapSize();if(!w||!h)return;
  const d=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
  ctx.setTransform(d,0,0,d,0,0);ctx.fillStyle='#0d1718';ctx.fillRect(0,0,w,h);points=[];
- const u=unit(),step=10*u,[ox,oy]=screen(0,0);ctx.strokeStyle='#24403d';ctx.lineWidth=1;
+ const u=unit(),step=10*u,[ox,oy]=screen(0,0);
+ const g=state?.game,sat=satOn&&g?.origin_lat!=null;
+ if(sat){drawSatellite(ctx,{lat:g.origin_lat,lon:g.origin_lon,base_x:g.base_x,base_y:g.base_y},{w,h,toScreen:screen,toWorld:world,u});ctx.fillStyle='rgba(6,12,12,.18)';ctx.fillRect(0,0,w,h)}
+ ctx.strokeStyle=sat?'rgba(255,255,255,.16)':'#24403d';ctx.lineWidth=1;
  ctx.beginPath();for(let x=((ox%step)+step)%step;x<w;x+=step){ctx.moveTo(x,0);ctx.lineTo(x,h)}
  for(let y=((oy%step)+step)%step;y<h;y+=step){ctx.moveTo(0,y);ctx.lineTo(w,y)}ctx.stroke();
- ctx.strokeStyle='#426159';ctx.beginPath();ctx.moveTo(ox,0);ctx.lineTo(ox,h);ctx.moveTo(0,oy);ctx.lineTo(w,oy);ctx.stroke();
+ ctx.strokeStyle=sat?'rgba(255,255,255,.35)':'#426159';ctx.beginPath();ctx.moveTo(ox,0);ctx.lineTo(ox,h);ctx.moveTo(0,oy);ctx.lineTo(w,oy);ctx.stroke();
  const angle=performance.now()/2200,rad=Math.max(w,h)*.8;
  const grad=ctx.createRadialGradient(ox,oy,0,ox,oy,rad);grad.addColorStop(0,'#5dbe8b20');grad.addColorStop(1,'#5dbe8b00');
  ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(ox,oy);ctx.arc(ox,oy,rad,angle-.28,angle);ctx.closePath();ctx.fill();
  if(!state)return;
- if(state.game.radius_m){const [bx,by]=screen(state.game.base_x,state.game.base_y);ctx.strokeStyle='#e4b46e66';ctx.setLineDash([6,6]);ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(bx,by,state.game.radius_m*u,0,Math.PI*2);ctx.stroke();ctx.setLineDash([])}
+ if(state.game.radius_m){const [bx,by]=screen(state.game.base_x,state.game.base_y);drawZone(ctx,{w,h,cx:bx,cy:by,r:state.game.radius_m*u})}
  marker(state.game.base_x,state.game.base_y,'#c7d9d3','Base','base','base');
  for(const t of state.tokens||[])if(!t.collected_by)marker(t.x,t.y,'#f2d95c',t.id.replace('TOKEN-','T'),'token',t.id);
  for(const p of state.props||[])marker(p.x,p.y,'#e4b46e',p.id,'prop',p.id);
@@ -107,6 +111,7 @@ function drawMap(){
 }
 if(canvas&&page==='radar'){
  setInterval(drawMap,100);
+ $('satToggle').onclick=()=>{satOn=!satOn;$('satToggle').classList.toggle('selected',satOn)};$('satToggle').classList.add('selected');
  $('zoomIn').onclick=()=>scale=Math.min(5,scale*1.35);$('zoomOut').onclick=()=>scale=Math.max(.15,scale/1.35);
  $('fitMap').onclick=()=>{fitMap();selected=null;selection(null)};
  canvas.onpointerdown=e=>{mapDrag={x:e.clientX,y:e.clientY,px:pan.x,py:pan.y,moved:false};canvas.setPointerCapture(e.pointerId)};
