@@ -1,4 +1,4 @@
-import {drawSatellite,drawZone,toLocal} from '/satmap.js';
+import {drawZone} from '/satmap.js';
 const $=id=>document.getElementById(id);
 let watch=null,lastSent=0,originReady=false,connected=false;
 const act=(type,payload={})=>window.liberateAction?.(type,payload);
@@ -10,18 +10,29 @@ function stop(){
 }
 let lastState=null;
 function drawPlayerMap(s){
- const c=$('playerMap'),z=s?.game?.zone;if(!c)return;c.hidden=!z;if(!z||document.hidden)return;
+ const c=$('playerMap'),z=s?.game?.zone;if(!c)return;
+ const me=s?.me,positionReady=!!z&&Number.isFinite(me?.x)&&!!me?.gps_at&&Date.now()-me.gps_at<15000;
+ c.hidden=!positionReady;
+ if($('radarIdle')){$('radarIdle').hidden=positionReady;$('radarIdle').querySelector('small').textContent=z?'ATTIVA IL GPS PER INIZIARE':'IN ATTESA DELL’AREA DI GIOCO'}
+ if(!positionReady||document.hidden)return;
  const w=c.clientWidth,h=c.clientHeight;if(!w||!h)return;
  const d=Math.min(devicePixelRatio||1,2);if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
  const ctx=c.getContext('2d');ctx.setTransform(d,0,0,d,0,0);ctx.fillStyle='#0d1718';ctx.fillRect(0,0,w,h);
  const u=Math.min(w,h)/(z.radius*2.3),cx=z.base_x,cy=z.base_y;
- const screen=(x,y)=>[w/2+(x-cx)*u,h/2-(y-cy)*u],world=(sx,sy)=>[cx+(sx-w/2)/u,cy-(sy-h/2)/u];
- drawSatellite(ctx,z,{w,h,toScreen:screen,toWorld:world,u});
- const [bx,by]=screen(cx,cy);drawZone(ctx,{w,h,cx:bx,cy:by,r:z.radius*u});
+ const screen=(x,y)=>[w/2+(x-cx)*u,h/2-(y-cy)*u];
+ const [bx,by]=screen(cx,cy),radius=z.radius*u;
+ ctx.fillStyle='#0d1517';ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle='#5eab7b35';ctx.lineWidth=1;
+ for(const fraction of [.25,.5,.75,1]){ctx.beginPath();ctx.arc(bx,by,radius*fraction,0,Math.PI*2);ctx.stroke()}
+ ctx.beginPath();ctx.moveTo(bx,0);ctx.lineTo(bx,h);ctx.moveTo(0,by);ctx.lineTo(w,by);ctx.stroke();
+ const sweep=Date.now()/1800;ctx.fillStyle='#68ce9320';ctx.beginPath();ctx.moveTo(bx,by);ctx.arc(bx,by,radius,sweep-.22,sweep);ctx.closePath();ctx.fill();
+ drawZone(ctx,{w,h,cx:bx,cy:by,r:radius});
  const dot=(x,y,color,r)=>{const [sx,sy]=screen(x,y);ctx.fillStyle=color;ctx.strokeStyle='#0a1112';ctx.lineWidth=2;ctx.beginPath();ctx.arc(sx,sy,r,0,Math.PI*2);ctx.fill();ctx.stroke()};
+ const diamond=(x,y,color,r)=>{const [sx,sy]=screen(x,y);ctx.fillStyle=color;ctx.strokeStyle='#0a1112';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx,sy-r);ctx.lineTo(sx+r,sy);ctx.lineTo(sx,sy+r);ctx.lineTo(sx-r,sy);ctx.closePath();ctx.fill();ctx.stroke()};
  dot(cx,cy,'#c7d9d3',6);
+ for(const p of s.props_nearby||[])diamond(p.x,p.y,'#e4b46e',7);
  for(const t of s.tokens_nearby||[])dot(t.x,t.y,'#f2d95c',5);
- const me=s.me;if(me&&Number.isFinite(me.x)&&me.gps_at&&Date.now()-me.gps_at<15000)dot(me.x,me.y,'#78e3b2',7);
+ dot(me.x,me.y,'#78e3b2',7);
 }
 function tokenInfo(s){
  const el=$('tokenStatus');if(!el)return;const tp=s.token_progress;
@@ -30,6 +41,12 @@ function tokenInfo(s){
  const me=s.me,near=(s.tokens_nearby||[]).map(k=>Math.hypot(k.x-me.x,k.y-me.y)).sort((a,b)=>a-b)[0];
  if(near!==undefined)t+=' · token vicino a '+Math.round(near)+' m';
  el.textContent=t;
+}
+function propInfo(s){
+ const button=$('collectPropButton');if(!button)return;
+ const me=s.me,near=(s.props_nearby||[]).filter(p=>Math.hypot(p.x-me.x,p.y-me.y)<=8).sort((a,b)=>Math.hypot(a.x-me.x,a.y-me.y)-Math.hypot(b.x-me.x,b.y-me.y))[0];
+ button.hidden=!near;button.dataset.prop=near?.id||'';
+ if(near)button.textContent='Raccogli prop · +'+(s.game.coin_per_prop||0)+' monete';
 }
 if($('gpsToggle')){
  $('gpsToggle').onclick=()=>{
@@ -44,10 +61,14 @@ if($('gpsToggle')){
   $('gpsToggle').textContent='Interrompi condivisione';
  };
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&watch!==null)stop()});
- window.addEventListener('liberate:state',e=>{originReady=e.detail.state.game.origin_set;connected=true;tokenInfo(e.detail.state);lastState=e.detail.state});
-setInterval(()=>drawPlayerMap(lastState),500);
+ window.addEventListener('liberate:state',e=>{originReady=e.detail.state.game.origin_set;connected=true;tokenInfo(e.detail.state);propInfo(e.detail.state);lastState=e.detail.state});
+setInterval(()=>drawPlayerMap(lastState),1200);
  window.addEventListener('liberate:disconnected',()=>{connected=false;if(watch!==null)stop()});
 }
+if($('collectPropButton'))$('collectPropButton').onclick=()=>{
+ const button=$('collectPropButton');if(!button.dataset.prop)return;
+ if(act('COLLECT_PROP',{id:button.dataset.prop}))$('propStatus').textContent='Prop raccolto. Monete aggiunte al conto della partita.';
+};
 if($('fieldEvidence'))$('fieldEvidence').onsubmit=e=>{
  e.preventDefault();
  if(act('ADD_EVIDENCE',{title:$('fieldTitle').value,description:$('fieldDescription').value,category:$('fieldCategory').value})){

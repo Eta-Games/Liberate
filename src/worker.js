@@ -1,10 +1,25 @@
-import { profiles, segmentDistance } from './game.js';
+import { profiles, segmentDistance, startRound } from './game.js';
 export function initWorker(db){db.exec('CREATE TABLE IF NOT EXISTS warnings(game_id TEXT, entity TEXT, player TEXT, since INTEGER, PRIMARY KEY(game_id,entity,player))')}
 export function tick(db,now=Date.now()){
  db.exec('BEGIN IMMEDIATE');
  try{
   const log=(g,type,payload)=>{db.prepare('INSERT INTO events(game_id,actor,key,request_hash,type,payload,result,created) VALUES(?,?,?,?,?,?,?,?)').run(g,'system',crypto.randomUUID(),'system',type,JSON.stringify(payload),'{}',now);db.prepare('UPDATE games SET version=version+1 WHERE id=?').run(g)};
   for(const g of db.prepare("SELECT * FROM games WHERE phase NOT LIKE 'GAME_OVER%'").all()){
+   if(g.phase==='LOBBY'){
+    const players=db.prepare('SELECT COUNT(*) n FROM players WHERE game_id=? AND is_admin=0 AND alive=1 AND online_at>=?').get(g.id,now-35000).n;
+    if(g.host_change_deadline&&now>=g.host_change_deadline&&g.origin_lat!=null&&players>=3)startRound(db,g.id,now);
+    continue;
+   }
+   const elapsedMinutes=g.started_at?Math.floor((now-g.started_at)/60000):0;
+   const paidMinutes=g.round_minutes?Math.min(elapsedMinutes,g.round_minutes):elapsedMinutes;
+   if(paidMinutes>(g.coin_paid_minutes||0)){
+    const earned=(paidMinutes-(g.coin_paid_minutes||0))*g.coin_per_minute;
+    db.prepare('UPDATE games SET wallet=wallet+?,coin_paid_minutes=? WHERE id=?').run(earned,paidMinutes,g.id);
+    if(earned)log(g.id,'COIN_MINUTE',{minutes:paidMinutes-(g.coin_paid_minutes||0),coins:earned});
+   }
+   if(g.started_at&&g.round_minutes&&now>=g.started_at+g.round_minutes*60000){
+    db.prepare("UPDATE games SET phase='GAME_OVER_TIME' WHERE id=?").run(g.id);log(g.id,'ROUND_TIMEOUT',{minutes:g.round_minutes});continue;
+   }
    if(g.phase==='LAST_MAN_STANDING'&&now>=g.vote_deadline){db.prepare("UPDATE games SET phase='GAME_OVER_VOTE' WHERE id=?").run(g.id);log(g.id,'VOTE_TIMEOUT',{});continue}
    for(const e of db.prepare('SELECT * FROM entities WHERE game_id=? AND next_tick<=?').all(g.id,now)){
     const p=profiles.find(x=>x.id===e.id);
@@ -26,7 +41,7 @@ export function tick(db,now=Date.now()){
      }
     }
    }
-   const ps=db.prepare('SELECT * FROM players WHERE game_id=?').all(g.id),h=ps.find(p=>p.role==='host');
+   const ps=db.prepare('SELECT * FROM players WHERE game_id=? AND is_admin=0').all(g.id),h=ps.find(p=>p.role==='host');
    if(!h?.alive&&!ps.some(p=>p.alive&&p.inside_base&&p.role==='explorer')){db.prepare("UPDATE games SET phase='GAME_OVER_WIPE' WHERE id=?").run(g.id);log(g.id,'GAME_OVER_WIPE',{})}
    else if(h?.alive&&!ps.some(p=>p.alive&&p.role==='explorer')&&g.phase!=='LAST_MAN_STANDING'&&(ps.some(p=>p.role==='explorer')||g.phase!=='ACT1')){db.prepare("UPDATE games SET phase='LAST_MAN_STANDING',vote_deadline=? WHERE id=?").run(now+60000,g.id);log(g.id,'LAST_MAN_STANDING',{})}
   }

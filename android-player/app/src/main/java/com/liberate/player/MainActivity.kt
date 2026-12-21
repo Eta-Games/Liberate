@@ -3,7 +3,6 @@ package com.liberate.player
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
-import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
@@ -71,7 +70,6 @@ class MainActivity : Activity() {
     private val background = Color.rgb(10, 16, 20)
     private val foreground = Color.rgb(226, 237, 238)
     private val accent = Color.rgb(216, 75, 79)
-    private val debug get() = applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -248,11 +246,14 @@ class MainActivity : Activity() {
         val host = uri.host ?: throw IllegalArgumentException("Indirizzo non valido.")
         require(uri.userInfo == null && uri.query == null && uri.fragment == null &&
             (uri.path.isNullOrEmpty() || uri.path == "/")) { "Inserisci solo l'origine del server." }
-        val local = host in listOf("127.0.0.1", "localhost", "10.0.2.2") || host.endsWith(".local") ||
-            host.startsWith("192.168.") || host.startsWith("10.") ||
-            (host.startsWith("172.") && host.split('.').getOrNull(1)?.toIntOrNull()?.let { it in 16..31 } == true)
-        require(uri.scheme == "https" || (debug && local && uri.scheme == "http")) {
-            "Usa HTTPS. In debug HTTP è consentito solo per il server locale."
+        val octets = host.split('.').mapNotNull { it.toIntOrNull() }
+        val privateIpv4 = octets.size == 4 && (
+            octets[0] == 10 || octets[0] == 192 && octets[1] == 168 ||
+                octets[0] == 172 && octets[1] in 16..31 || octets[0] == 127
+            )
+        val local = host == "localhost" || host == "10.0.2.2" || host.endsWith(".local") || privateIpv4
+        require(uri.scheme == "https" || (local && uri.scheme == "http")) {
+            "Usa HTTPS per un server remoto; HTTP è consentito solo nella rete locale."
         }
         return "${uri.scheme}://${uri.rawAuthority}"
     }
@@ -284,10 +285,12 @@ class MainActivity : Activity() {
                 if (request.url.path == "/login" || request.url.path == "/") {
                     v.post { showLogin() }; return true
                 }
-                return request.url.path != "/player"
+                val path = request.url.path ?: ""
+                return path != "/player" && path != "/central" && !path.startsWith("/central/")
             }
             override fun onPageFinished(v: WebView, url: String) {
-                if (trusted(url) && URI(url).path == "/player" && token.isNotEmpty())
+                val path = runCatching { URI(url).path }.getOrNull()
+                if (trusted(url) && (path == "/player" || path == "/central" || path?.startsWith("/central/") == true) && token.isNotEmpty())
                     v.evaluateJavascript("window.startSession(${JSONObject.quote(token)})", null)
             }
         }
@@ -326,41 +329,10 @@ class MainActivity : Activity() {
                 if (pendingMic === request) pendingMic = null
             }
         }
-        val page = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL; setBackgroundColor(this@MainActivity.background)
-        }
-        val header = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(12), dp(16), dp(8))
-        }
-        header.addView(horrorBanner(), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(110)).apply {
-            bottomMargin = dp(12)
-        })
-        header.addView(TextView(this).apply {
-            text = "LIBERATE / " + if (playerRole == "impostor") "IMPOSTORE" else "ESPLORATORE"
-            setTextColor(accent); typeface = Typeface.MONOSPACE; textSize = 13f
-        })
-        statusText = TextView(this).apply {
-            text = "Connessione in corso…"; setTextColor(this@MainActivity.foreground); textSize = 16f
-        }
-        header.addView(statusText)
-        val actions = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        fun addAction(label: String, primary: Boolean = false, action: () -> Unit) {
-            val button = Button(this).apply { text = label; setOnClickListener { action() } }
-            styleButton(button, primary)
-            actions.addView(button, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(54)).apply {
-                topMargin = dp(5); bottomMargin = dp(5)
-            })
-        }
-        if (playerRole == "explorer") addAction("Richiedi check-in", true) { gameAction("REQUEST_CHECKIN") }
-        addAction("Esci dalla base") { gameAction("LEAVE_BASE") }
-        addAction("Esci dalla partita") { showLogin() }
-        header.addView(actions)
-        playerHeader = header
-        page.addView(header)
-        page.addView(view, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
-        setContentView(page)
-        handler.post(refreshStatus)
+        playerHeader = null
+        statusText = null
+        handler.removeCallbacks(refreshStatus)
+        setContentView(view)
         view.loadUrl("$origin/player?native=1")
     }
 

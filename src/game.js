@@ -1,5 +1,5 @@
 import { DatabaseSync } from 'node:sqlite';
-import { randomBytes, createHash, randomUUID } from 'node:crypto';
+import { randomBytes, createHash, randomUUID, randomInt } from 'node:crypto';
 export const profiles = [
  ['SUB-09',1,3,12,2,[0.7,0.2,0.1]],['KETER-V',5,5,18,3,[0.3,0.5,0.2]],
  ['VOX-0',2,4,14,2,[0.8,0.1,0.1]],['NULL-7',3,4,16,2,[0.1,0.7,0.2]],['ARCH-4',4,5,20,3,[0.2,0.2,0.6]]
@@ -24,16 +24,17 @@ export function openDB(path=':memory:'){
  CREATE TABLE IF NOT EXISTS room_invites(invite TEXT PRIMARY KEY, game_id TEXT NOT NULL UNIQUE REFERENCES games(id), joined INTEGER NOT NULL DEFAULT 0);
  `);
  const columns=(table)=>db.prepare('PRAGMA table_info('+table+')').all().map(c=>c.name);
- for(const [table,column,definition] of [['players','name','TEXT'],['games','origin_lat','REAL'],['games','origin_lon','REAL'],['games','radius_m','REAL'],['games','origin_auto','INTEGER NOT NULL DEFAULT 1'],['players','lat','REAL'],['players','lon','REAL'],['players','acc','REAL']]){
+ for(const [table,column,definition] of [['players','name','TEXT'],['players','is_admin','INTEGER NOT NULL DEFAULT 0'],['players','online_at','INTEGER'],['players','banned','INTEGER NOT NULL DEFAULT 0'],['games','origin_lat','REAL'],['games','origin_lon','REAL'],['games','radius_m','REAL'],['games','origin_auto','INTEGER NOT NULL DEFAULT 1'],['games','token_count','INTEGER NOT NULL DEFAULT 12'],['games','prop_count','INTEGER NOT NULL DEFAULT 6'],['games','round_minutes','INTEGER NOT NULL DEFAULT 30'],['games','prop_respawn_seconds','INTEGER NOT NULL DEFAULT 120'],['games','coin_per_minute','INTEGER NOT NULL DEFAULT 1'],['games','coin_per_prop','INTEGER NOT NULL DEFAULT 2'],['games','coin_per_clue','INTEGER NOT NULL DEFAULT 1'],['games','coin_paid_minutes','INTEGER NOT NULL DEFAULT 0'],['games','host_change_deadline','INTEGER'],['games','host_change_requester','TEXT'],['games','host_change_accepted','INTEGER NOT NULL DEFAULT 0'],['games','host_change_target','TEXT'],['games','started_at','INTEGER'],['props','collected_by','TEXT'],['props','available_at','INTEGER NOT NULL DEFAULT 0'],['players','lat','REAL'],['players','lon','REAL'],['players','acc','REAL']]){
   if(!columns(table).includes(column))db.exec('ALTER TABLE '+table+' ADD COLUMN '+column+' '+definition);
  }
  for(const g of db.prepare('SELECT id FROM games WHERE radius_m IS NULL').all())ensureProps(db,g.id);
  for(const r of db.prepare('SELECT game_id,joined FROM room_codes WHERE game_id NOT IN (SELECT game_id FROM room_invites)').all())
   db.prepare('INSERT INTO room_invites VALUES(?,?,?)').run(randomBytes(24).toString('base64url'),r.game_id,r.joined);
+ db.prepare("UPDATE players SET is_admin=1 WHERE role='host' AND game_id IN (SELECT id FROM games WHERE phase='LOBBY') AND game_id IN (SELECT game_id FROM room_invites)").run();
  return db;
 }
 function ensureProps(db,g){
- const insert=db.prepare('INSERT OR IGNORE INTO props VALUES(?,?,?,?)');
+ const insert=db.prepare('INSERT OR IGNORE INTO props(game_id,id,x,y) VALUES(?,?,?,?)');
  const seed=createHash('sha256').update(g).digest();
  for(let i=0;i<3;i++)insert.run(g,'PROP-0'+(i+1),Math.round((seed[i]/255-.5)*100),Math.round((seed[i+3]/255-.5)*100));
 }
@@ -86,11 +87,28 @@ function scatter(db,s,payload,now){
  db.prepare('DELETE FROM tokens WHERE game_id=?').run(g);db.prepare('DELETE FROM props WHERE game_id=?').run(g);db.prepare('DELETE FROM warnings WHERE game_id=?').run(g);
  const spacing=n=>Math.min(8,radius/Math.sqrt(Math.max(1,n))/2),clear=Math.min(5,radius/4);
  scatterPoints(nTokens,{radius,minR:clear,minSep:spacing(nTokens),cx,cy}).forEach((q,i)=>db.prepare('INSERT INTO tokens(game_id,id,x,y) VALUES(?,?,?,?)').run(g,'TOKEN-'+String(i+1).padStart(3,'0'),q.x,q.y));
- scatterPoints(nProps,{radius,minR:clear,minSep:spacing(nProps),cx,cy}).forEach((q,i)=>db.prepare('INSERT INTO props VALUES(?,?,?,?)').run(g,'PROP-'+String(i+1).padStart(2,'0'),q.x,q.y));
+ scatterPoints(nProps,{radius,minR:clear,minSep:spacing(nProps),cx,cy}).forEach((q,i)=>db.prepare('INSERT INTO props(game_id,id,x,y) VALUES(?,?,?,?)').run(g,'PROP-'+String(i+1).padStart(2,'0'),q.x,q.y));
  const ents=db.prepare('SELECT id FROM entities WHERE game_id=? ORDER BY id').all(g);
  scatterPoints(ents.length,{radius,minR:radius*.4,minSep:Math.min(15,radius/4),cx,cy}).forEach((q,i)=>db.prepare('UPDATE entities SET x=?,y=?,next_tick=? WHERE game_id=? AND id=?').run(q.x,q.y,now+10000,g,ents[i].id));
- db.prepare('UPDATE games SET radius_m=? WHERE id=?').run(radius,g);
+ db.prepare('UPDATE games SET radius_m=?,token_count=?,prop_count=? WHERE id=?').run(radius,nTokens,nProps,g);
  return {radius,tokens:nTokens,props:nProps,entities:ents.length};
+}
+export function startRound(db,g,now=Date.now()){
+ const s=game(db,g);
+ if(s.phase!=='LOBBY')fail('La lobby è già stata avviata.');
+ if(s.origin_lat==null||s.origin_lon==null)fail('Imposta il riferimento GPS prima di avviare il round.');
+ const people=db.prepare('SELECT id FROM players WHERE game_id=? AND is_admin=0 AND alive=1 AND online_at>=?').all(g,now-35000);
+ if(people.length<3)fail('Servono almeno tre telefoni collegati: Centralinista, impostore e un esploratore.');
+ const requested=s.host_change_accepted&&people.find(p=>p.id===s.host_change_target);
+ const central=requested||people[randomInt(people.length)];
+ const others=people.filter(p=>p.id!==central.id),impostor=others[randomInt(others.length)];
+ db.prepare("UPDATE players SET role='explorer',alive=0,pending=0,inside_base=0 WHERE game_id=? AND is_admin=1").run(g);
+ db.prepare("UPDATE players SET role='explorer',pending=0,inside_base=0,alive=CASE WHEN alive=1 AND online_at>=? THEN 1 ELSE 0 END WHERE game_id=? AND is_admin=0").run(now-35000,g);
+ db.prepare("UPDATE players SET role='host',alive=1,inside_base=1 WHERE id=?").run(central.id);
+ db.prepare("UPDATE players SET role='impostor' WHERE id=?").run(impostor.id);
+ const scatterResult=scatter(db,s,{radius:s.radius_m||100,tokens:s.token_count??12,props:s.prop_count??6},now);
+ db.prepare("UPDATE games SET phase='ACT1',started_at=?,coin_paid_minutes=0,host_change_deadline=NULL,host_change_requester=NULL,host_change_accepted=0,host_change_target=NULL WHERE id=?").run(now,g);
+ return {...scatterResult,centralinista:central.id,impostore:impostor.id};
 }
 function validName(value){
  if(typeof value!=='string')throw new Error('Inserisci un nome.');
@@ -100,7 +118,7 @@ function validName(value){
 }
 function setName(db,g,id,value){
  const n=validName(value);
- if(db.prepare('SELECT 1 FROM players WHERE game_id=? AND id<>? AND lower(name)=lower(?)').get(g,id,n))throw new Error('Nome già utilizzato.');
+ if(db.prepare('SELECT 1 FROM players WHERE game_id=? AND id<>? AND is_admin=0 AND lower(name)=lower(?)').get(g,id,n))throw new Error('Nome già utilizzato.');
  db.prepare('UPDATE players SET name=? WHERE id=? AND game_id=?').run(n,id,g);
 }
 export function seed(db){
@@ -117,6 +135,8 @@ export function seed(db){
 export function createRoom(db,name="Centralinista"){
  validName(name);
  const created=seed(db), hostToken=created.tokens.host;
+ db.prepare("UPDATE games SET phase='LOBBY',radius_m=100,token_count=12,prop_count=6 WHERE id=?").run(created.id);
+ db.prepare('UPDATE players SET is_admin=1 WHERE id=? AND game_id=?').run(created.id+'-host',created.id);
  setName(db,created.id,created.id+"-host",name);
  db.prepare("DELETE FROM players WHERE game_id=? AND role<>'host'").run(created.id);
  const invite=randomBytes(24).toString('base64url');
@@ -128,15 +148,16 @@ export function joinRoom(db,invite,name="Giocatore"){
  if(typeof invite!=='string'||!/^[A-Za-z0-9_-]{32}$/.test(invite))throw new Error('Link di invito non valido.');
  const room=db.prepare('SELECT * FROM room_invites WHERE invite=?').get(invite);
  if(!room)throw new Error('Invito non trovato.');
- const role=room.joined===2?'impostor':'explorer', token=randomBytes(24).toString('hex');
+ if(game(db,room.game_id).phase!=='LOBBY')throw new Error('La partita è già iniziata.');
+ const role='explorer', token=randomBytes(24).toString('hex');
  const id=room.game_id+'-'+randomUUID();
- if(db.prepare('SELECT 1 FROM players WHERE game_id=? AND lower(name)=lower(?)').get(room.game_id,validName(name)))throw new Error('Nome già utilizzato.');
+ if(db.prepare('SELECT 1 FROM players WHERE game_id=? AND is_admin=0 AND lower(name)=lower(?)').get(room.game_id,validName(name)))throw new Error('Nome già utilizzato.');
  db.prepare('INSERT INTO players(id,game_id,role,token_hash,inside_base) VALUES(?,?,?,?,0)').run(id,room.game_id,role,hash(token));
  setName(db,room.game_id,id,name);
  db.prepare('UPDATE room_invites SET joined=joined+1 WHERE invite=?').run(invite);
  return {token,role};
 }
-export function authenticate(db,token){return typeof token==='string'?db.prepare('SELECT * FROM players WHERE token_hash=?').get(hash(token)):undefined}
+export function authenticate(db,token){return typeof token==='string'?db.prepare('SELECT * FROM players WHERE token_hash=? AND banned=0').get(hash(token)):undefined}
 export function segmentDistance(ax,ay,bx,by,x,y){
  const dx=bx-ax,dy=by-ay,d=dx*dx+dy*dy;
  const t=d?Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/d)):0;
@@ -147,7 +168,8 @@ function game(db,id){return db.prepare('SELECT * FROM games WHERE id=?').get(id)
 function player(db,id,g){return db.prepare('SELECT * FROM players WHERE id=? AND game_id=?').get(id,g)||fail('player missing')}
 function settle(db,g,now){
  const s=game(db,g); if(s.phase.startsWith('GAME_OVER'))return;
- const ps=db.prepare('SELECT * FROM players WHERE game_id=?').all(g);
+ if(s.phase==='LOBBY')return;
+ const ps=db.prepare('SELECT * FROM players WHERE game_id=? AND is_admin=0').all(g);
  const host=ps.find(p=>p.role==='host');
  const explorers=ps.filter(p=>p.role==='explorer'&&p.alive);
  if(!host?.alive&&!ps.some(p=>p.alive&&p.inside_base&&p.role==='explorer')){
@@ -158,15 +180,19 @@ function settle(db,g,now){
  }
 }
 export function snapshot(db,g,actor){
- const s=game(db,g), ps=db.prepare('SELECT id,name,role,alive,inside_base,pending,x,y,gps_at FROM players WHERE game_id=?').all(g);
- const me=ps.find(p=>p.id===actor);
- const display=p=>({...p,name:p.name||p.id.split('-').at(-1)});
+ const s=game(db,g), all=db.prepare('SELECT id,name,role,alive,inside_base,pending,x,y,gps_at,is_admin,banned FROM players WHERE game_id=? AND banned=0').all(g),ps=all.filter(p=>!p.is_admin);
+ const rawMe=all.find(p=>p.id===actor);
+ const me=rawMe;
+ const display=p=>({id:p.id,name:p.name||p.id.split('-').at(-1),role:p.role,alive:p.alive,inside_base:p.inside_base,pending:p.pending,x:p.x,y:p.y,gps_at:p.gps_at});
  const {origin_lat,origin_lon,radius_m,origin_auto,...safeGame}=s;
- const host=me?.role==='host';
- return {game:{...safeGame,origin_set:origin_lat!=null,...(host?{origin_lat,origin_lon,radius_m,origin_auto}:radius_m&&origin_lat!=null?{zone:{lat:origin_lat,lon:origin_lon,radius:radius_m,base_x:s.base_x,base_y:s.base_y}}:{})},me:me?display(me):null,
+ const host=me?.role==='host'||!!me?.is_admin;
+ const lobbyAdmin=s.phase==='LOBBY'?all.find(p=>p.is_admin):undefined;
+ return {game:{...safeGame,origin_set:origin_lat!=null,...(host?{origin_lat,origin_lon,radius_m,origin_auto}:radius_m&&origin_lat!=null?{zone:{lat:origin_lat,lon:origin_lon,radius:radius_m,base_x:s.base_x,base_y:s.base_y}}:{})},me:me?{...display(me),is_admin:!!me.is_admin}:null,
+ lobby_host:lobbyAdmin?{id:lobbyAdmin.id,name:lobbyAdmin.name||'Host PC'}:undefined,
  players:host?ps.map(display):ps.map(p=>({id:p.id,name:display(p).name,alive:p.alive,inside_base:p.inside_base,...(p.id===actor?display(p):{})})),
  entities:host?db.prepare('SELECT * FROM entities WHERE game_id=?').all(g):undefined,
- props:host?db.prepare('SELECT id,x,y FROM props WHERE game_id=? ORDER BY id').all(g):undefined,
+ props:host?db.prepare('SELECT id,x,y,collected_by,available_at FROM props WHERE game_id=? ORDER BY id').all(g):undefined,
+ props_nearby:host?undefined:nearbyProps(db,g,me),
  tokens:host?db.prepare('SELECT id,x,y,collected_by,collected_at FROM tokens WHERE game_id=? ORDER BY id').all(g):undefined,
  tokens_nearby:host?undefined:nearbyTokens(db,g,me),
  token_progress:db.prepare('SELECT COUNT(*) total,COUNT(collected_by) collected FROM tokens WHERE game_id=?').get(g),
@@ -176,6 +202,10 @@ export function snapshot(db,g,actor){
 function nearbyTokens(db,g,me,now=Date.now()){
  if(!me||!Number.isFinite(me.x)||!me.gps_at||now-me.gps_at>15000)return [];
  return db.prepare('SELECT id,x,y FROM tokens WHERE game_id=? AND collected_by IS NULL').all(g).filter(t=>Math.hypot(t.x-me.x,t.y-me.y)<=40);
+}
+ function nearbyProps(db,g,me,now=Date.now()){
+ if(!me||!Number.isFinite(me.x)||!me.gps_at||now-me.gps_at>15000)return [];
+ return db.prepare('SELECT id,x,y,available_at FROM props WHERE game_id=? AND available_at<=?').all(g,now).filter(p=>Math.hypot(p.x-me.x,p.y-me.y)<=40);
 }
 function coordinates(s,lat,lon){
  if(s.origin_lat==null||s.origin_lon==null)fail('Imposta prima il riferimento GPS.');
@@ -197,10 +227,37 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
   if(s.phase.startsWith('GAME_OVER'))fail('game ended');
   if(!p.alive)fail('player eliminated');
   const extra={};
-  const host=()=>{if(p.role!=='host')fail('host required')};
+  const host=()=>{if(p.role!=='host'&&!(p.is_admin&&s.phase==='LOBBY'))fail('host required')};
   const target=()=>player(db,payload.target,g);
   switch(type){
    case 'SET_NAME':setName(db,g,p.id,payload.name);break;
+   case 'LOBBY_SETTINGS':{
+    host();if(s.phase!=='LOBBY')fail('Le impostazioni sono bloccate dopo l’avvio.');
+    const radius=Number(payload.radius),tokens=intIn(payload.tokens,12,0,200,'Numero di token'),props=intIn(payload.props,6,0,50,'Numero di prop');
+    const roundMinutes=intIn(payload.roundMinutes,30,1,360,'Durata round'),propRespawn=intIn(payload.propRespawnSeconds,120,0,86400,'Ricarica prop');
+    const coinMinute=intIn(payload.coinPerMinute,1,0,10000,'Monete al minuto'),coinProp=intIn(payload.coinPerProp,2,0,10000,'Monete per prop'),coinClue=intIn(payload.coinPerClue,1,0,10000,'Monete per indizio');
+    if(!Number.isFinite(radius)||radius<20||radius>5000)fail('Raggio non valido (20-5000 m).');
+    db.prepare('UPDATE games SET radius_m=?,token_count=?,prop_count=?,round_minutes=?,prop_respawn_seconds=?,coin_per_minute=?,coin_per_prop=?,coin_per_clue=? WHERE id=?').run(radius,tokens,props,roundMinutes,propRespawn,coinMinute,coinProp,coinClue,g);break;
+   }
+   case 'START_ROUND':{host();extra.scatter=startRound(db,g,now);break;}
+   case 'BAN_PLAYER':{
+    host();if(s.phase!=='LOBBY')fail('Puoi bannare giocatori solo dalla prelobby.');
+    const t=target();if(t.is_admin||t.role==='host'||t.banned)fail('Questo giocatore non può essere bannato.');
+    db.prepare('UPDATE players SET banned=1,alive=0,pending=0 WHERE id=? AND game_id=?').run(t.id,g);extra.banned=t.id;break;
+   }
+   case 'REQUEST_HOST_CHANGE':{
+    if(p.role==='host')fail('Sei già il Centralinista.');if(s.phase!=='LOBBY')fail('La richiesta è disponibile solo nella lobby.');
+    if(s.origin_lat==null)fail('Il Centralinista deve impostare la base prima della richiesta.');
+    const count=db.prepare('SELECT COUNT(*) n FROM players WHERE game_id=? AND is_admin=0 AND alive=1').get(g).n;
+    if(count<3)fail('Servono almeno tre giocatori con telefono nella lobby.');
+    if(!s.host_change_deadline)db.prepare('UPDATE games SET host_change_deadline=?,host_change_requester=?,host_change_accepted=0,host_change_target=NULL WHERE id=?').run(now+60000,p.id,g);
+    extra.hostChangeDeadline=s.host_change_deadline||now+60000;break;
+   }
+   case 'CHANGE_HOST':{
+    host();if(s.phase!=='LOBBY'||!s.host_change_deadline)fail('Non c’è una richiesta di cambio Centralinista.');
+    const t=target();if(!t.alive||t.is_admin||t.role==='host')fail('Giocatore non disponibile.');
+    db.prepare('UPDATE games SET host_change_deadline=NULL,host_change_requester=NULL,host_change_accepted=1,host_change_target=? WHERE id=?').run(t.id,g);break;
+   }
    case 'SET_ORIGIN':{
     host();const {lat,lon}=payload;
     if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>89||Math.abs(lon)>180)fail('Coordinate non valide.');
@@ -210,9 +267,11 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
    case 'SCATTER':{host();extra.scatter=scatter(db,s,payload,now);break}
    case 'GPS_STOP':db.prepare('UPDATE players SET x=NULL,y=NULL,gps_at=NULL,lat=NULL,lon=NULL,acc=NULL WHERE id=?').run(p.id);break;
    case 'ADD_EVIDENCE':{
+    if(s.phase==='LOBBY')fail('Gli indizi si possono inviare dopo l’avvio del round.');
     const title=String(payload.title||'').trim(),description=String(payload.description||'').trim(),category=payload.category||'Osservazione';
     if(title.length<2||title.length>80||description.length>1000||!['Osservazione','Traccia','Evento','Oggetto'].includes(category))fail('Prova non valida.');
-    db.prepare('INSERT INTO evidence VALUES(?,?,?,?,?,?,?,?,?,?)').run(randomUUID(),g,p.id,title,description,category,p.role==='host'?1:0,60+Math.random()*650,45+Math.random()*460,now);break;
+    db.prepare('INSERT INTO evidence VALUES(?,?,?,?,?,?,?,?,?,?)').run(randomUUID(),g,p.id,title,description,category,p.role==='host'?1:0,60+Math.random()*650,45+Math.random()*460,now);
+    if(s.coin_per_clue){db.prepare('UPDATE games SET wallet=wallet+? WHERE id=?').run(s.coin_per_clue,g);extra.coins=s.coin_per_clue}break;
    }
    case 'PIN_EVIDENCE':case 'MOVE_EVIDENCE':case 'DELETE_EVIDENCE':{
     host();const e=db.prepare('SELECT * FROM evidence WHERE id=? AND game_id=?').get(payload.id,g);if(!e)fail('Prova non trovata.');
@@ -225,13 +284,23 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
     const {x,y}=payload.lat!==undefined?coordinates(s,payload.lat,payload.lon):payload;if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>1e6||Math.abs(y)>1e6)fail('invalid local coordinates');
     const raw=payload.lat!==undefined;
     db.prepare('UPDATE players SET x=?,y=?,gps_at=?,lat=?,lon=?,acc=? WHERE id=?').run(x,y,now,raw?payload.lat:null,raw?payload.lon:null,raw&&Number.isFinite(payload.accuracy)?payload.accuracy:null,p.id);
-    if(raw&&p.role!=='host'&&p.inside_base)refineOrigin(db,s,g,now);
-    if(p.role!=='host'&&!(Number.isFinite(payload.accuracy)&&payload.accuracy>MAX_GPS_ACCURACY_M)){
+    if(raw&&p.role!=='host'&&!p.is_admin&&p.inside_base)refineOrigin(db,s,g,now);
+    if(p.role!=='host'&&!p.is_admin&&!(Number.isFinite(payload.accuracy)&&payload.accuracy>MAX_GPS_ACCURACY_M)){
      const hits=db.prepare('SELECT id FROM tokens WHERE game_id=? AND collected_by IS NULL AND (x-?)*(x-?)+(y-?)*(y-?)<=?').all(g,x,x,y,y,TOKEN_RANGE_M*TOKEN_RANGE_M);
      for(const t of hits)db.prepare('UPDATE tokens SET collected_by=?,collected_at=? WHERE game_id=? AND id=?').run(p.id,now,g,t.id);
      if(hits.length){extra.collected=hits.map(t=>t.id);db.prepare('INSERT INTO events(game_id,actor,key,request_hash,type,payload,result,created) VALUES(?,?,?,?,?,?,?,?)').run(g,'system',randomUUID(),'system','TOKEN_COLLECTED',JSON.stringify({player:p.id,count:hits.length}),'{}',now)}
     }
     break;
+   }
+   case 'COLLECT_PROP':{
+    if(s.phase==='LOBBY')fail('I prop si possono raccogliere dopo l’avvio del round.');
+    if(p.role!=='explorer')fail('Solo un esploratore può raccogliere un prop.');
+    const prop=db.prepare('SELECT * FROM props WHERE game_id=? AND id=?').get(g,payload.id);
+    if(!prop)fail('Prop non trovato.');if(prop.available_at>now)fail('Questo prop si sta ricaricando.');
+    if(!p.gps_at||now-p.gps_at>15000||Math.hypot(p.x-prop.x,p.y-prop.y)>8)fail('Avvicinati entro 8 metri dal prop con il GPS attivo.');
+    db.prepare('UPDATE props SET collected_by=?,available_at=? WHERE game_id=? AND id=?').run(p.id,now+s.prop_respawn_seconds*1000,g,payload.id);
+    if(s.coin_per_prop)db.prepare('UPDATE games SET wallet=wallet+? WHERE id=?').run(s.coin_per_prop,g);
+    extra.prop=payload.id;extra.coins=s.coin_per_prop;extra.availableAt=now+s.prop_respawn_seconds*1000;break;
    }
    case 'REQUEST_CHECKIN': if(p.role!=='explorer')fail('explorer required');db.prepare('UPDATE players SET pending=1 WHERE id=?').run(p.id);break;
    case 'APPROVE_CHECKIN':{host();const t=target();if(!t.alive||!t.pending||t.role!=='explorer')fail('invalid check-in');db.prepare('UPDATE players SET inside_base=1,pending=0 WHERE id=?').run(t.id);break;}

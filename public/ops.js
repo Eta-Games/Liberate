@@ -69,7 +69,7 @@ function renderBoard(){
  }
 }
 if(page==='evidence')new ResizeObserver(()=>{boardKey='';renderBoard()}).observe($('board'));
-let placing=false,satOn=true,inputsSynced=false,scatterKey='',scale=1,pan={x:0,y:0},points=[],mapDrag=null,mapFitted=false;
+let placing=false,satOn=false,inputsSynced=false,scatterKey='',scale=1,pan={x:0,y:0},points=[],mapDrag=null,mapFitted=false;
 const canvas=$('radarCanvas'),ctx=canvas?.getContext('2d');
 function mapSize(){return {w:canvas.clientWidth,h:canvas.clientHeight}}
 function unit(){const {w,h}=mapSize();return Math.min(w,h)/130*scale}
@@ -110,8 +110,8 @@ function drawMap(){
  ctx.fillStyle='#8da99e';ctx.font='11px Consolas, monospace';ctx.fillText('N ↑  ·  '+'10 m / griglia',12,h-12);
 }
 if(canvas&&page==='radar'){
- setInterval(drawMap,100);
- $('satToggle').onclick=()=>{satOn=!satOn;$('satToggle').classList.toggle('selected',satOn)};$('satToggle').classList.add('selected');
+ setInterval(drawMap,1000);
+ $('satToggle').onclick=()=>{satOn=!satOn;$('satToggle').classList.toggle('selected',satOn);drawMap()};
  $('zoomIn').onclick=()=>scale=Math.min(5,scale*1.35);$('zoomOut').onclick=()=>scale=Math.max(.15,scale/1.35);
  $('fitMap').onclick=()=>{fitMap();selected=null;selection(null)};
  canvas.onpointerdown=e=>{mapDrag={x:e.clientX,y:e.clientY,px:pan.x,py:pan.y,moved:false};canvas.setPointerCapture(e.pointerId)};
@@ -167,10 +167,47 @@ function selection(p){
  if(!p){box.textContent='Seleziona un punto sulla mappa.';return}
  const title=document.createElement('b');title.textContent=p.label;box.append(title);
  const detail=document.createElement('p');detail.textContent={player:'Giocatore con posizione recente',prop:'Oggetto di scena',token:'Token da raccogliere',entity:'Entità simulata',base:'Base di gioco'}[p.kind];box.append(detail);
- if(p.kind==='player'&&p.id!==state?.me.id){const b=document.createElement('button');b.className='primary';b.textContent='Chiama';b.disabled=!online.includes(p.id);b.onclick=()=>window.liberateCall?.(p.id);box.append(b)}
+ if(p.kind==='player'&&p.id!==state?.me.id&&state?.game.phase!=='LOBBY'){const b=document.createElement('button');b.className='primary';b.textContent='Chiama';b.disabled=!online.includes(p.id);b.onclick=()=>window.liberateCall?.(p.id);box.append(b)}
 }
 window.addEventListener('liberate:state',e=>{
  state=e.detail.state;online=e.detail.online||[];
+ const lobbyActive=state.game.phase==='LOBBY';document.body.classList.toggle('pre-game',lobbyActive);
+ $('navRadarLabel').textContent=lobbyActive?'Impostazioni area':'Radar & utenti';
+ if($('crumb'))$('crumb').textContent=page==='radar'&&lobbyActive?'Impostazioni area':names[page]||names.overview;
+ if($('radarPageTitle'))$('radarPageTitle').textContent=lobbyActive?'Impostazioni area':'Radar & utenti';
+ if($('radarPageDescription'))$('radarPageDescription').textContent=lobbyActive?'Configura il riferimento GPS e i parametri dell’area di gioco.':'Mappa locale della partita, prop, entità e posizioni condivise.';
+ for(const link of document.querySelectorAll('[data-nav]'))link.hidden=lobbyActive&&!['overview','radar'].includes(link.dataset.nav);
+ if(lobbyActive&&!['overview','radar'].includes(page)){location.replace('/central');return}
+ const lobby=$('preGameLobby');
+ if(lobby){
+  lobby.hidden=!lobbyActive;
+  if(lobbyActive){
+   const radius=$('lobbyRadius'),props=$('lobbyProps'),tokens=$('lobbyTokens');
+   if(document.activeElement!==radius)radius.value=state.game.radius_m||100;
+   if(document.activeElement!==props)props.value=state.game.prop_count??6;
+   if(document.activeElement!==tokens)tokens.value=state.game.token_count??12;
+   for(const [id,value] of [['lobbyDuration',state.game.round_minutes??30],['lobbyPropTime',state.game.prop_respawn_seconds??120],['lobbyCoinMinute',state.game.coin_per_minute??1],['lobbyCoinProp',state.game.coin_per_prop??2],['lobbyCoinClue',state.game.coin_per_clue??1]])if(document.activeElement!==$(id))$(id).value=value;
+   const guests=state.players.filter(p=>p.role!=='host'&&online.includes(p.id));
+   $('lobbyCount').textContent=guests.length+' telefoni online · '+state.players.length+' iscritti';
+   $('startRound').disabled=!state.game.origin_set||guests.length<3;
+   $('saveLobbySettings').disabled=state.me.role!=='host';
+   if(!state.game.origin_set&&guests.length<3)$('lobbyStatus').textContent='Imposta il riferimento GPS e collega almeno tre telefoni ('+guests.length+'/3 online).';
+   else if(!state.game.origin_set)$('lobbyStatus').textContent='Imposta prima il riferimento GPS da Impostazioni area.';
+   else if(guests.length<3)$('lobbyStatus').textContent='Round in attesa: servono tre telefoni online ('+guests.length+'/3).';
+   else $('lobbyStatus').textContent='Lobby pronta. Puoi avviare il round.';
+   const deadline=state.game.host_change_deadline,notice=$('hostChangeNotice');notice.hidden=!deadline;
+   if(deadline){
+    const requester=state.players.find(p=>p.id===state.game.host_change_requester);
+    $('hostChangeText').textContent='Richiesto cambio Centralinista da '+(requester?.name||'un giocatore');
+    $('hostChangeCountdown').textContent='Il round parte automaticamente tra '+Math.max(0,Math.ceil((deadline-Date.now())/1000))+' secondi se non confermi un cambio.';
+    const select=$('hostCandidate'),previous=select.value;
+    const candidates=state.players.filter(p=>p.alive&&p.role!=='host'&&online.includes(p.id));
+    select.replaceChildren(...candidates.map(p=>new Option(p.name,p.id)));
+    if(candidates.some(p=>p.id===previous))select.value=previous;
+    $('changeHost').disabled=!candidates.length;
+   }
+  }
+ }
  if(page==='evidence')renderBoard();
  if(page==='radar'){if(!placing){const g=state.game;$('originStatus').textContent=g.origin_set?'Riferimento impostato · '+g.origin_lat.toFixed(5)+', '+g.origin_lon.toFixed(5):'Riferimento non impostato'}
   $('originAuto').checked=!!state.game.origin_auto;
@@ -181,3 +218,15 @@ window.addEventListener('liberate:state',e=>{
   $('scatterStatus').textContent=state.game.radius_m?('Area attiva: raggio '+state.game.radius_m+' m · token raccolti '+tp.collected+'/'+tp.total):(state.game.origin_set?'Area non ancora generata.':'Imposta prima il riferimento GPS.');
   if(state.game.radius_m&&!inputsSynced){inputsSynced=true;$('scatterRadius').value=state.game.radius_m;$('scatterTokens').value=tp.total;$('scatterProps').value=state.props.length}}
 });
+if($('saveLobbySettings'))$('saveLobbySettings').onclick=()=>{
+ const radius=Number($('lobbyRadius').value),props=Number($('lobbyProps').value),tokens=Number($('lobbyTokens').value),roundMinutes=Number($('lobbyDuration').value),propRespawnSeconds=Number($('lobbyPropTime').value),coinPerMinute=Number($('lobbyCoinMinute').value),coinPerProp=Number($('lobbyCoinProp').value),coinPerClue=Number($('lobbyCoinClue').value);
+ if(action('LOBBY_SETTINGS',{radius,props,tokens,roundMinutes,propRespawnSeconds,coinPerMinute,coinPerProp,coinPerClue}))$('lobbyStatus').textContent='Impostazioni salvate.';
+};
+if($('startRound'))$('startRound').onclick=()=>{
+ if(!confirm('Avviare il round? I ruoli verranno assegnati e gli oggetti distribuiti nel raggio scelto.'))return;
+ if(action('START_ROUND'))$('lobbyStatus').textContent='Avvio round…';
+};
+if($('changeHost'))$('changeHost').onclick=()=>{
+ if(!$('hostCandidate').value)return;
+ if(action('CHANGE_HOST',{target:$('hostCandidate').value}))$('lobbyStatus').textContent='Centralinista selezionato. Avvia il round quando la lobby è pronta.';
+};

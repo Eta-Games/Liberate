@@ -3,7 +3,7 @@
 // Le credenziali vengono create in background: broadcast() legge sempre la cache
 // in modo sincrono, quindi la parte di gioco non aspetta mai la rete.
 const API='https://rtc.live.cloudflare.com/v1/turn/keys';
-const STUN=[{urls:['stun:stun.cloudflare.com:3478']}];
+const STUN=[{urls:['stun:stun.cloudflare.com:3478','stun:stun.l.google.com:19302']}];
 
 // La porta 53 è bloccata dai browser: se resta nella lista rallenta l'ICE.
 export function normalize(servers){

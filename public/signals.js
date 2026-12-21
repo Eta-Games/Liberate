@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 let iceServers=[],socket,session,online=[],call,pc,stream,ice=[],muted=false,lastRoster='',samples=[],pingTimer;
 let retryTimer,retryCount=0,manualClose=false,rtcChain=Promise.resolve(),rtcTimer,restartAttempted=false;
-const labels={SIGNAL_LOST:'Segnale perso',SIGNAL_RESTORED:'Segnale ripristinato',BRIEFING:'Briefing remoto',RETURN_BASE:'Rientro alla base'};
+const labels={SIGNAL_LOST:'Segnale perso',SIGNAL_RESTORED:'Segnale ripristinato',BRIEFING:'Briefing remoto',RETURN_BASE:'Rientro alla base',BRIEFING_REQUEST:'Richiesta briefing'};
 const roleNames={host:'Centralinista',explorer:'Esploratore',impostor:'Impostore'};
 async function loadInvite(){
  if(!$('roomInfo'))return;
@@ -38,12 +38,17 @@ function refreshControls(){
  if($('pass'))$('pass').disabled=!ready||!session.me.alive||!$('handoff').value;
  if($('buy')){const costs={'PING-SCAN':3,SQUELCH:2,'LOCK-RELAY':4,'DEAD-DROP':3,'DARK-OPTIC':4,'PATCH-LINK':3};$('buy').disabled=!ready||!session.me.alive||session.game.wallet<costs[$('shopItem').value]}
  if($('shadowBuy')){const costs={'GHOST-FRAME':2,'NOISE-BLEED':1,'DROP-CALL':2,DELAY:1,'BREACH-NUDGE':3};$('shadowBuy').disabled=!ready||!session.me.alive||session.me.role!=='impostor'||session.game.wallet<costs[$('shadowItem').value]}
+ if($('callOperator'))$('callOperator').disabled=!ready||!session.me.alive||!!call;
+ if($('requestBriefing'))$('requestBriefing').disabled=!ready||!session.me.alive||briefingCooldown;
+ const phoneOnline=session?.players.filter(p=>online.includes(p.id)).length||0;
+ for(const id of ['requestHostChange','requestHostChangeDesktop'])if($(id))$(id).disabled=!ready||!session.me.alive||!session.game.origin_set||phoneOnline<3||!!session.game.host_change_deadline;
 }
 function drawRoster(){
  if(!session)return;
  const key=JSON.stringify([session.me.id,session.me.role,session.players.map(p=>[p.id,p.name,p.role,p.alive,p.inside_base,p.pending]),online,!!call]);
  if(key===lastRoster)return;lastRoster=key;
- $('players').className='';$('players').replaceChildren();$('online').textContent=online.length;$('count').textContent=session.players.length;
+ $('players').className='';$('players').replaceChildren();$('online').textContent=session.players.filter(p=>online.includes(p.id)).length;$('count').textContent=session.players.length;
+ if(!session.players.length){$('players').className='empty';$('players').textContent='Nessun telefono collegato. Copia il link d’invito dalla lobby e aprilo sui dispositivi dei giocatori.';return}
  for(const p of session.players){
   const row=document.createElement('div');row.className='player';
   const identity=document.createElement('div');identity.className='identity';
@@ -51,12 +56,18 @@ function drawRoster(){
   const desc=document.createElement('div'),title=document.createElement('b'),sub=document.createElement('small');
   title.textContent=nameOf(p)+(p.id===session.me.id?' · Tu':'');
   const connected=online.includes(p.id);sub.className=connected?'online':'offline';
-  sub.textContent=(connected?'● Online':'○ Offline')+' · '+(roleNames[p.role]||'Giocatore')+(p.alive?'':' · Eliminato');
+  const role=session.game.phase==='LOBBY'?'In lobby':roleNames[p.role]||'Giocatore';
+  sub.textContent=(connected?'● Online':'○ Offline')+' · '+role+(session.game.phase!=='LOBBY'&&!p.alive?' · Eliminato':'');
   desc.append(title,sub);identity.append(avatar,desc);row.append(identity);
-  if(session.me.role==='host'&&p.id!==session.me.id){
+  if(session.game.phase==='LOBBY'&&session.me.is_admin&&p.id!==session.me.id){
+   const actions=document.createElement('div');actions.className='actions';
+   const ban=document.createElement('button');ban.textContent='Banna';ban.className='danger';
+   ban.onclick=()=>{if(confirm('Bannare '+nameOf(p)+' dalla lobby? Non potrà rientrare con questo accesso.'))gameAction('BAN_PLAYER',{target:p.id})};
+   actions.append(ban);row.append(actions);
+  }else if(session.me.role==='host'&&session.game.phase!=='LOBBY'&&p.id!==session.me.id){
    const actions=document.createElement('div');actions.className='actions';
    const select=document.createElement('select');select.setAttribute('aria-label','Tipo di segnale');
-   for(const [k,v] of Object.entries(labels))select.add(new Option(v,k));
+   for(const [k,v] of Object.entries(labels))if(k!=='BRIEFING_REQUEST')select.add(new Option(v,k));
    const signal=document.createElement('button');signal.textContent='Invia';signal.disabled=!connected;signal.onclick=()=>send({type:'notice',target:p.id,signal:select.value});
    const button=document.createElement('button');button.textContent='Chiama';button.className='primary';button.disabled=!connected||!!call;button.onclick=()=>startCall(p.id);
    actions.append(select,signal,button);row.append(actions);
@@ -80,11 +91,12 @@ async function microphone(){
  if(!navigator.mediaDevices?.getUserMedia)throw Error('Microfono disponibile su HTTPS o localhost');
  return navigator.mediaDevices.getUserMedia({audio:true,video:false});
 }
-async function startCall(id){
+async function startCall(id=null){
  if(call)return;
- call={name:nameOf(session?.players.find(p=>p.id===id)),state:'Preparazione microfono',incoming:false};refreshCall();
+ const name=id?nameOf(session?.players.find(p=>p.id===id)):'Centralinista';
+ call={name,state:'Preparazione microfono',incoming:false};refreshCall();
  try{const s=await microphone();if(!call){s.getTracks().forEach(t=>t.stop());return}stream=s;
-  if(!send({type:'call_start',target:id}))throw Error('Connessione assente');
+  if(!send({type:'call_start',...(id?{target:id}:{})}))throw Error('Connessione assente');
  }catch(e){log('Chiamata non avviata · '+e.message);cleanup()}
 }
 function cleanup(){
@@ -140,6 +152,19 @@ let gameKey='';
 function renderGame(){
  if(!session)return;
  if($('phase'))$('phase').textContent=session.game.phase;
+ const phoneLobby=$('phoneLobby'),mobileLobby=!!phoneLobby&&matchMedia('(max-width: 680px)').matches&&session.game.phase==='LOBBY'&&!session.me.is_admin&&session.me.role!=='host';
+ if(phoneLobby){phoneLobby.hidden=!mobileLobby;document.body.classList.toggle('phone-pre-lobby',mobileLobby)}
+ if(mobileLobby){
+  const phonePlayers=session.players.filter(p=>!p.is_admin),onlinePhones=phonePlayers.filter(p=>online.includes(p.id)).length,host=session.lobby_host;
+  $('phoneLobbyHostName').textContent=host?.name||'Host PC';$('phoneLobbyHostState').textContent=host?(online.includes(host.id)?'● Online':'○ Offline'):'Host PC';
+  $('phoneLobbyHostState').className='phone-lobby-count '+(host&&online.includes(host.id)?'online':'offline');
+  $('phoneLobbyCount').textContent=onlinePhones+' / 3 online · '+phonePlayers.length+' iscritti';
+  $('phoneLobbyStatus').textContent=!session.game.origin_set?'In attesa che l’host PC imposti l’area.':onlinePhones<3?'In attesa di altri telefoni ('+onlinePhones+'/3 online).':'Lobby pronta: l’host PC può avviare il round.';
+  const list=$('phoneLobbyPlayers');list.replaceChildren();
+  for(const p of phonePlayers){const row=document.createElement('div');row.className='phone-lobby-row';const name=document.createElement('b'),state=document.createElement('small');name.textContent=(p.name||'Giocatore')+(p.id===session.me.id?' · Tu':'');const isOnline=online.includes(p.id);state.className=isOnline?'online':'offline';state.textContent=isOnline?'● Online':'○ Offline';row.append(name,state);list.append(row)}
+ }
+ const canRequestHostChange=session.game.phase==='LOBBY'&&session.me.role!=='host';
+ for(const id of ['requestHostChange','requestHostChangeDesktop'])if($(id))$(id).hidden=!canRequestHostChange;
  if($('wallet'))$('wallet').textContent=session.game.wallet+' crediti';
  if($('shadowPanel'))$('shadowPanel').hidden=session.me.role!=='impostor';
  if($('playerStatus'))$('playerStatus').textContent=(session.me.alive?'In gioco':'Eliminato')+' · '+(session.me.inside_base?'Dentro la base':'Fuori base');
@@ -155,15 +180,19 @@ function renderGame(){
 }
 async function handle(m){
  if(m.type==='state'){
-  const hostPage=location.pathname.startsWith('/central');
-  if(hostPage!==(m.state.me.role==='host')){location.replace(m.state.me.role==='host'?'/central':'/player');return}
-  session=m.state;online=m.online||[];if(m.iceServers)iceServers=m.iceServers;renderGame();drawRoster();refreshControls();$('operatorName')&&($('operatorName').textContent=nameOf(session.me));window.dispatchEvent(new CustomEvent('liberate:state',{detail:{state:session,online}}));return}
+  const hostPage=location.pathname.startsWith('/central'),operator=m.state.me.role==='host'||m.state.me.is_admin;
+  if(hostPage!==operator){location.replace(operator?'/central':'/player');return}
+  session=m.state;online=m.online||[];if(m.iceServers)iceServers=m.iceServers;renderGame();drawRoster();refreshControls();$('operatorName')&&($('operatorName').textContent=nameOf(session.me));if($('operatorRole'))$('operatorRole').textContent=session.me.is_admin?'Host PC':'Centralinista';window.dispatchEvent(new CustomEvent('liberate:state',{detail:{state:session,online}}));return}
  if(m.type==='pong'){
   const ms=Math.max(0,Math.round(performance.now()-m.stamp));$('latency').textContent=ms+' ms';samples.push(ms);if(samples.length>18)samples.shift();
   $('graph').replaceChildren(...samples.map(v=>{const b=document.createElement('i');b.style.height=Math.max(4,Math.min(28,v/4))+'px';return b}));return;
  }
  if(m.type==='ack'){log('Azione confermata');return}
- if(m.type==='notice'){log('Ricevuto · '+labels[m.signal]);return}
+ if(m.type==='notice'){
+  if(m.signal==='BRIEFING_REQUEST')log('Briefing richiesto da '+(m.fromName||'Giocatore'));
+  else log('Ricevuto · '+labels[m.signal]);
+  return;
+ }
  if(m.type==='notice_sent'){log('Inviato · '+labels[m.signal]);return}
  if(m.type==='call_resume'){
   if(!call||call.id!==m.id){send({type:'call_end',id:m.id});return}
@@ -178,7 +207,7 @@ async function handle(m){
  }
  if(m.type==='rtc'&&call?.id===m.id){await rtc(m.data);return}
  if(m.type==='call_end'){if(call?.id===m.id){cleanup();log(m.reason)}return}
- if(m.type==='error'){log('Errore · '+m.error);if(call&&!call.id)cleanup()}
+ if(m.type==='error'){log('Errore · '+m.error);if($('phoneFeedback'))$('phoneFeedback').textContent=m.error;if($('lobbyStatus'))$('lobbyStatus').textContent=m.error;if(call&&!call.id)cleanup()}
 }
 function connectSession(token){
  clearTimeout(retryTimer);manualClose=false;
@@ -210,8 +239,8 @@ window.startSession=async token=>{
  try{
   const r=await fetch('/session',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
   if(!r.ok)throw Error('Sessione non valida');
-  const state=await r.json();const expected=location.pathname.startsWith('/central')?'host':'player';
-  if((expected==='host')!==(state.me.role==='host')){location.replace(state.me.role==='host'?'/central':'/player');return}
+  const state=await r.json(),operator=state.me.role==='host'||state.me.is_admin,hostPage=location.pathname.startsWith('/central');
+  if(hostPage!==operator){location.replace(operator?'/central':'/player');return}
   sessionStorage.setItem('liberateToken',token);connectSession(token);
  }catch(e){sessionStorage.removeItem('liberateToken');log(e.message);if(!location.search.includes('native=1'))location.replace('/login')}
 };
@@ -231,6 +260,19 @@ $('clear').onclick=()=>$('events').replaceChildren();
 
 if($('buy'))$('buy').onclick=()=>gameAction('BUY',{item:$('shopItem').value});
 if($('shadowBuy'))$('shadowBuy').onclick=()=>gameAction('SHADOW',{item:$('shadowItem').value});
+
+let briefingCooldown=false;
+if($('callOperator'))$('callOperator').onclick=()=>startCall();
+if($('requestBriefing'))$('requestBriefing').onclick=()=>{
+ if(!send({type:'briefing_request'})){$('phoneFeedback').textContent='Connessione assente. Riprova.';return}
+ briefingCooldown=true;$('phoneFeedback').textContent='Richiesta di briefing inviata a tutti i giocatori.';refreshControls();
+ setTimeout(()=>{briefingCooldown=false;refreshControls()},15000);
+};
+for(const id of ['requestHostChange','requestHostChangeDesktop'])if($(id))$(id).onclick=()=>{
+ if(!gameAction('REQUEST_HOST_CHANGE'))return;
+ if($('phoneFeedback'))$('phoneFeedback').textContent='Richiesta inviata: il Centralinista ha 60 secondi per scegliere il cambio.';
+ log('Richiesto cambio Centralinista da '+nameOf(session?.me));
+};
 
 window.liberateAction=gameAction;
 window.liberateCall=id=>{if(session?.me.role==='host')startCall(id)};

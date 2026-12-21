@@ -30,7 +30,7 @@ const server=http.createServer(async(req,res)=>{
   }
   const p=authenticate(db,(req.headers.authorization||'').replace(/^Bearer /,''));if(!p)return send(401,{error:'unauthorized'});
   if(req.method==='GET'&&path==='/invite'){
-   if(p.role!=='host')return send(403,{error:'Solo il Centralinista può vedere l’invito.'});
+   if(p.role!=='host'&&!p.is_admin)return send(403,{error:'Solo l’host della lobby può vedere l’invito.'});
    const room=db.prepare('SELECT invite FROM room_invites WHERE game_id=?').get(p.game_id);
    if(!room)return send(404,{error:'Invito non disponibile.'});
    const addresses=Object.values(os.networkInterfaces()).flat().filter(a=>a&&a.family==='IPv4'&&!a.internal).map(a=>a.address);
@@ -39,19 +39,25 @@ const server=http.createServer(async(req,res)=>{
   if(req.method==='GET'&&['/state','/session'].includes(path))return send(200,snapshot(db,p.game_id,p.id));
   if(req.method==='POST'&&path==='/action'){
    let body='';for await(const chunk of req){body+=chunk;if(body.length>16384)return send(413,{error:'too large'})}
-   const a=JSON.parse(body),r=execute(db,p,a.key,a.type,a.payload||{});broadcast();return send(200,r);
+   const a=JSON.parse(body);assertLobbyOnline(p,a.type,a.payload||{});
+   const r=execute(db,p,a.key,a.type,a.payload||{});if(a.type==='BAN_PLAYER')closeBannedPlayer(p.game_id,a.payload?.target);broadcast();return send(200,r);
   }
   send(404,{error:'not found'});
  }catch(e){send(400,{error:e.message})}
 });
 const wss=new WebSocketServer({noServer:true,maxPayload:16384,perMessageDeflate:false});
-const calls=new Map(), disconnected=new Map(), pendingSignals=new Map();
+const calls=new Map(), disconnected=new Map(), pendingSignals=new Map(), briefingRequests=new Map();
 const ice=createIce().start();
 server.on('upgrade',(req,sock,head)=>{if(req.url!=='/ws'){sock.destroy();return}wss.handleUpgrade(req,sock,head,ws=>wss.emit('connection',ws,req))});
 const send=(ws,data)=>{if(ws?.readyState===WebSocket.OPEN)ws.send(JSON.stringify(data))};
 function current(ws){return ws.player&&db.prepare('SELECT * FROM players WHERE id=?').get(ws.player.id)}
 function peers(g){return [...wss.clients].filter(w=>w.player?.game_id===g&&w.readyState===WebSocket.OPEN)}
 function findPeer(g,id){return peers(g).find(w=>w.player.id===id)}
+function closeBannedPlayer(g,id){findPeer(g,id)?.close(1008,'Bannato dall’host della lobby')}
+function assertLobbyOnline(p,type,payload){
+ if(type==='START_ROUND'&&peers(p.game_id).map(current).filter(player=>player&&!player.is_admin).length<3)throw Error('Connetti almeno tre telefoni alla lobby prima di avviare il round.');
+ if(type==='CHANGE_HOST'&&!findPeer(p.game_id,payload.target))throw Error('Il nuovo Centralinista deve essere online.');
+}
 function broadcast(){
  const games=new Set([...wss.clients].filter(w=>w.player).map(w=>w.player.game_id));
  for(const g of games){
@@ -79,17 +85,28 @@ function endCall(id,reason){
 function callFor(g,id){return [...calls.values()].find(c=>c.game===g&&(c.host===id||c.target===id))}
 function handleSignal(ws,a){
  const p=current(ws);if(!p)return;
- if(a.type==='ping'){send(ws,{type:'pong',stamp:a.stamp});return}
+ if(a.type==='ping'){db.prepare('UPDATE players SET online_at=? WHERE id=?').run(Date.now(),p.id);send(ws,{type:'pong',stamp:a.stamp});return}
  if(a.type==='notice'){
   if(p.role!=='host'||!['SIGNAL_LOST','SIGNAL_RESTORED','BRIEFING','RETURN_BASE'].includes(a.signal))throw Error('Segnale non autorizzato');
   const target=findPeer(p.game_id,a.target);if(!target||target===ws)throw Error('Giocatore offline');
   send(target,{type:'notice',signal:a.signal,from:p.id});send(ws,{type:'notice_sent',signal:a.signal,target:a.target});return;
  }
+ if(a.type==='briefing_request'){
+  if(p.role==='host')throw Error('Il Centralinista non può richiedere un briefing.');
+  const key=peerKey(p.game_id,p.id),now=Date.now(),last=briefingRequests.get(key)||0;
+  if(now-last<15000)throw Error('Attendi qualche secondo prima di richiedere un altro briefing.');
+  briefingRequests.set(key,now);
+  const message={type:'notice',signal:'BRIEFING_REQUEST',from:p.id,fromName:p.name||'Giocatore'};
+  for(const player of db.prepare('SELECT id FROM players WHERE game_id=?').all(p.game_id))deliver(p.game_id,player.id,message);
+  return;
+ }
  if(a.type==='call_start'){
-  const target=findPeer(p.game_id,a.target);
-  if(p.role!=='host'||!target||target===ws||callFor(p.game_id,p.id)||callFor(p.game_id,a.target))throw Error('Chiamata non disponibile');
-  const id=randomUUID();const c={id,game:p.game_id,host:p.id,target:a.target,accepted:false};calls.set(id,c);
-  send(ws,{type:'call_ringing',id,target:a.target});send(target,{type:'call_incoming',id,from:p.id,fromName:p.name||'Centralinista'});return;
+  if(db.prepare('SELECT phase FROM games WHERE id=?').get(p.game_id)?.phase==='LOBBY')throw Error('Le chiamate voce si sbloccano all’avvio del round.');
+  const targetId=p.role==='host'?a.target:db.prepare("SELECT id FROM players WHERE game_id=? AND role='host'").get(p.game_id)?.id;
+  const target=findPeer(p.game_id,targetId);
+  if(!target||target===ws||callFor(p.game_id,p.id)||callFor(p.game_id,targetId))throw Error('Centralinista non disponibile per una chiamata.');
+  const id=randomUUID();const c={id,game:p.game_id,host:p.id,target:targetId,accepted:false};calls.set(id,c);
+  send(ws,{type:'call_ringing',id,target:targetId});send(target,{type:'call_incoming',id,from:p.id,fromName:p.name||'Giocatore'});return;
  }
  const c=calls.get(a.id);
  if(!c||c.game!==p.game_id||![c.host,c.target].includes(p.id))throw Error('Chiamata non valida');
@@ -102,7 +119,7 @@ function handleSignal(ws,a){
  throw Error('Messaggio non valido');
 }
 wss.on('connection',ws=>{
- ws.isAlive=true;ws.on('pong',()=>{ws.isAlive=true});
+ ws.isAlive=true;ws.on('pong',()=>{ws.isAlive=true;if(ws.player)db.prepare('UPDATE players SET online_at=? WHERE id=?').run(Date.now(),ws.player.id)});
  const timeout=setTimeout(()=>{if(!ws.player)ws.close(1008,'authentication required')},5000);
  ws.on('close',()=>{
   clearTimeout(timeout);if(!ws.player)return;
@@ -120,7 +137,7 @@ wss.on('connection',ws=>{
  });
  ws.on('message',raw=>{try{
   const a=JSON.parse(raw);
-  if(!ws.player){ws.player=authenticate(db,a.token);if(!ws.player){ws.close(1008,'unauthorized');return}clearTimeout(timeout);
+  if(!ws.player){ws.player=authenticate(db,a.token);if(!ws.player){ws.close(1008,'unauthorized');return}clearTimeout(timeout);db.prepare('UPDATE players SET online_at=? WHERE id=?').run(Date.now(),ws.player.id);
    for(const other of peers(ws.player.game_id))if(other!==ws&&other.player.id===ws.player.id)other.close(1000,'Nuova sessione');
    const key=peerKey(ws.player.game_id,ws.player.id);
    clearTimeout(disconnected.get(key));disconnected.delete(key);
@@ -129,7 +146,7 @@ wss.on('connection',ws=>{
    for(const msg of pendingSignals.get(key)||[])send(ws,msg);pendingSignals.delete(key);
    broadcast();return;
   }
-  if(a.type==='action'){const result=execute(db,current(ws),a.key,a.action,a.payload||{});send(ws,{type:'ack',key:a.key,result});broadcast();return}
+  if(a.type==='action'){const actor=current(ws);assertLobbyOnline(actor,a.action,a.payload||{});const result=execute(db,actor,a.key,a.action,a.payload||{});send(ws,{type:'ack',key:a.key,result});if(a.action==='BAN_PLAYER')closeBannedPlayer(actor.game_id,a.payload?.target);broadcast();return}
   handleSignal(ws,a);
  }catch(e){send(ws,{type:'error',error:e.message})}});
 });

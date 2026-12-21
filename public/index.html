@@ -2,9 +2,9 @@
 .login-layout{min-height:100vh;display:grid;place-items:center;padding:32px 16px}.login-card{position:relative;overflow:hidden;width:min(480px,100%);padding:clamp(22px,5vw,36px);background:linear-gradient(145deg,#19171bf2,#101216f5);border-color:#614047;box-shadow:0 24px 90px #000b,0 0 70px #87272b1c}.login-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,#e05652,#9d262e,transparent)}.login-card form{display:grid;gap:11px;margin-top:24px}.login-card input,.login-card select{width:100%}.login-card label{color:#c6b6b5;font-size:13px}.login-card h2{font-size:clamp(27px,7vw,34px)}.login-card p{color:#b3a5a4}.login-card .brand{margin-bottom:24px}#error{color:#ffb5ad;min-height:20px}.login-card button{width:100%;min-height:50px}
 </style></head><body><main class="login-layout"><section class="panel login-card">
 <div class="brand"><div class="mark">L</div><div class="eyebrow">LIBERATE / CENTRAL SYSTEM</div></div>
-<div class="eyebrow">ACCESSO SESSIONE</div><h2 id="loginTitle">Gioca in rete locale</h2><p id="loginDescription">Crea una lobby o apri il link ricevuto dal Centralinista.</p>
+<div class="eyebrow">ACCESSO SESSIONE</div><h2 id="loginTitle">Gioca in rete locale</h2><p id="loginDescription">Crea una lobby dal PC come host oppure apri il link ricevuto sul telefono per giocare.</p>
 <label for="displayName">Nome visualizzato</label><input id="displayName" minlength="2" maxlength="24" placeholder="Scegli il tuo nome" required>
-<form id="create"><button class="primary" id="createButton" type="submit">Crea lobby come Centralinista</button></form>
+<form id="create"><button class="primary" id="createButton" type="submit">Crea lobby come host PC</button></form>
 <form id="join"><label id="inviteLabel" for="inviteLink">Link di invito</label><input id="inviteLink" type="url" placeholder="https://host/join/…" required><button id="joinButton" type="submit">Entra nella lobby</button></form>
 <div id="error" role="alert"></div>
 <small class="muted">I dispositivi devono essere collegati alla stessa rete Wi‑Fi.</small></section></main>
