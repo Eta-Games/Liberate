@@ -8,7 +8,7 @@ function average(phones){
  for(const p of phones){const k=1/Math.max(3,p.acc)**2;w+=k;lat+=k*p.lat;lon+=k*p.lon}
  return {lat:lat/w,lon:lon/w};
 }
-function reposition(db,g){
+export function reposition(db,g){
  const s=read(db,g);
  for(const p of db.prepare('SELECT id,lat,lon FROM players WHERE game_id=? AND lat IS NOT NULL').all(g)){
   const c=coordinates(s,p.lat,p.lon);

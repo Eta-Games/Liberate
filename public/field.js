@@ -96,3 +96,13 @@ if($('fieldEvidence'))$('fieldEvidence').onsubmit=e=>{
 if($('renameForm'))$('renameForm').onsubmit=e=>{
  e.preventDefault();if(act('SET_NAME',{name:$('newName').value})){$('newName').value='';$('nameResult').textContent='Richiesta inviata.'}
 };
+
+// Avviso di uscita dall'area di gioco.
+let outBar=null,wasOut=false;
+window.addEventListener('liberate:state',e=>{
+ const me=e.detail.state.me,out=me.alive&&me.out_left!=null;
+ if(!out){outBar?.remove();outBar=null;wasOut=false;return}
+ if(!outBar){outBar=document.createElement('div');outBar.setAttribute('role','alert');outBar.style.cssText='position:fixed;left:0;right:0;top:0;z-index:90;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;background:#a40f1f;color:#fff;font:700 18px system-ui;text-align:center';document.body.append(outBar)}
+ outBar.textContent='Sei fuori dall’area! Rientra entro '+me.out_left+' s o verrai eliminato.';
+ if(!wasOut){wasOut=true;navigator.vibrate?.([400,150,400])}
+});

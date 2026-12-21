@@ -86,10 +86,11 @@ if(page==='evidence')new ResizeObserver(()=>{boardKey='';renderBoard()}).observe
 let placing=false,inputsSynced=false,scatterKey='',scale=1,pan={x:0,y:0},points=[],mapDrag=null,mapFitted=false;
 const canvas=$('radarCanvas'),ctx=canvas?.getContext('2d');
 function mapSize(){return {w:canvas.clientWidth,h:canvas.clientHeight}}
-let previewR=null,resizing=false,viewKey='';
+let baseDrag=null,previewR=null,resizing=false,viewKey='';
 const radiusNow=()=>previewR??state?.game.radius_m;
 const canEdit=()=>!!state&&(state.me.is_admin||state.me.role==='centralinista');
 function nearRing(x,y){const r=radiusNow();if(!r||!canEdit())return false;const [bx,by]=screen(state.game.base_x,state.game.base_y);return Math.abs(Math.hypot(x-bx,y-by)-r*unit())<14}
+function outsideAt(x,y){const r=radiusNow();return (state.players||[]).some(p=>p.alive&&p.gps_at&&Date.now()-p.gps_at<15000&&Number.isFinite(p.x)&&Math.hypot(p.x-x,p.y-y)>r)}
 function zoomAt(f,sx,sy){const [wx,wy]=world(sx,sy);scale=Math.max(.008,Math.min(8,scale*f));const [nx,ny]=screen(wx,wy);pan.x+=sx-nx;pan.y+=sy-ny;requestMap()}
 function unit(){const {w,h}=mapSize();return Math.min(w,h)/130*scale}
 function screen(x,y){const {w,h}=mapSize(),u=unit();return [w/2+pan.x+x*u,h/2+pan.y-y*u]}
@@ -125,7 +126,8 @@ function drawMap(){
    const text=Math.round(radius)+' m';ctx.font='bold 13px system-ui';ctx.lineWidth=4;ctx.strokeText(text,bx+radius*u+12,by-8);ctx.fillStyle='#fff';ctx.fillText(text,bx+radius*u+12,by-8)}}
  marker(state.game.base_x,state.game.base_y,'#c7d9d3','Base','base','base');
  for(const p of state.players||[])if(p.alive&&p.gps_at&&Date.now()-p.gps_at<15000&&Number.isFinite(p.x)&&Number.isFinite(p.y))
-  marker(p.x,p.y,'#78e3b2',p.name,'player',p.id);
+  marker(p.x,p.y,p.out_left!=null?'#ff2b4e':'#78e3b2',p.out_left!=null?p.name+' · FUORI '+p.out_left+' s':p.name,'player',p.id);
+ if(baseDrag?.moved){const [tx,ty]=screen(baseDrag.x,baseDrag.y);ctx.strokeStyle=outsideAt(baseDrag.x,baseDrag.y)?'#ff2b4e':'#3dff9a';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.beginPath();ctx.arc(tx,ty,(radiusNow()||0)*u,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(tx,ty,7,0,Math.PI*2);ctx.stroke()}
  ctx.fillStyle=sat?'#fff':'#8da99e';ctx.font='11px Consolas, monospace';ctx.fillText('N ↑  ·  '+'10 m / griglia',12,h-12);
 }
 if(canvas&&(page==='radar'||page==='overview')){
@@ -136,11 +138,18 @@ if(canvas&&(page==='radar'||page==='overview')){
  window.addEventListener('liberate:tile',requestMap);new ResizeObserver(requestMap).observe(canvas);
  $('zoomIn').onclick=()=>{const {w,h}=mapSize();zoomAt(1.5,w/2,h/2)};$('zoomOut').onclick=()=>{const {w,h}=mapSize();zoomAt(1/1.5,w/2,h/2)};
  $('fitMap').onclick=()=>{fitMap();selected=null;selection(null);requestMap()};
- canvas.onpointerdown=e=>{const box=canvas.getBoundingClientRect();if(!placing&&nearRing(e.clientX-box.left,e.clientY-box.top)){resizing=true;canvas.setPointerCapture(e.pointerId);return}mapDrag={x:e.clientX,y:e.clientY,px:pan.x,py:pan.y,moved:false};canvas.setPointerCapture(e.pointerId)};
+ canvas.onpointerdown=e=>{const box=canvas.getBoundingClientRect();if(!placing&&nearRing(e.clientX-box.left,e.clientY-box.top)){resizing=true;canvas.setPointerCapture(e.pointerId);return}
+  if(!placing&&canEdit()&&state.game.origin_lat!=null){const [bx,by]=screen(state.game.base_x,state.game.base_y),px=e.clientX-box.left,py=e.clientY-box.top;
+   if(Math.hypot(px-bx,py-by)<16){baseDrag={px,py,x:state.game.base_x,y:state.game.base_y,moved:false};canvas.setPointerCapture(e.pointerId);return}}mapDrag={x:e.clientX,y:e.clientY,px:pan.x,py:pan.y,moved:false};canvas.setPointerCapture(e.pointerId)};
  canvas.onpointermove=e=>{const box=canvas.getBoundingClientRect(),mx=e.clientX-box.left,my=e.clientY-box.top;
   if(resizing){const [bx,by]=screen(state.game.base_x,state.game.base_y);previewR=Math.max(20,Math.min(5000,Math.round(Math.hypot(mx-bx,my-by)/unit()/10)*10));$('lobbyRadius').value=$('scatterRadius').value=previewR;requestMap();return}
+  if(baseDrag){if(Math.hypot(mx-baseDrag.px,my-baseDrag.py)>4)baseDrag.moved=true;[baseDrag.x,baseDrag.y]=world(mx,my);requestMap();return}
   if(!mapDrag&&!placing)canvas.style.cursor=nearRing(mx,my)?'ew-resize':'';if(!mapDrag)return;const dx=e.clientX-mapDrag.x,dy=e.clientY-mapDrag.y;if(Math.hypot(dx,dy)>4)mapDrag.moved=true;if(mapDrag.moved){pan.x=mapDrag.px+dx;pan.y=mapDrag.py+dy;requestMap()}};
- canvas.onpointerup=e=>{if(resizing){resizing=false;
+ canvas.onpointerup=e=>{if(baseDrag){const d=baseDrag,g=state.game;baseDrag=null;
+   if(!d.moved){selected=points.find(p=>p.kind==='base')||null;selection(selected)}
+   else if(outsideAt(d.x,d.y))$('originStatus').textContent=$('lobbyStatus').textContent='Base non spostata: un giocatore resterebbe fuori dal cerchio.';
+   else{const o=toLatLon({lat:g.origin_lat,lon:g.origin_lon,base_x:g.base_x,base_y:g.base_y},d.x,d.y);action('SET_ORIGIN',{lat:o.lat,lon:o.lon,source:'manual'})}
+   requestMap();return}if(resizing){resizing=false;
    if(state.game.phase==='LOBBY'&&state.me.is_admin)$('saveLobbySettings').onclick();else $('scatterStatus').textContent='Raggio '+previewR+' m: premi «Spargi» per applicarlo.';
    return}if(!mapDrag)return;if(!mapDrag.moved){const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
   if(placing){const g=state.game,[wx,wy]=world(x,y),o=toLatLon({lat:g.origin_lat,lon:g.origin_lon,base_x:g.base_x,base_y:g.base_y},wx,wy);
@@ -148,7 +157,7 @@ if(canvas&&(page==='radar'||page==='overview')){
    if(confirm('Spostare la base qui ('+o.lat.toFixed(6)+', '+o.lon.toFixed(6)+')?'))action('SET_ORIGIN',{lat:o.lat,lon:o.lon,source:'manual'});mapDrag=null;return}
   selected=points.find(p=>Math.hypot(p.sx-x,p.sy-y)<15)||null;selection(selected)
  }mapDrag=null};
- canvas.onpointercancel=()=>{mapDrag=null;resizing=false};
+ canvas.onpointercancel=()=>{mapDrag=null;resizing=false;baseDrag=null};
  canvas.addEventListener('wheel',e=>{e.preventDefault();const box=canvas.getBoundingClientRect();zoomAt(e.deltaY>0?.8:1.25,e.clientX-box.left,e.clientY-box.top)},{passive:false});
  $('scatter').onclick=()=>{
   if(!state?.game.origin_set){$('scatterStatus').textContent='Imposta prima il riferimento GPS.';return}

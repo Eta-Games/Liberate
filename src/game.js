@@ -1,6 +1,6 @@
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, createHash, randomUUID, randomInt } from 'node:crypto';
-import { applyPhones, lobbyGps } from './gps.js';
+import { applyPhones, lobbyGps, reposition } from './gps.js';
 import { checkHost, drawCentralinista, pickCentralinista, loginOnPc, movePc } from './roles.js';
 export const profiles = [
  ['SUB-09',1,3,12,2,[0.7,0.2,0.1]],['KETER-V',5,5,18,3,[0.3,0.5,0.2]],
@@ -11,6 +11,7 @@ export function openDB(path=':memory:'){
  const db=new DatabaseSync(path);
  db.exec(`PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL;
  CREATE TABLE IF NOT EXISTS games(id TEXT PRIMARY KEY, phase TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 0, vote_deadline INTEGER, base_x REAL NOT NULL, base_y REAL NOT NULL, wallet INTEGER NOT NULL DEFAULT 20, shadow_wallet INTEGER NOT NULL DEFAULT 10);
+ CREATE TABLE IF NOT EXISTS outside_area(player TEXT PRIMARY KEY, since INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS players(id TEXT PRIMARY KEY, game_id TEXT NOT NULL REFERENCES games(id), role TEXT NOT NULL CHECK(role IN ('centralinista','explorer','impostor')), token_hash TEXT UNIQUE NOT NULL, alive INTEGER NOT NULL DEFAULT 1, inside_base INTEGER NOT NULL DEFAULT 0, pending INTEGER NOT NULL DEFAULT 0, x REAL, y REAL, gps_at INTEGER, ble_at INTEGER, ble_target TEXT, ble_rssi REAL, vote TEXT, name TEXT, is_admin INTEGER NOT NULL DEFAULT 0, online_at INTEGER, banned INTEGER NOT NULL DEFAULT 0, lat REAL, lon REAL, acc REAL);
  CREATE TABLE IF NOT EXISTS entities(game_id TEXT NOT NULL REFERENCES games(id), id TEXT NOT NULL, x REAL NOT NULL, y REAL NOT NULL, next_tick INTEGER NOT NULL, PRIMARY KEY(game_id,id));
  CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT, game_id TEXT NOT NULL REFERENCES games(id), actor TEXT NOT NULL, key TEXT NOT NULL, request_hash TEXT NOT NULL, type TEXT NOT NULL, payload TEXT NOT NULL, result TEXT NOT NULL, created INTEGER NOT NULL, UNIQUE(game_id,actor,key));
@@ -79,6 +80,8 @@ function refineOrigin(db,s,g,now){
  lat/=w;lon/=w;
  const dist=metersBetween(s.origin_lat,s.origin_lon,lat,lon),best=Math.min(...ps.map(q=>q.acc));
  if(dist<=Math.max(15,best)||dist>5000)return;
+ // Solo nei primi 2 minuti: dopo, la base non deve seguire chi si allontana.
+ if(s.started_at&&now-s.started_at>120000)return;
  const moved={...s,origin_lat:lat,origin_lon:lon};
  db.prepare('UPDATE games SET origin_lat=?,origin_lon=? WHERE id=?').run(lat,lon,g);
  for(const q of db.prepare('SELECT id,lat,lon FROM players WHERE game_id=? AND lat IS NOT NULL').all(g)){
@@ -199,7 +202,8 @@ export function snapshot(db,g,actor){
  const s=game(db,g), all=db.prepare('SELECT id,name,role,alive,inside_base,pending,x,y,gps_at,is_admin,banned FROM players WHERE game_id=? AND banned=0').all(g),ps=all.filter(p=>!p.is_admin);
  const rawMe=all.find(p=>p.id===actor);
  const me=rawMe;
- const display=p=>({id:p.id,name:p.is_admin?'Host PC':p.name||p.id.split('-').at(-1),role:p.role,alive:p.alive,inside_base:p.inside_base,pending:p.pending,x:p.x,y:p.y,gps_at:p.gps_at});
+ const display=p=>({id:p.id,name:p.is_admin?'Host PC':p.name||p.id.split('-').at(-1),role:p.role,alive:p.alive,inside_base:p.inside_base,pending:p.pending,x:p.x,y:p.y,gps_at:p.gps_at,out_left:outLeft(p.id)});
+ const outLeft=id=>{const o=db.prepare('SELECT since FROM outside_area WHERE player=?').get(id);return o?Math.max(0,Math.ceil((o.since+OUTSIDE_GRACE_MS-Date.now())/1000)):null};
  const {origin_lat,origin_lon,radius_m,origin_auto,wallet,shadow_wallet,...safeGame}=s;
  const host=me?.role==='centralinista'||(!!me?.is_admin&&s.phase==='LOBBY');
  const publicDisplay=p=>{const out=display(p);delete out.role;return out};
@@ -224,6 +228,13 @@ function nearbyTokens(db,g,me,now=Date.now()){
  function nearbyProps(db,g,me,now=Date.now()){
  if(!me||!Number.isFinite(me.x)||!me.gps_at||now-me.gps_at>15000)return [];
  return db.prepare('SELECT id,x,y,available_at FROM props WHERE game_id=? AND available_at<=?').all(g,now).filter(p=>Math.hypot(p.x-me.x,p.y-me.y)<=40);
+}
+export const OUTSIDE_GRACE_MS=30000;
+// Il cerchio deve sempre contenere tutti i giocatori con GPS recente (tolto il margine di errore del telefono).
+function assertContains(db,g,lat,lon,radius,now){
+ if(lat==null||!radius)return;
+ for(const q of db.prepare('SELECT name,lat,lon,acc FROM players WHERE game_id=? AND is_admin=0 AND banned=0 AND alive=1 AND lat IS NOT NULL AND gps_at>=?').all(g,now-15000))
+  if(metersBetween(lat,lon,q.lat,q.lon)-(q.acc||0)>radius)fail((q.name||'Un giocatore')+' resterebbe fuori dal cerchio.');
 }
 export function coordinates(s,lat,lon){
  if(s.origin_lat==null||s.origin_lon==null)fail('Imposta prima il riferimento GPS.');
@@ -256,6 +267,7 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
     const roundMinutes=intIn(payload.roundMinutes,30,1,360,'Durata round'),propRespawn=intIn(payload.propRespawnSeconds,120,0,86400,'Ricarica prop');
     const coinMinute=intIn(payload.coinPerMinute,1,0,10000,'Monete al minuto'),coinProp=intIn(payload.coinPerProp,2,0,10000,'Monete per prop'),coinClue=intIn(payload.coinPerClue,1,0,10000,'Monete per indizio');
     if(!Number.isFinite(radius)||radius<20||radius>5000)fail('Raggio non valido (20-5000 m).');
+    assertContains(db,g,s.origin_lat,s.origin_lon,radius,now);
     db.prepare('UPDATE games SET radius_m=?,token_count=?,prop_count=?,round_minutes=?,prop_respawn_seconds=?,coin_per_minute=?,coin_per_prop=?,coin_per_clue=? WHERE id=?').run(radius,tokens,props,roundMinutes,propRespawn,coinMinute,coinProp,coinClue,g);break;
    }
    case 'START_ROUND':{operator();Object.assign(extra,drawCentralinista(db,g,now));break;}
@@ -269,12 +281,14 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
     operator();const {lat,lon}=payload;
     if(payload.source!=='manual'&&payload.accuracy>MAX_GPS_ACCURACY_M)fail('Posizione del PC non attendibile.');
     if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>89||Math.abs(lon)>180)fail('Coordinate non valide.');
+    if(payload.source==='manual'&&s.origin_lat!=null)assertContains(db,g,lat,lon,s.radius_m,now);
     db.prepare('UPDATE games SET origin_lat=?,origin_lon=?,origin_auto=? WHERE id=?').run(lat,lon,payload.source==='manual'?0:1,g);
     if(s.phase==='LOBBY')extra.kicked=applyPhones(db,g,now);
+    reposition(db,g);
     break;
    }
    case 'ORIGIN_AUTO':operator();db.prepare('UPDATE games SET origin_auto=? WHERE id=?').run(payload.enabled===true?1:0,g);break;
-   case 'SCATTER':{operator();extra.scatter=scatter(db,s,payload,now);break}
+   case 'SCATTER':{operator();assertContains(db,g,s.origin_lat,s.origin_lon,Number(payload.radius),now);extra.scatter=scatter(db,s,payload,now);break}
    case 'GPS_STOP':db.prepare('UPDATE players SET x=NULL,y=NULL,gps_at=NULL,lat=NULL,lon=NULL,acc=NULL WHERE id=?').run(p.id);break;
    case 'ADD_EVIDENCE':{
     if(s.phase==='LOBBY')fail('Gli indizi si possono inviare dopo l’avvio del round.');
