@@ -9,11 +9,17 @@ export const lonToTileX=(lon,z)=>(lon+180)/360*2**z;
 export const latToTileY=(lat,z)=>(1-Math.log(Math.tan(lat*RAD)+1/Math.cos(lat*RAD))/Math.PI)/2*2**z;
 export const tileXToLon=(x,z)=>x/2**z*360-180;
 export const tileYToLat=(y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*y/2**z)))/RAD;
+// Versione scura di ogni riquadro, calcolata una volta sola (metodi di fusione: funzionano anche su iPhone).
+function darken(img){
+ const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.drawImage(img,0,0,256,256);
+ for(const [mode,color] of [['saturation','#000'],['difference','#fff'],['multiply','#c4b4bc'],['screen','#120a10']]){g.globalCompositeOperation=mode;g.fillStyle=color;g.fillRect(0,0,256,256)}
+ return c;
+}
 function tile(z,x,y){
  const key=z+'/'+x+'/'+y;let img=cache.get(key);
  if(!img){
   if(cache.size>300)cache.delete(cache.keys().next().value);
-  img=new Image();img.referrerPolicy='origin';img.decoding='async';img.onload=redraw;img.src=url.replace('{z}',z).replace('{y}',y).replace('{x}',x);cache.set(key,img);
+  img=new Image();img.referrerPolicy='origin';img.decoding='async';img.onload=()=>{img.dark=darken(img);redraw()};img.src=url.replace('{z}',z).replace('{y}',y).replace('{x}',x);cache.set(key,img);
  }
  return img;
 }
@@ -28,10 +34,10 @@ export function drawStreet(ctx,o,{w,h,toScreen,toWorld,u}){
   if((b-a+1)*(d-c+1)<=36||z<=2)break;z--;
  }
  for(let ty=c;ty<=d;ty++)for(let tx=a;tx<=b;tx++){
-  const img=tile(z,tx,ty);if(!img.complete||!img.naturalWidth)continue;
+  const img=tile(z,tx,ty);if(!img.dark)continue;
   const p0=toLocal(o,tileYToLat(ty,z),tileXToLon(tx,z)),p1=toLocal(o,tileYToLat(ty+1,z),tileXToLon(tx+1,z));
   const [sx0,sy0]=toScreen(p0.x,p0.y),[sx1,sy1]=toScreen(p1.x,p1.y);
-  ctx.drawImage(img,sx0,sy0,sx1-sx0+.6,sy1-sy0+.6);
+  ctx.drawImage(img.dark,sx0,sy0,sx1-sx0+.6,sy1-sy0+.6);
  }
  ctx.font='10px system-ui';ctx.textAlign='right';ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(w-14-ctx.measureText(credit).width,h-20,ctx.measureText(credit).width+12,17);ctx.fillStyle='#fff';ctx.fillText(credit,w-8,h-8);ctx.textAlign='left';
 }

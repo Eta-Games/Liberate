@@ -83,7 +83,7 @@ function renderBoard(){
  }
 }
 if(page==='evidence')new ResizeObserver(()=>{boardKey='';renderBoard()}).observe($('board'));
-let placing=false,satOn=true,inputsSynced=false,scatterKey='',scale=1,pan={x:0,y:0},points=[],mapDrag=null,mapFitted=false;
+let placing=false,inputsSynced=false,scatterKey='',scale=1,pan={x:0,y:0},points=[],mapDrag=null,mapFitted=false;
 const canvas=$('radarCanvas'),ctx=canvas?.getContext('2d');
 function mapSize(){return {w:canvas.clientWidth,h:canvas.clientHeight}}
 let previewR=null,resizing=false,viewKey='';
@@ -109,7 +109,7 @@ function drawMap(){
  const d=Math.min(devicePixelRatio||1,2);if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d)}
  ctx.setTransform(d,0,0,d,0,0);ctx.fillStyle='#0d1718';ctx.fillRect(0,0,w,h);points=[];
  const u=unit();let step=10*u;while(step<40)step*=5;const [ox,oy]=screen(0,0);
- const g=state?.game,sat=satOn&&g?.origin_lat!=null;
+ const g=state?.game,sat=g?.origin_lat!=null;
  if(sat){drawStreet(ctx,{lat:g.origin_lat,lon:g.origin_lon,base_x:g.base_x,base_y:g.base_y},{w,h,toScreen:screen,toWorld:world,u});ctx.fillStyle='rgba(30,0,8,.12)';ctx.fillRect(0,0,w,h)}
  if(!sat){ctx.strokeStyle='#24403d';ctx.lineWidth=1;
  ctx.beginPath();for(let x=((ox%step)+step)%step;x<w;x+=step){ctx.moveTo(x,0);ctx.lineTo(x,h)}
@@ -124,12 +124,9 @@ function drawMap(){
   if(canEdit()){ctx.fillStyle='#ffc857';ctx.strokeStyle='#0a1112';ctx.lineWidth=2;ctx.beginPath();ctx.arc(bx+radius*u,by,8,0,Math.PI*2);ctx.fill();ctx.stroke();
    const text=Math.round(radius)+' m';ctx.font='bold 13px system-ui';ctx.lineWidth=4;ctx.strokeText(text,bx+radius*u+12,by-8);ctx.fillStyle='#fff';ctx.fillText(text,bx+radius*u+12,by-8)}}
  marker(state.game.base_x,state.game.base_y,'#c7d9d3','Base','base','base');
- for(const t of state.tokens||[])if(!t.collected_by)marker(t.x,t.y,'#f2d95c',t.id.replace('TOKEN-','T'),'token',t.id);
- for(const p of state.props||[])marker(p.x,p.y,'#e4b46e',p.id,'prop',p.id);
- for(const e of state.entities||[])marker(e.x,e.y,'#f27671',e.id,'entity',e.id);
  for(const p of state.players||[])if(p.alive&&p.gps_at&&Date.now()-p.gps_at<15000&&Number.isFinite(p.x)&&Number.isFinite(p.y))
   marker(p.x,p.y,'#78e3b2',p.name,'player',p.id);
- ctx.fillStyle=sat?'#111':'#8da99e';ctx.font='11px Consolas, monospace';ctx.fillText('N ↑  ·  '+'10 m / griglia',12,h-12);
+ ctx.fillStyle=sat?'#fff':'#8da99e';ctx.font='11px Consolas, monospace';ctx.fillText('N ↑  ·  '+'10 m / griglia',12,h-12);
 }
 if(canvas&&(page==='radar'||page==='overview')){
  // In lobby la mappa sta anche nella Panoramica.
@@ -137,8 +134,6 @@ if(canvas&&(page==='radar'||page==='overview')){
  for(const id of ['lobbyRadius','scatterRadius'])$(id).addEventListener('input',e=>{const r=Number(e.target.value);if(r>=20&&r<=5000){previewR=r;fitMap();requestMap()}});
  setInterval(()=>{if(!document.hidden)drawMap()},1000);
  window.addEventListener('liberate:tile',requestMap);new ResizeObserver(requestMap).observe(canvas);
- $('satToggle').classList.add('selected');
- $('satToggle').onclick=()=>{satOn=!satOn;$('satToggle').classList.toggle('selected',satOn);drawMap()};
  $('zoomIn').onclick=()=>{const {w,h}=mapSize();zoomAt(1.5,w/2,h/2)};$('zoomOut').onclick=()=>{const {w,h}=mapSize();zoomAt(1/1.5,w/2,h/2)};
  $('fitMap').onclick=()=>{fitMap();selected=null;selection(null);requestMap()};
  canvas.onpointerdown=e=>{const box=canvas.getBoundingClientRect();if(!placing&&nearRing(e.clientX-box.left,e.clientY-box.top)){resizing=true;canvas.setPointerCapture(e.pointerId);return}mapDrag={x:e.clientX,y:e.clientY,px:pan.x,py:pan.y,moved:false};canvas.setPointerCapture(e.pointerId)};
@@ -179,7 +174,7 @@ function requestMap(){if(!mapFrame)mapFrame=requestAnimationFrame(()=>{mapFrame=
 function fitMap(){
  if(!canvas||!state)return;
  const r=radiusNow(),bx=state.game.base_x,by=state.game.base_y;
- const list=[{x:bx,y:by},...(r?[{x:bx-r,y:by-r},{x:bx+r,y:by+r}]:[]),...(state.tokens||[]).filter(t=>!t.collected_by),...(state.props||[]),...(state.entities||[]),
+ const list=[{x:bx,y:by},...(r?[{x:bx-r,y:by-r},{x:bx+r,y:by+r}]:[]),
   ...(state.players||[]).filter(p=>p.gps_at&&Date.now()-p.gps_at<15000)];
  const xs=list.map(p=>p.x).filter(Number.isFinite),ys=list.map(p=>p.y).filter(Number.isFinite);
  if(!xs.length)return;
