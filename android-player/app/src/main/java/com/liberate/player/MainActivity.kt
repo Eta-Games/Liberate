@@ -2,7 +2,14 @@ package com.liberate.player
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.animation.ObjectAnimator
+import android.animation.PropertyValuesHolder
+import android.animation.ValueAnimator
 import android.app.Activity
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
 import android.content.ContentValues
 import android.content.Intent
 import android.net.Uri
@@ -146,11 +153,21 @@ class MainActivity : Activity() {
             setPadding(0, dp(8), 0, dp(8))
             column.addView(this)
         }
-        text("LIBERATE / PLAYER", 13f, accent).typeface = Typeface.MONOSPACE
+        val mark = text("L", 24f, accent).apply {
+            gravity = Gravity.CENTER; typeface = Typeface.DEFAULT_BOLD
+            background = GradientDrawable().apply { setColor(Color.rgb(45, 22, 27)); cornerRadius = dp(12).toFloat(); setStroke(dp(1), accent) }
+            layoutParams = LinearLayout.LayoutParams(dp(52), dp(52))
+        }
+        ObjectAnimator.ofPropertyValuesHolder(mark,
+            PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.12f), PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.12f)).apply {
+            duration = 450; startDelay = 700; repeatCount = ValueAnimator.INFINITE; repeatMode = ValueAnimator.REVERSE; start()
+        }
+        text("LIBERATE / CENTRAL SYSTEM", 13f, accent).typeface = Typeface.MONOSPACE
         column.addView(horrorBanner(), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(154)).apply {
             topMargin = dp(8); bottomMargin = dp(8)
         })
-        text("Entra nella partita", 30f).typeface = Typeface.DEFAULT_BOLD
+        text("ACCESSO SESSIONE", 12f, accent).typeface = Typeface.MONOSPACE
+        text("Entra nella lobby", 30f).typeface = Typeface.MONOSPACE
         text("Incolla il link di invito ricevuto dal Centralinista.", 15f)
         text("Nome visualizzato", 13f, accent)
         val displayName = EditText(this).apply {
@@ -218,6 +235,33 @@ class MainActivity : Activity() {
                 }
             }
         }
+        column.background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+            intArrayOf(Color.rgb(25, 23, 27), Color.rgb(16, 18, 22))).apply { setStroke(dp(1), Color.rgb(97, 64, 71)) }
+        column.setPadding(dp(22), dp(26), dp(22), dp(26))
+        scroll.setPadding(dp(14), dp(28), dp(14), dp(28)); scroll.clipToPadding = false
+        scroll.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            intArrayOf(Color.rgb(48, 10, 18), Color.rgb(8, 7, 10)))
+        for (i in 0 until column.childCount) column.getChildAt(i).apply {
+            alpha = 0f; translationY = dp(18).toFloat()
+            animate().alpha(1f).translationY(0f).setStartDelay(i * 60L).setDuration(400).start()
+        }
+        button.setOnTouchListener { v, e ->
+            if (e.action == MotionEvent.ACTION_DOWN) {
+                v.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                v.animate().scaleX(.96f).scaleY(.96f).setDuration(80).start()
+            } else if (e.action == MotionEvent.ACTION_UP || e.action == MotionEvent.ACTION_CANCEL)
+                v.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
+            false
+        }
+        error.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                if (s.isNullOrEmpty() || s.toString().startsWith("Connessione in corso")) return
+                error.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
+                ObjectAnimator.ofFloat(column, View.TRANSLATION_X, 0f, -24f, 24f, -16f, 16f, 0f).setDuration(400).start()
+            }
+        })
         setContentView(scroll)
     }
 

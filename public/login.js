@@ -53,3 +53,6 @@ if(invite){
   if(nameInput.value.trim().length>=2)await join();
  })();
 }
+// Vibrazione al tocco e scossa sugli errori (iPhone ignora la vibrazione).
+document.querySelectorAll('.login-card button').forEach(b=>b.addEventListener('click',()=>navigator.vibrate?.(35)));
+new MutationObserver(()=>{if(!error.textContent)return;navigator.vibrate?.([90,50,90]);const c=document.querySelector('.login-card');c.style.animation='none';c.classList.remove('shake');void c.offsetWidth;c.style.animation='';c.classList.add('shake')}).observe(error,{childList:true});
