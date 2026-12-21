@@ -41,8 +41,6 @@ function refreshControls(){
  if($('shadowBuy')){const costs={'GHOST-FRAME':2,'NOISE-BLEED':1,'DROP-CALL':2,DELAY:1,'BREACH-NUDGE':3};$('shadowBuy').disabled=!ready||!session.me.alive||session.me.role!=='impostor'||session.game.shadow_wallet<costs[$('shadowItem').value]}
  if($('callOperator'))$('callOperator').disabled=!ready||!session.me.alive||!!call;
  if($('requestBriefing'))$('requestBriefing').disabled=!ready||!session.me.alive||briefingCooldown;
- const phoneOnline=session?.players.filter(p=>online.includes(p.id)).length||0;
- for(const id of ['requestHostChange','requestHostChangeDesktop'])if($(id))$(id).disabled=!ready||!session.me.alive||!session.game.origin_set||phoneOnline<3||!!session.game.host_change_deadline;
 }
 function drawRoster(){
  if(!session)return;
@@ -156,16 +154,12 @@ function renderGame(){
  const phoneLobby=$('phoneLobby'),mobileLobby=!!phoneLobby&&matchMedia('(max-width: 680px)').matches&&session.game.phase==='LOBBY'&&!session.me.is_admin;
  if(phoneLobby){phoneLobby.hidden=!mobileLobby;document.body.classList.toggle('phone-pre-lobby',mobileLobby)}
  if(mobileLobby){
-  const phonePlayers=session.players.filter(p=>!p.is_admin),onlinePhones=phonePlayers.filter(p=>online.includes(p.id)).length,host=session.lobby_host;
-  $('phoneLobbyHostName').textContent=host?.name||'Host PC';$('phoneLobbyHostState').textContent=host?(online.includes(host.id)?'● Online':'○ Offline'):'Host PC';
-  $('phoneLobbyHostState').className='phone-lobby-count '+(host&&online.includes(host.id)?'online':'offline');
+  const phonePlayers=session.players.filter(p=>!p.is_admin),onlinePhones=phonePlayers.filter(p=>online.includes(p.id)).length;
   $('phoneLobbyCount').textContent=onlinePhones+' / 3 online · '+phonePlayers.length+' iscritti';
-  $('phoneLobbyStatus').textContent=!session.game.origin_set?'In attesa che l’host PC imposti l’area.':onlinePhones<3?'In attesa di altri telefoni ('+onlinePhones+'/3 online).':'Lobby pronta: l’host PC può avviare il round.';
+  $('phoneLobbyStatus').textContent=!session.game.origin_set?'In attesa di una posizione GPS affidabile.':onlinePhones<3?'In attesa di altri telefoni ('+onlinePhones+'/3 online).':'Lobby pronta: l’host PC può avviare il round.';
   const list=$('phoneLobbyPlayers');list.replaceChildren();
   for(const p of phonePlayers){const row=document.createElement('div');row.className='phone-lobby-row';const name=document.createElement('b'),state=document.createElement('small');name.textContent=(p.name||'Giocatore')+(p.id===session.me.id?' · Tu':'');const isOnline=online.includes(p.id);state.className=isOnline?'online':'offline';state.textContent=isOnline?'● Online':'○ Offline';row.append(name,state);list.append(row)}
  }
- const canRequestHostChange=session.game.phase==='LOBBY'&&!session.me.is_admin&&session.me.role!=='centralinista';
- for(const id of ['requestHostChange','requestHostChangeDesktop'])if($(id))$(id).hidden=!canRequestHostChange;
  if($('wallet'))$('wallet').textContent=session.game.wallet+' crediti';
  if($('entityVote')){const select=$('entityVote'),previous=select.value,ids=session.game.entity_catalog||[];select.replaceChildren(new Option('Scegli un’entità',''),...ids.map(id=>new Option(id,id)));if(ids.includes(previous))select.value=previous}
  if($('shadowPanel'))$('shadowPanel').hidden=session.me.role!=='impostor';
@@ -240,6 +234,7 @@ function connectSession(token){
   rtcChain=rtcChain.then(()=>handle(m)).catch(err=>log('Errore voce · '+err.message));
  };
  s.onclose=e=>{
+  if(e.reason.startsWith('GPS'))window.liberateKicked?.(e.reason);
   if(s!==socket)return;clearInterval(pingTimer);connection(false);window.dispatchEvent(new Event('liberate:disconnected'));
   if(!manualClose&&![1000,1008].includes(e.code)){
    retryCount++;$('status').textContent='Riconnessione…';if(call){call.state='Riconnessione rete';refreshCall()}
@@ -282,11 +277,6 @@ if($('requestBriefing'))$('requestBriefing').onclick=()=>{
  if(!send({type:'briefing_request'})){$('phoneFeedback').textContent='Connessione assente. Riprova.';return}
  briefingCooldown=true;$('phoneFeedback').textContent='Richiesta di briefing inviata a tutti i giocatori.';refreshControls();
  setTimeout(()=>{briefingCooldown=false;refreshControls()},15000);
-};
-for(const id of ['requestHostChange','requestHostChangeDesktop'])if($(id))$(id).onclick=()=>{
- if(!gameAction('REQUEST_HOST_CHANGE'))return;
- if($('phoneFeedback'))$('phoneFeedback').textContent='Richiesta inviata: il Centralinista ha 60 secondi per scegliere il cambio.';
- log('Richiesto cambio Centralinista da '+nameOf(session?.me));
 };
 
 window.liberateAction=gameAction;

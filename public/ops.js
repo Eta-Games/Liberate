@@ -155,14 +155,7 @@ if(canvas&&page==='radar'){
   placing=!placing;canvas.style.cursor=placing?'crosshair':'';$('placeOrigin').classList.toggle('selected',placing);
   if(placing)$('originStatus').textContent='Clicca sulla mappa dove vuoi la base.';
  };
- $('setOrigin').onclick=()=>{
-  if(!navigator.geolocation){$('originStatus').textContent='Geolocalizzazione non disponibile';return}
-  if(!confirm('Usare la tua posizione attuale come riferimento della base per questa partita?'))return;
-  $('originStatus').textContent='Acquisizione posizione…';
-  navigator.geolocation.getCurrentPosition(p=>{
-   if(p.coords.accuracy>100&&!confirm('Precisione scarsa (±'+Math.round(p.coords.accuracy)+' m): la posizione del PC potrebbe essere sbagliata. Usarla lo stesso? In alternativa incolla le coordinate o clicca sulla mappa.')){$('originStatus').textContent='Posizione scartata (±'+Math.round(p.coords.accuracy)+' m)';return}
-   action('SET_ORIGIN',{lat:p.coords.latitude,lon:p.coords.longitude})},e=>$('originStatus').textContent='Posizione non disponibile: '+e.message,{enableHighAccuracy:true,timeout:15000});
- };
+ $('setOrigin').onclick=()=>window.liberatePcPosition();
 }
 function fitMap(){
  if(!canvas||!state)return;
@@ -210,21 +203,10 @@ window.addEventListener('liberate:state',e=>{
    else if(!state.game.origin_set)$('lobbyStatus').textContent='Imposta prima il riferimento GPS da Impostazioni area.';
    else if(guests.length<3)$('lobbyStatus').textContent='Round in attesa: servono tre telefoni online ('+guests.length+'/3).';
    else $('lobbyStatus').textContent='Lobby pronta. Puoi avviare il round.';
-   const deadline=state.game.host_change_deadline,notice=$('hostChangeNotice');notice.hidden=!deadline;
-   if(deadline){
-    const requester=state.players.find(p=>p.id===state.game.host_change_requester);
-    $('hostChangeText').textContent='Richiesto cambio Centralinista da '+(requester?.name||'un giocatore');
-    $('hostChangeCountdown').textContent='Il round parte automaticamente tra '+Math.max(0,Math.ceil((deadline-Date.now())/1000))+' secondi se non confermi un cambio.';
-    const select=$('hostCandidate'),previous=select.value;
-    const candidates=state.players.filter(p=>p.alive&&p.role!=='centralinista'&&online.includes(p.id));
-    select.replaceChildren(...candidates.map(p=>new Option(p.name,p.id)));
-    if(candidates.some(p=>p.id===previous))select.value=previous;
-    $('changeHost').disabled=!candidates.length;
-   }
   }
  }
  if(page==='evidence')renderBoard();
- if(page==='radar'){if(!placing){const g=state.game;$('originStatus').textContent=g.origin_set?'Riferimento impostato · '+g.origin_lat.toFixed(5)+', '+g.origin_lon.toFixed(5):'Riferimento non impostato'}
+ if(page==='radar'){if(!placing){const g=state.game;$('originStatus').textContent=g.origin_set?'Riferimento impostato · '+g.origin_lat.toFixed(5)+', '+g.origin_lon.toFixed(5):'In attesa di una posizione affidabile (PC o telefono)'}
   $('originAuto').checked=!!state.game.origin_auto;
   const fix=(state.activity||[]).find(e=>e.type==='ORIGIN_CORRECTED');
   $('originAutoNote').textContent=fix?'Ultima correzione: base spostata di '+fix.payload.meters+' m con '+fix.payload.players+' telefono/i alle '+new Date(fix.created).toLocaleTimeString('it-IT'):(state.game.origin_auto?'Si attiva quando un giocatore con check-in approvato condivide il GPS con buona precisione, durante l’Atto 1.':'Correzione automatica disattivata.');
@@ -240,8 +222,4 @@ if($('saveLobbySettings'))$('saveLobbySettings').onclick=()=>{
 if($('startRound'))$('startRound').onclick=()=>{
  if(!confirm('Avviare il round? I ruoli verranno assegnati e gli oggetti distribuiti nel raggio scelto.'))return;
  if(action('START_ROUND'))$('lobbyStatus').textContent='Avvio round…';
-};
-if($('changeHost'))$('changeHost').onclick=()=>{
- if(!$('hostCandidate').value)return;
- if(action('CHANGE_HOST',{target:$('hostCandidate').value}))$('lobbyStatus').textContent='Centralinista selezionato. Avvia il round quando la lobby è pronta.';
 };

@@ -8,7 +8,8 @@ function lobby(){
  const phones=['Ada','Berto','Cora'].map(name=>authenticate(db,joinRoom(db,room.invite,name).token));
  db.prepare('UPDATE players SET online_at=?,inside_base=0').run(100000);
  execute(db,admin,'origin','SET_ORIGIN',{lat:43.77,lon:11.25},100000);
- execute(db,admin,'start','START_ROUND',{},100000);
+ const {centralinista}=execute(db,admin,'start','START_ROUND',{},100000);
+ execute(db,phones[0],'pick','PICK_CENTRALINISTA',{target:centralinista},100000);
  return {db,admin:authenticate(db,room.token),phones:phones.map(p=>db.prepare('SELECT * FROM players WHERE id=?').get(p.id)),game:admin.game_id};
 }
 
@@ -31,11 +32,12 @@ test('the PC host is outside the phone draw and the Centralinista cannot see hid
 
 test('the final vote ends with the team victory or the wrong-entity result',()=>{
  for(const correct of [true,false]){
-  const {db,admin,game}=lobby();
-  execute(db,admin,'act2','ADVANCE',{},100001);execute(db,admin,'act3','ADVANCE',{},100002);
+  const {db,phones,game}=lobby();
+  const central=db.prepare("SELECT * FROM players WHERE game_id=? AND role='centralinista'").get(game);
+  execute(db,central,'act2','ADVANCE',{},100001);execute(db,central,'act3','ADVANCE',{},100002);
   const actual=db.prepare('SELECT id FROM entities WHERE game_id=?').get(game).id;
   const choice=correct?actual:profiles.find(p=>p.id!==actual).id;
-  execute(db,admin,'vote','VOTE',{entity:choice},100003);
+  execute(db,central,'vote','VOTE',{entity:choice},100003);
   assert.equal(db.prepare('SELECT phase FROM games WHERE id=?').get(game).phase,correct?'VICTORY_TEAM':'GAME_OVER_WRONG_ENTITY');
   db.close();
  }
@@ -58,15 +60,14 @@ test('the server generates anonymous leak photos during the round',()=>{
  db.close();
 });
 
-test('host PC can hand off the Centralinista role after death without a race duplicate',()=>{
- const {db,admin,phones,game}=lobby();
- const central=db.prepare("SELECT id FROM players WHERE game_id=? AND role='centralinista'").get(game).id;
- const target=phones.find(p=>p.id!==central&&db.prepare("SELECT role FROM players WHERE id=?").get(p.id).role==='explorer');
- db.prepare('UPDATE players SET alive=0 WHERE id=?').run(central);
- const result=execute(db,admin,'handoff-dead','HANDOFF',{target:target.id},100010);
- assert.deepEqual(execute(db,admin,'handoff-dead','HANDOFF',{target:target.id},100011),result);
- assert.equal(db.prepare('SELECT role FROM players WHERE id=?').get(target.id).role,'centralinista');
- assert.equal(db.prepare('SELECT role FROM players WHERE id=?').get(central).role,'explorer');
+test('a new Centralinista is drawn automatically after death and the host stays out',()=>{
+ const {db,admin,game}=lobby();
+ const current=()=>db.prepare("SELECT id FROM players WHERE game_id=? AND role='centralinista'").get(game).id;
+ const old=current();
+ db.prepare('UPDATE players SET alive=0 WHERE id=?').run(old);
+ tick(db,100010);
+ assert.notEqual(current(),old);
+ assert.throws(()=>execute(db,admin,'adv','ADVANCE',{},100011),/impostazioni/);
  db.close();
 });
 

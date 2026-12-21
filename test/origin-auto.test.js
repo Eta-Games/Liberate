@@ -9,6 +9,11 @@ function setup(n=1){
  execute(db,h,'o','SET_ORIGIN',PC_GUESS);
  return {db,h,ps};
 }
+const act1=(db,h)=>{
+ db.prepare("UPDATE games SET phase='ACT1' WHERE id=?").run(h.game_id);
+ db.prepare("INSERT INTO players(id,game_id,role,token_hash) VALUES('boss',?,'centralinista','boss')").run(h.game_id);
+ return db.prepare("SELECT * FROM players WHERE id='boss'").get();
+};
 const checkin=(db,h,p)=>{execute(db,p,'ci'+p.id,'REQUEST_CHECKIN');execute(db,h,'ap'+p.id,'APPROVE_CHECKIN',{target:p.id})};
 const origin=(db,h)=>snapshot(db,h.game_id,h.id).game;
 const off=(a,b)=>Math.hypot((a.lon-b.lon)*83000,(a.lat-b.lat)*111000);// metri, approx Firenze
@@ -36,17 +41,18 @@ test('scattered items keep their place relative to the base after a correction',
 
 test('no correction without approval, with poor accuracy, or when the host fixed it manually',()=>{
  let {db,h,ps:[p]}=setup();
+ const boss=act1(db,h);
  gps(db,p,TRUE_BASE,5);                                   // not checked in
  assert.equal(origin(db,h).origin_lat,PC_GUESS.lat);
- checkin(db,h,p);gps(db,p,TRUE_BASE,60);                  // accuracy too poor
+ checkin(db,boss,p);gps(db,p,TRUE_BASE,60);                  // accuracy too poor
  assert.equal(origin(db,h).origin_lat,PC_GUESS.lat);
  execute(db,p,'raw','GPS',{x:3000,y:3000});               // no raw lat/lon
  assert.equal(origin(db,h).origin_lat,PC_GUESS.lat);
- execute(db,h,'man','SET_ORIGIN',{...PC_GUESS,source:'manual'});
+ execute(db,boss,'man','SET_ORIGIN',{...PC_GUESS,source:'manual'});
  gps(db,p,TRUE_BASE,5);                                   // manual origin locks auto mode
  assert.equal(origin(db,h).origin_lat,PC_GUESS.lat);
  assert.equal(origin(db,h).origin_auto,0);
- execute(db,h,'on','ORIGIN_AUTO',{enabled:true});gps(db,p,TRUE_BASE,5);
+ execute(db,boss,'on','ORIGIN_AUTO',{enabled:true});gps(db,p,TRUE_BASE,5);
  assert.ok(off({lat:origin(db,h).origin_lat,lon:origin(db,h).origin_lon},TRUE_BASE)<1);
  db.close();
 });
@@ -58,6 +64,7 @@ test('no correction after Act 1',()=>{
 
 test('phones that disagree on where the base is do not move it',()=>{
  const {db,h,ps:[a,b]}=setup(2);checkin(db,h,a);checkin(db,h,b);
+ act1(db,h);
  gps(db,b,{lat:43.7696+0.001,lon:11.2558},5);            // b alone would correct to its own spot
  const first=origin(db,h).origin_lat;
  gps(db,a,TRUE_BASE,5);                                   // a is ~110 m away from b: ambiguous
@@ -66,6 +73,7 @@ test('phones that disagree on where the base is do not move it',()=>{
 
 test('small differences between phones do not make the base jitter',()=>{
  const {db,h,ps:[a,b]}=setup(2);checkin(db,h,a);checkin(db,h,b);
+ act1(db,h);
  gps(db,a,TRUE_BASE,4);const fixed=origin(db,h).origin_lat;
  gps(db,b,{lat:43.76978,lon:11.2558},10);                // ~20 m away, within tolerance
  assert.equal(origin(db,h).origin_lat,fixed);db.close();

@@ -42,6 +42,10 @@ Nella pagina Radar il Centralinista imposta prima il riferimento GPS (la base), 
 
 Il giocatore raccoglie un token camminandoci sopra: ogni aggiornamento GPS entro 6 m lo raccoglie, a meno che la precisione dichiarata sia peggiore di 25 m. Il Centralinista vede tutto sul radar (cerchio tratteggiato = raggio); il giocatore vede solo i progressi e i token entro 40 m. Il Centralinista non raccoglie token.
 
+### Base in prelobby e host
+
+Il PC imposta la base solo se la sua precisione è di 25 m o migliore; altrimenti la imposta il primo telefono con GPS affidabile. In prelobby i telefoni prevalgono sul PC: vale il gruppo più numeroso (entro 50 m) e, se è in maggioranza, i telefoni fuori dal gruppo vengono espulsi. L’host serve solo per le impostazioni. All’avvio viene estratto un Centralinista, i telefoni possono cambiarlo (la prima risposta vale, dopo 60 secondi resta l’estratto) e poi la partita inizia. Se il Centralinista viene eliminato, ne viene estratto un altro tra gli esploratori vivi alla base.
+
 ### Correzione automatica della base
 
 Il GPS di un PC è spesso impreciso, quello di un telefono molto meno. Se la base è stata impostata con la posizione del PC, durante l'Atto 1 viene corretta dai telefoni **verificati**: giocatori con check-in approvato dal Centralinista che condividono il GPS con precisione dichiarata di 25 m o migliore. Se ce n'è più di uno devono concordare entro 30 m, altrimenti la base non si muove; la posizione risultante è la media pesata sulla precisione. Sotto i 15 m di differenza non succede nulla, per evitare oscillazioni. Token, prop e mostri si spostano insieme alla base. La correzione si ferma con l'Atto 2, si disattiva dalla casella nel pannello Riferimento GPS e non si attiva se la base è stata fissata a mano (coordinate o clic sulla mappa), a meno di riattivarla.

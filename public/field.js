@@ -61,7 +61,7 @@ if($('gpsToggle')){
   $('gpsToggle').textContent='Interrompi condivisione';
  };
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&watch!==null)stop()});
- window.addEventListener('liberate:state',e=>{originReady=e.detail.state.game.origin_set;connected=true;tokenInfo(e.detail.state);propInfo(e.detail.state);lastState=e.detail.state});
+ window.addEventListener('liberate:state',e=>{originReady=e.detail.state.game.origin_set||e.detail.state.game.phase==='LOBBY';connected=true;tokenInfo(e.detail.state);propInfo(e.detail.state);lastState=e.detail.state});
 setInterval(()=>drawPlayerMap(lastState),1200);
  window.addEventListener('liberate:disconnected',()=>{connected=false;if(watch!==null)stop()});
 }

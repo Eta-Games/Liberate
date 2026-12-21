@@ -1,5 +1,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, createHash, randomUUID, randomInt } from 'node:crypto';
+import { applyPhones, lobbyGps } from './gps.js';
+import { checkHost, centralInfo, drawCentralinista, pickCentralinista, replaceCentralinista } from './roles.js';
 export const profiles = [
  ['SUB-09',1,3,12,2,[0.7,0.2,0.1]],['KETER-V',5,5,18,3,[0.3,0.5,0.2]],
  ['VOX-0',2,4,14,2,[0.8,0.1,0.1]],['NULL-7',3,4,16,2,[0.1,0.7,0.2]],['ARCH-4',4,5,20,3,[0.2,0.2,0.6]]
@@ -64,11 +66,11 @@ export function scatterPoints(n,{radius,minR=0,minSep=0,cx=0,cy=0,rng=Math.rando
  }
  return pts;
 }
-const metersBetween=(aLat,aLon,bLat,bLon)=>Math.hypot((bLon-aLon)*Math.PI/180*6371000*Math.cos(aLat*Math.PI/180),(bLat-aLat)*Math.PI/180*6371000);
+export const metersBetween=(aLat,aLon,bLat,bLon)=>Math.hypot((bLon-aLon)*Math.PI/180*6371000*Math.cos(aLat*Math.PI/180),(bLat-aLat)*Math.PI/180*6371000);
 // Corregge la base con i telefoni "verificati" (check-in approvato dall'host, precisione dichiarata <= 25 m).
 // Solo in ACT1 e solo se l'host non ha fissato la base a mano.
 function refineOrigin(db,s,g,now){
- if(!s.origin_auto||s.origin_lat==null||!['LOBBY','ACT1'].includes(s.phase))return;
+ if(!s.origin_auto||s.origin_lat==null||s.phase!=='ACT1')return;
  const ps=db.prepare("SELECT id,lat,lon,acc FROM players WHERE game_id=? AND role='explorer' AND alive=1 AND inside_base=1 AND lat IS NOT NULL AND acc IS NOT NULL AND acc<=? AND gps_at BETWEEN ? AND ?").all(g,MAX_GPS_ACCURACY_M,now-15000,now);
  if(!ps.length)return;
  for(const a of ps)for(const b of ps)if(metersBetween(a.lat,a.lon,b.lat,b.lon)>Math.max(30,a.acc+b.acc))return;
@@ -104,13 +106,13 @@ function scatter(db,s,payload,now){
  db.prepare('UPDATE games SET radius_m=?,token_count=?,prop_count=? WHERE id=?').run(radius,nTokens,nProps,g);
  return {radius,tokens:nTokens,props:nProps,entities:ents.length};
 }
-export function startRound(db,g,now=Date.now()){
+export function startRound(db,g,now=Date.now(),chosen){
  const s=game(db,g);
  if(s.phase!=='LOBBY')fail('La lobby è già stata avviata.');
  if(s.origin_lat==null||s.origin_lon==null)fail('Imposta il riferimento GPS prima di avviare il round.');
  const people=db.prepare('SELECT id FROM players WHERE game_id=? AND is_admin=0 AND alive=1 AND online_at>=?').all(g,now-35000);
  if(people.length<3)fail('Servono almeno tre telefoni collegati: Centralinista, impostore e un esploratore.');
- const requested=s.host_change_accepted&&people.find(p=>p.id===s.host_change_target);
+ const requested=people.find(p=>p.id===chosen);
  const centralinista=requested||people[randomInt(people.length)];
  const others=people.filter(p=>p.id!==centralinista.id),impostor=others[randomInt(others.length)];
  const entity=profiles[randomInt(profiles.length)].id;
@@ -182,6 +184,7 @@ function player(db,id,g){return db.prepare('SELECT * FROM players WHERE id=? AND
 function settle(db,g,now){
  const s=game(db,g); if(s.phase.startsWith('GAME_OVER')||s.phase==='VICTORY_TEAM')return;
  if(s.phase==='LOBBY')return;
+ replaceCentralinista(db,g);
  const ps=db.prepare('SELECT * FROM players WHERE game_id=? AND is_admin=0').all(g);
  const centralinista=ps.find(p=>p.role==='centralinista');
  const explorers=ps.filter(p=>p.role==='explorer'&&p.alive);
@@ -211,6 +214,7 @@ export function snapshot(db,g,actor){
  tokens:host?db.prepare('SELECT id,x,y,collected_by,collected_at FROM tokens WHERE game_id=? ORDER BY id').all(g):undefined,
  tokens_nearby:host?undefined:nearbyTokens(db,g,me),
  token_progress:db.prepare('SELECT COUNT(*) total,COUNT(collected_by) collected FROM tokens WHERE game_id=?').get(g),
+ central:me?.is_admin?centralInfo(db,g):undefined,
  evidence:host?db.prepare('SELECT * FROM evidence WHERE game_id=? ORDER BY created DESC').all(g):db.prepare('SELECT * FROM evidence WHERE game_id=? AND author=? ORDER BY created DESC').all(g,actor),
  photos:host?db.prepare('SELECT id,owner,mime,created,kind FROM photos WHERE game_id=? ORDER BY created DESC LIMIT 50').all(g):db.prepare('SELECT id,mime,created,kind FROM photos WHERE game_id=? AND owner=? ORDER BY created DESC').all(g,actor),activity};
 }
@@ -222,7 +226,7 @@ function nearbyTokens(db,g,me,now=Date.now()){
  if(!me||!Number.isFinite(me.x)||!me.gps_at||now-me.gps_at>15000)return [];
  return db.prepare('SELECT id,x,y,available_at FROM props WHERE game_id=? AND available_at<=?').all(g,now).filter(p=>Math.hypot(p.x-me.x,p.y-me.y)<=40);
 }
-function coordinates(s,lat,lon){
+export function coordinates(s,lat,lon){
  if(s.origin_lat==null||s.origin_lon==null)fail('Imposta prima il riferimento GPS.');
  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)fail('Coordinate non valide.');
  const rad=Math.PI/180,R=6371000;
@@ -241,6 +245,7 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
   const p=player(db,actor.id,g), s=game(db,g);
   if(s.phase.startsWith('GAME_OVER')||s.phase==='VICTORY_TEAM')fail('game ended');
   if(!p.alive&&!p.is_admin)fail('player eliminated');
+  checkHost(p,s.phase);
   const extra={};
   const operator=()=>{if(p.role!=='centralinista'&&!p.is_admin)fail('Centralinista o host PC richiesto')};
   const target=()=>player(db,payload.target,g);
@@ -254,30 +259,20 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
     if(!Number.isFinite(radius)||radius<20||radius>5000)fail('Raggio non valido (20-5000 m).');
     db.prepare('UPDATE games SET radius_m=?,token_count=?,prop_count=?,round_minutes=?,prop_respawn_seconds=?,coin_per_minute=?,coin_per_prop=?,coin_per_clue=? WHERE id=?').run(radius,tokens,props,roundMinutes,propRespawn,coinMinute,coinProp,coinClue,g);break;
    }
-   case 'START_ROUND':{operator();extra.scatter=startRound(db,g,now);break;}
+   case 'START_ROUND':{operator();Object.assign(extra,drawCentralinista(db,g,now));break;}
+   case 'PICK_CENTRALINISTA':{extra.scatter=pickCentralinista(db,p,payload.target,now);break;}
    case 'BAN_PLAYER':{
     operator();if(s.phase!=='LOBBY')fail('Puoi bannare giocatori solo dalla prelobby.');
     const t=target();if(t.is_admin||t.role==='centralinista'||t.banned)fail('Questo giocatore non può essere bannato.');
     db.prepare('UPDATE players SET banned=1,alive=0,pending=0 WHERE id=? AND game_id=?').run(t.id,g);extra.banned=t.id;break;
    }
-   case 'REQUEST_HOST_CHANGE':{
-    if(p.is_admin)fail('La postazione host non è un giocatore.');
-    if(p.role==='centralinista')fail('Sei già il Centralinista.');if(s.phase!=='LOBBY')fail('La richiesta è disponibile solo nella lobby.');
-    if(s.origin_lat==null)fail('Il Centralinista deve impostare la base prima della richiesta.');
-    const count=db.prepare('SELECT COUNT(*) n FROM players WHERE game_id=? AND is_admin=0 AND alive=1').get(g).n;
-    if(count<3)fail('Servono almeno tre giocatori con telefono nella lobby.');
-    if(!s.host_change_deadline)db.prepare('UPDATE games SET host_change_deadline=?,host_change_requester=?,host_change_accepted=0,host_change_target=NULL WHERE id=?').run(now+60000,p.id,g);
-    extra.hostChangeDeadline=s.host_change_deadline||now+60000;break;
-   }
-   case 'CHANGE_HOST':{
-    operator();if(s.phase!=='LOBBY'||!s.host_change_deadline)fail('Non c’è una richiesta di cambio Centralinista.');
-    const t=target();if(!t.alive||t.is_admin||t.role==='centralinista')fail('Giocatore non disponibile.');
-    db.prepare('UPDATE games SET host_change_deadline=NULL,host_change_requester=NULL,host_change_accepted=1,host_change_target=? WHERE id=?').run(t.id,g);break;
-   }
    case 'SET_ORIGIN':{
     operator();const {lat,lon}=payload;
+    if(payload.source!=='manual'&&payload.accuracy>MAX_GPS_ACCURACY_M)fail('Posizione del PC non attendibile.');
     if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>89||Math.abs(lon)>180)fail('Coordinate non valide.');
-    db.prepare('UPDATE games SET origin_lat=?,origin_lon=?,origin_auto=? WHERE id=?').run(lat,lon,payload.source==='manual'?0:1,g);break;
+    db.prepare('UPDATE games SET origin_lat=?,origin_lon=?,origin_auto=? WHERE id=?').run(lat,lon,payload.source==='manual'?0:1,g);
+    if(s.phase==='LOBBY')extra.kicked=applyPhones(db,g,now);
+    break;
    }
    case 'ORIGIN_AUTO':operator();db.prepare('UPDATE games SET origin_auto=? WHERE id=?').run(payload.enabled===true?1:0,g);break;
    case 'SCATTER':{operator();extra.scatter=scatter(db,s,payload,now);break}
@@ -297,6 +292,7 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
     break;
    }
    case 'GPS':{
+    if(s.phase==='LOBBY'&&!p.is_admin&&payload.lat!==undefined){extra.kicked=lobbyGps(db,p,payload,now);break}
     const {x,y}=payload.lat!==undefined?coordinates(s,payload.lat,payload.lon):payload;if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>1e6||Math.abs(y)>1e6)fail('invalid local coordinates');
     const raw=payload.lat!==undefined;
     db.prepare('UPDATE players SET x=?,y=?,gps_at=?,lat=?,lon=?,acc=? WHERE id=?').run(x,y,now,raw?payload.lat:null,raw?payload.lon:null,raw&&Number.isFinite(payload.accuracy)?payload.accuracy:null,p.id);
@@ -321,7 +317,7 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
    case 'REQUEST_CHECKIN': if(p.is_admin||!['explorer','impostor'].includes(p.role))fail('Solo un giocatore sul campo può richiedere il check-in.');db.prepare('UPDATE players SET pending=1 WHERE id=?').run(p.id);break;
    case 'APPROVE_CHECKIN':{operator();const t=target();if(!t.alive||!t.pending||!['explorer','impostor'].includes(t.role))fail('Check-in non valido.');db.prepare('UPDATE players SET inside_base=1,pending=0 WHERE id=?').run(t.id);break;}
    case 'LEAVE_BASE':if(p.is_admin)fail('La postazione host non è un giocatore.');db.prepare('UPDATE players SET inside_base=0,pending=0 WHERE id=?').run(p.id);break;
-   case 'HANDOFF':{operator();const current=db.prepare("SELECT id,alive FROM players WHERE game_id=? AND role='centralinista' AND is_admin=0").get(g);if(!current)fail('Centralinista non trovato.');if(!current.alive&&!p.is_admin)fail('Il subentro dopo l’eliminazione va confermato dall’host PC.');const t=target();if(!t.alive||!t.inside_base||t.is_admin||t.id===current.id)fail('Il giocatore deve essere vivo e confermato alla base.');
+   case 'HANDOFF':{const current=db.prepare("SELECT id,alive FROM players WHERE game_id=? AND role='centralinista' AND is_admin=0").get(g);operator();if(!current)fail('Centralinista non trovato.');const t=target();if(!t.alive||!t.inside_base||t.is_admin||t.id===current.id)fail('Il giocatore deve essere vivo e confermato alla base.');
     db.prepare("UPDATE players SET role='explorer' WHERE id=?").run(current.id);db.prepare("UPDATE players SET role='centralinista' WHERE id=?").run(t.id);break;}
    case 'BLE_CONFIRM':{
     if(p.role!=='impostor')fail('impostor required');const t=target();

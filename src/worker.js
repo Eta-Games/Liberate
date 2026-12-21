@@ -1,4 +1,5 @@
-import { profiles, segmentDistance, startRound } from './game.js';
+import { profiles, segmentDistance } from './game.js';
+import { expirePick, replaceCentralinista } from './roles.js';
 export function initWorker(db){db.exec('CREATE TABLE IF NOT EXISTS warnings(game_id TEXT, entity TEXT, player TEXT, since INTEGER, PRIMARY KEY(game_id,entity,player))')}
 function leakSvg(profile,ghost=false){
  const level=profile?.signature_profile?.photo??.3,eye=10+Math.round(level*28),shade=28+Math.round(level*30);
@@ -11,8 +12,7 @@ export function tick(db,now=Date.now()){
   const log=(g,type,payload)=>{db.prepare('INSERT INTO events(game_id,actor,key,request_hash,type,payload,result,created) VALUES(?,?,?,?,?,?,?,?)').run(g,'system',crypto.randomUUID(),'system',type,JSON.stringify(payload),'{}',now);db.prepare('UPDATE games SET version=version+1 WHERE id=?').run(g)};
   for(const g of db.prepare("SELECT * FROM games WHERE phase NOT LIKE 'GAME_OVER%' AND phase<>'VICTORY_TEAM'").all()){
    if(g.phase==='LOBBY'){
-    const players=db.prepare('SELECT COUNT(*) n FROM players WHERE game_id=? AND is_admin=0 AND alive=1 AND online_at>=?').get(g.id,now-35000).n;
-    if(g.host_change_deadline&&now>=g.host_change_deadline&&g.origin_lat!=null&&players>=3)startRound(db,g.id,now);
+    expirePick(db,g,now);
     continue;
    }
    const elapsedMinutes=g.started_at?Math.floor((now-g.started_at)/60000):0;
@@ -57,6 +57,7 @@ export function tick(db,now=Date.now()){
      }
     }
    }
+   replaceCentralinista(db,g.id);
    const ps=db.prepare('SELECT * FROM players WHERE game_id=? AND is_admin=0').all(g.id),centralinista=ps.find(p=>p.role==='centralinista');
    if(!centralinista?.alive&&!ps.some(p=>p.alive&&p.inside_base&&p.role==='explorer')){db.prepare("UPDATE games SET phase='GAME_OVER_WIPE' WHERE id=?").run(g.id);log(g.id,'GAME_OVER_WIPE',{})}
    else if(centralinista?.alive&&!ps.some(p=>p.alive&&p.role==='explorer')&&g.phase!=='LAST_MAN_STANDING'&&(ps.some(p=>p.role==='explorer')||g.phase!=='ACT1')){db.prepare("UPDATE games SET phase='LAST_MAN_STANDING',vote_deadline=? WHERE id=?").run(now+60000,g.id);log(g.id,'LAST_MAN_STANDING',{})}
