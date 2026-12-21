@@ -23,3 +23,7 @@ button,input,select{font:inherit;border:1px solid #51464a;border-radius:10px;bac
  .callbox[hidden]{display:none!important}.callbox .actions{justify-content:center}.callbox .actions button{min-width:100px}
 }
 [hidden]{display:none!important}
+
+.sigint{width:min(100%,360px);margin:10px auto;padding:8px;border:1px solid #3c5a50;border-radius:10px;background:#07100e}
+.sigint canvas{display:block;width:100%;margin:4px 0;background:#030807}
+.sigint-head{display:flex;justify-content:space-between;gap:8px;font:11px Consolas,monospace;color:#8fd8b4;letter-spacing:.08em}

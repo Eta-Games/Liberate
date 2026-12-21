@@ -29,7 +29,7 @@ export function openDB(path=':memory:'){
  CREATE TABLE IF NOT EXISTS game_effects(id TEXT PRIMARY KEY, game_id TEXT NOT NULL REFERENCES games(id), item TEXT NOT NULL, expires INTEGER NOT NULL, created INTEGER NOT NULL);
  `);
  const columns=(table)=>db.prepare('PRAGMA table_info('+table+')').all().map(c=>c.name);
- for(const [table,column,definition] of [['players','name','TEXT'],['players','is_admin','INTEGER NOT NULL DEFAULT 0'],['players','online_at','INTEGER'],['players','banned','INTEGER NOT NULL DEFAULT 0'],['games','shadow_wallet','INTEGER NOT NULL DEFAULT 10'],['games','origin_lat','REAL'],['games','origin_lon','REAL'],['games','radius_m','REAL'],['games','origin_auto','INTEGER NOT NULL DEFAULT 1'],['games','token_count','INTEGER NOT NULL DEFAULT 12'],['games','prop_count','INTEGER NOT NULL DEFAULT 6'],['games','round_minutes','INTEGER NOT NULL DEFAULT 30'],['games','prop_respawn_seconds','INTEGER NOT NULL DEFAULT 120'],['games','coin_per_minute','INTEGER NOT NULL DEFAULT 1'],['games','coin_per_prop','INTEGER NOT NULL DEFAULT 2'],['games','coin_per_clue','INTEGER NOT NULL DEFAULT 1'],['games','coin_paid_minutes','INTEGER NOT NULL DEFAULT 0'],['games','host_change_deadline','INTEGER'],['games','host_change_requester','TEXT'],['games','host_change_accepted','INTEGER NOT NULL DEFAULT 0'],['games','host_change_target','TEXT'],['games','started_at','INTEGER'],['photos','kind',"TEXT NOT NULL DEFAULT 'proof'"],['entities','next_tp','INTEGER NOT NULL DEFAULT 0'],['evidence','kind',"TEXT NOT NULL DEFAULT 'report'"],['evidence','photo_id','TEXT'],['evidence','sign','TEXT'],['props','collected_by','TEXT'],['props','available_at','INTEGER NOT NULL DEFAULT 0'],['players','lat','REAL'],['players','lon','REAL'],['players','acc','REAL']]){
+ for(const [table,column,definition] of [['players','name','TEXT'],['players','is_admin','INTEGER NOT NULL DEFAULT 0'],['players','online_at','INTEGER'],['players','banned','INTEGER NOT NULL DEFAULT 0'],['games','shadow_wallet','INTEGER NOT NULL DEFAULT 10'],['games','origin_lat','REAL'],['games','origin_lon','REAL'],['games','radius_m','REAL'],['games','origin_auto','INTEGER NOT NULL DEFAULT 1'],['games','token_count','INTEGER NOT NULL DEFAULT 12'],['games','prop_count','INTEGER NOT NULL DEFAULT 6'],['games','round_minutes','INTEGER NOT NULL DEFAULT 30'],['games','prop_respawn_seconds','INTEGER NOT NULL DEFAULT 120'],['games','coin_per_minute','INTEGER NOT NULL DEFAULT 1'],['games','coin_per_prop','INTEGER NOT NULL DEFAULT 2'],['games','coin_per_clue','INTEGER NOT NULL DEFAULT 1'],['games','coin_paid_minutes','INTEGER NOT NULL DEFAULT 0'],['games','host_change_deadline','INTEGER'],['games','host_change_requester','TEXT'],['games','host_change_accepted','INTEGER NOT NULL DEFAULT 0'],['games','host_change_target','TEXT'],['games','started_at','INTEGER'],['photos','kind',"TEXT NOT NULL DEFAULT 'proof'"],['entities','next_tp','INTEGER NOT NULL DEFAULT 0'],['evidence','kind',"TEXT NOT NULL DEFAULT 'report'"],['evidence','photo_id','TEXT'],['evidence','sign','TEXT'],['props','collected_by','TEXT'],['props','available_at','INTEGER NOT NULL DEFAULT 0'],['players','lat','REAL'],['players','lon','REAL'],['players','acc','REAL'],['players','device_hash','TEXT'],['players','offline_since','INTEGER'],['players','offline_ms','INTEGER NOT NULL DEFAULT 0']]){
   if(!columns(table).includes(column))db.exec('ALTER TABLE '+table+' ADD COLUMN '+column+' '+definition);
  }
  for(const g of db.prepare('SELECT id FROM games WHERE radius_m IS NULL').all())ensureProps(db,g.id);
@@ -128,6 +128,7 @@ export function startRound(db,g,now=Date.now(),chosen){
  db.prepare("UPDATE players SET role='centralinista',alive=1,inside_base=1 WHERE id=?").run(centralinista.id);
  db.prepare("UPDATE players SET role='impostor' WHERE id=?").run(impostor.id);
  db.prepare('DELETE FROM game_effects WHERE game_id=?').run(g);
+ db.prepare('UPDATE players SET offline_ms=0 WHERE game_id=?').run(g);
  const scatterResult=scatter(db,s,{radius:s.radius_m||100,tokens:s.token_count??12,props:s.prop_count??6},now);
  db.prepare("UPDATE games SET phase='ACT1',started_at=?,coin_paid_minutes=0,shadow_wallet=10,host_change_deadline=NULL,host_change_requester=NULL,host_change_accepted=0,host_change_target=NULL WHERE id=?").run(now,g);
  const relogin=loginOnPc(db,g,centralinista.id);
@@ -165,17 +166,32 @@ export function createRoom(db){
  db.prepare('INSERT INTO room_invites(invite,game_id) VALUES(?,?)').run(invite,created.id);
  return {invite,token:adminToken};
 }
-export function joinRoom(db,invite,name="Giocatore"){
+// Chi riapre il link dallo stesso telefono riprende il proprio giocatore, anche a partita iniziata.
+function rejoin(db,g,name,device){
+ const phase=game(db,g).phase;
+ if(phase.startsWith('GAME_OVER')||phase==='VICTORY_TEAM')return;
+ const p=db.prepare('SELECT * FROM players WHERE game_id=? AND device_hash=? AND is_admin=0 AND banned=0').get(g,hash(device));
+ if(!p||(phase==='LOBBY'&&String(p.name).toLowerCase()!==name.toLowerCase()))return;
+ if(p.role==='centralinista'&&db.prepare('SELECT 1 FROM players WHERE game_id=? AND is_admin=1').get(g))throw new Error('Sei il Centralinista: rientra dal PC.');
+ const token=randomBytes(24).toString('hex');
+ db.prepare('UPDATE players SET token_hash=? WHERE id=?').run(hash(token),p.id);
+ return {token,role:p.role,gameId:g,playerId:p.id,rejoined:true};
+}
+export function joinRoom(db,invite,name="Giocatore",device){
  validName(name);
  if(typeof invite!=='string'||!/^[A-Za-z0-9_-]{32}$/.test(invite))throw new Error('Link di invito non valido.');
  const room=db.prepare('SELECT * FROM room_invites WHERE invite=?').get(invite);
  if(!room)throw new Error('Invito non trovato.');
+ const known=typeof device==='string'&&/^[A-Za-z0-9-]{16,64}$/.test(device)?device:null;
+ const back=known&&rejoin(db,room.game_id,validName(name),known);
+ if(back)return back;
  if(game(db,room.game_id).phase!=='LOBBY')throw new Error('Questo invito appartiene a un round già iniziato. Chiedi all’host PC il link di una nuova lobby.');
  const role='explorer', token=randomBytes(24).toString('hex');
  const id=room.game_id+'-'+randomUUID();
  if(db.prepare('SELECT 1 FROM players WHERE game_id=? AND is_admin=0 AND lower(name)=lower(?)').get(room.game_id,validName(name)))throw new Error('Nome già utilizzato.');
  db.prepare('INSERT INTO players(id,game_id,role,token_hash,inside_base) VALUES(?,?,?,?,0)').run(id,room.game_id,role,hash(token));
  setName(db,room.game_id,id,name);
+ if(known)db.prepare('UPDATE players SET device_hash=? WHERE id=?').run(hash(known),id);
  db.prepare('UPDATE room_invites SET joined=joined+1 WHERE invite=?').run(invite);
  return {token,role};
 }

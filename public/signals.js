@@ -258,20 +258,26 @@ function connectSession(token){
  s.onerror=()=>{};
 }
 let lastMessage=0;
+const native=location.search.includes('native=1');
+function forget(token){sessionStorage.removeItem('liberateToken');if(localStorage.getItem('liberateToken')===token)localStorage.removeItem('liberateToken')}
+window.liberateStreams=()=>({mic:stream,remote:$('remote').srcObject});
 document.addEventListener('visibilitychange',()=>{const t=sessionStorage.getItem('liberateToken');if(!document.hidden&&t&&socket&&Date.now()-lastMessage>5000)connectSession(t)});
 window.startSession=async token=>{
  try{
   const r=await fetch('/session',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
-  if(r.status===401&&location.search.includes('native=1')){sessionStorage.removeItem('liberateToken');location.replace('/login');return}
+  if(r.status===401){forget(token);location.replace('/login');return}
   if(!r.ok)throw Error('Sessione non valida');
   const state=await r.json(),operator=state.me.role==='centralinista'||(state.me.is_admin&&state.game.phase==='LOBBY'),hostPage=location.pathname.startsWith('/central');
   if(hostPage!==operator){location.replace(operator?'/central':'/player');return}
-  sessionStorage.setItem('liberateToken',token);connectSession(token);
- }catch(e){sessionStorage.removeItem('liberateToken');log(e.message);if(!location.search.includes('native=1'))location.replace('/login')}
+  sessionStorage.setItem('liberateToken',token);if(!native)localStorage.setItem('liberateToken',token);connectSession(token);
+ }catch(e){
+  // Rete assente: il token resta valido, si riprova.
+  log('Connessione non disponibile, riprovo…');retryTimer=setTimeout(()=>window.startSession(token),3000);
+ }
 };
 $('login').onsubmit=e=>{e.preventDefault();window.startSession($('token').value.trim())};
-$('logout').onclick=()=>{sessionStorage.removeItem('liberateToken');manualClose=true;clearTimeout(retryTimer);if(socket)socket.close(1000);location.replace('/login')};
-const saved=sessionStorage.getItem('liberateToken');
+$('logout').onclick=()=>{forget(sessionStorage.getItem('liberateToken'));manualClose=true;clearTimeout(retryTimer);if(socket)socket.close(1000);location.replace('/login')};
+const saved=sessionStorage.getItem('liberateToken')||(native?null:localStorage.getItem('liberateToken'));
 if(saved)window.startSession(saved);else if(!location.search.includes('native=1'))location.replace('/login');
 function actionKey(){return crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')}
 function gameAction(action,payload={}){if(!send({type:'action',key:actionKey(),action,payload})){log('Azione non inviata · connessione assente');return false}return true}

@@ -8,6 +8,19 @@ function playerName(){
  return nameInput.value.trim();
 }
 function remember(name){try{localStorage.setItem('liberateName',name)}catch{}}
+function deviceId(){
+ try{let id=localStorage.getItem('liberateDevice');
+  if(!id){id=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');localStorage.setItem('liberateDevice',id)}
+  return id}catch{return undefined}
+}
+// Scheda chiusa o telefono riavviato: se la partita è ancora in corso si può rientrare.
+if(!invite)(async()=>{
+ const token=localStorage.getItem('liberateToken');if(!token)return;
+ const r=await fetch('/session',{headers:{Authorization:'Bearer '+token},cache:'no-store'}).catch(()=>null);if(!r?.ok)return;
+ const {game}=await r.json();if(game.phase.startsWith('GAME_OVER')||game.phase==='VICTORY_TEAM')return;
+ const b=Object.assign(document.createElement('button'),{type:'button',className:'primary',textContent:'Rientra nella partita'});
+ b.onclick=()=>{sessionStorage.setItem('liberateToken',token);location.replace('/player')};$('create').before(b);
+})();
 async function post(path,data){
  const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),cache:'no-store'});
  const result=await r.json();if(!r.ok)throw Error(result.error||'Connessione non disponibile.');return result;
@@ -21,7 +34,7 @@ async function join(){
  $('joinButton').disabled=true;error.textContent='';
  try{
   const name=playerName();
-  const room=await post('/rooms/join',{invite,name});remember(name);
+  const room=await post('/rooms/join',{invite,name,device:deviceId()});remember(name);
   sessionStorage.setItem('liberateToken',room.token);sessionStorage.setItem('liberateJoinedInvite',invite);
   location.replace('/player');
  }catch(e){error.textContent=(e.message==='La partita è già iniziata.'||e.message?.includes('round già iniziato'))?'Questo link è del round precedente. Chiedi all’host PC il link della lobby attuale.':e.message||'Impossibile entrare nella lobby.'}

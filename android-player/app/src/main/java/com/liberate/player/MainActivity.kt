@@ -142,6 +142,11 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun deviceId(): String {
+        val prefs = getSharedPreferences("player", MODE_PRIVATE)
+        return prefs.getString("device", null) ?: UUID.randomUUID().toString().also { prefs.edit().putString("device", it).apply() }
+    }
+
     private fun showLogin() {
         handler.removeCallbacks(refreshStatus)
         statusText = null
@@ -222,7 +227,7 @@ class MainActivity : Activity() {
                         connection.instanceFollowRedirects = false
                         connection.requestMethod = "POST"; connection.doOutput = true
                         connection.setRequestProperty("Content-Type", "application/json")
-                        connection.outputStream.use { it.write(JSONObject().put("invite", invite).put("name", nameValue).toString().toByteArray(Charsets.UTF_8)) }
+                        connection.outputStream.use { it.write(JSONObject().put("invite", invite).put("name", nameValue).put("device", deviceId()).toString().toByteArray(Charsets.UTF_8)) }
                         if (connection.responseCode != 200) error("Invito non valido o lobby non disponibile.")
                         val joined = JSONObject(connection.inputStream.bufferedReader().use { it.readText() })
                         Pair(joined.getString("token"), joined.getString("role"))

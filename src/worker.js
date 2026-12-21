@@ -9,6 +9,8 @@ function leakSvg(profile,ghost=false){
  const second=ghost?'<path d="M301 274 Q311 131 345 94 Q378 127 387 274Z" fill="#91a29a" opacity=".32"/><circle cx="356" cy="153" r="5" fill="#cfb7a0"/>':'';
  return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480"><defs><radialGradient id="v"><stop stop-color="#48504b"/><stop offset="1" stop-color="#080a0b"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="2" seed="${Math.round(level*99)}"/><feColorMatrix values=".45 0 0 0 .1 .45 0 0 0 .08 .45 0 0 0 .07 0 0 0 .22 0"/></filter></defs><rect width="720" height="480" fill="url(#v)"/>${mist?fog(720,480):`<path d="M238 480 Q247 318 278 248 Q282 188 324 146 L302 104 339 122 360 61 384 122 420 104 397 150 Q438 197 438 249 Q471 324 480 480Z" fill="#${shade}${shade}${shade}"/><ellipse cx="${360-eye}" cy="190" rx="8" ry="4" fill="#c7957b"/><ellipse cx="${360+eye}" cy="190" rx="8" ry="4" fill="#c7957b"/>`}${second}<rect width="720" height="480" filter="url(#grain)" opacity=".58"/><rect x="12" y="12" width="696" height="456" fill="none" stroke="#d5c6a0" stroke-opacity=".16" stroke-width="10"/></svg>`;
 }
+// Protezione per chi perde il segnale: in totale 3 minuti a partita, per non poterla sfruttare all'infinito.
+export const RECONNECT_GRACE_MS=180000;
 export function tick(db,now=Date.now()){
  db.exec('BEGIN IMMEDIATE');
  try{
@@ -39,9 +41,15 @@ export function tick(db,now=Date.now()){
     db.prepare("UPDATE games SET phase='GAME_OVER_TIME' WHERE id=?").run(g.id);log(g.id,'ROUND_TIMEOUT',{minutes:g.round_minutes});continue;
    }
    if(g.phase==='LAST_MAN_STANDING'&&now>=g.vote_deadline){db.prepare("UPDATE games SET phase='GAME_OVER_VOTE' WHERE id=?").run(g.id);log(g.id,'VOTE_TIMEOUT',{});continue}
+   const away=new Set(db.prepare('SELECT id FROM players WHERE game_id=? AND alive=1 AND offline_since IS NOT NULL AND offline_ms<?').all(g.id,RECONNECT_GRACE_MS).map(q=>q.id));
+   for(const id of away){
+    db.prepare('UPDATE players SET offline_ms=offline_ms+1000 WHERE id=?').run(id);
+    db.prepare('DELETE FROM outside_area WHERE player=?').run(id);
+    db.prepare('DELETE FROM warnings WHERE game_id=? AND player=?').run(g.id,id);
+   }
    for(const e of db.prepare('SELECT * FROM entities WHERE game_id=? AND next_tick<=?').all(g.id,now)){
     const p=profiles.find(x=>x.id===e.id);
-    const candidates=db.prepare("SELECT * FROM players WHERE game_id=? AND alive=1 AND is_admin=0 AND role IN ('centralinista','explorer') AND (gps_at BETWEEN ? AND ? OR (role='centralinista' AND inside_base=1))").all(g.id,now-15000,now);
+    const candidates=db.prepare("SELECT * FROM players WHERE game_id=? AND alive=1 AND is_admin=0 AND role IN ('centralinista','explorer') AND (gps_at BETWEEN ? AND ? OR (role='centralinista' AND inside_base=1))").all(g.id,now-15000,now).filter(t=>!away.has(t.id));
     const dist=t=>Math.hypot(t.x-e.x,t.y-e.y);
     const exposed=candidates.filter(t=>!t.inside_base&&Number.isFinite(t.x));
     const mist=e.id==='thisMen';
@@ -70,6 +78,7 @@ export function tick(db,now=Date.now()){
    }
    // Fuori dal cerchio: avviso, poi eliminazione. Spegnere il GPS non ferma il conto.
    for(const t of db.prepare("SELECT * FROM players WHERE game_id=? AND alive=1 AND is_admin=0 AND role<>'centralinista'").all(g.id)){
+    if(away.has(t.id))continue;
     const o=db.prepare('SELECT since FROM outside_area WHERE player=?').get(t.id);
     const fresh=t.gps_at&&now-t.gps_at<=15000&&Number.isFinite(t.x);
     const far=fresh?Math.hypot(t.x-g.base_x,t.y-g.base_y)-(t.acc||0):0;

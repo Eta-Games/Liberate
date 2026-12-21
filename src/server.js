@@ -8,10 +8,12 @@ import {initWorker,tick} from './worker.js';
 import {createIce} from './ice.js';
 import {fog,fogNear} from './fog.js';
 const db=openDB(process.env.DB_PATH||'game.sqlite');initWorker(db);
+// Dopo un riavvio del server nessuno è collegato finché non si riconnette.
+db.prepare('UPDATE players SET offline_since=? WHERE online_at IS NOT NULL AND is_admin=0').run(Date.now());
 if(!db.prepare('SELECT id FROM games LIMIT 1').get()){
  const demo=seed(db);fs.writeFileSync('demo-credentials.json',JSON.stringify(demo,null,2));console.log('Demo tokens saved to demo-credentials.json');
 }
-const assets={'/':'../public/index.html','/login':'../public/index.html','/central':'../public/central.html','/central/cameras':'../public/central.html','/central/evidence':'../public/central.html','/central/radar':'../public/central.html','/central/comms':'../public/central.html','/ops.js':'../public/ops.js','/ops.css':'../public/ops.css','/board.js':'../public/board.js','/signs.js':'../public/signs.js','/field.js':'../public/field.js','/satmap.js':'../public/satmap.js','/theme.css':'../public/theme.css','/fx.js':'../public/fx.js','/gps-lobby.js':'../public/gps-lobby.js','/gps-pc.js':'../public/gps-pc.js','/parked.js':'../public/parked.js','/pick.js':'../public/pick.js','/player':'../public/player.html','/login.js':'../public/login.js','/signals.js':'../public/signals.js','/signals.css':'../public/signals.css','/horror-scene.svg':'../public/horror-scene.svg','/logo.png':'../public/logo.png','/banner.jpg':'../public/banner.jpg','/icon.png':'../public/icon.png'};
+const assets={'/':'../public/index.html','/login':'../public/index.html','/central':'../public/central.html','/central/cameras':'../public/central.html','/central/evidence':'../public/central.html','/central/radar':'../public/central.html','/central/comms':'../public/central.html','/ops.js':'../public/ops.js','/ops.css':'../public/ops.css','/board.js':'../public/board.js','/signs.js':'../public/signs.js','/calls.js':'../public/calls.js','/field.js':'../public/field.js','/satmap.js':'../public/satmap.js','/theme.css':'../public/theme.css','/fx.js':'../public/fx.js','/gps-lobby.js':'../public/gps-lobby.js','/gps-pc.js':'../public/gps-pc.js','/parked.js':'../public/parked.js','/pick.js':'../public/pick.js','/player':'../public/player.html','/login.js':'../public/login.js','/signals.js':'../public/signals.js','/signals.css':'../public/signals.css','/horror-scene.svg':'../public/horror-scene.svg','/logo.png':'../public/logo.png','/banner.jpg':'../public/banner.jpg','/icon.png':'../public/icon.png'};
 function analogPhoto(mime,bytes,mist=false){
  const image='data:'+mime+';base64,'+bytes.toString('base64');
  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000"><defs><filter id="film"><feColorMatrix type="saturate" values=".58"/><feComponentTransfer><feFuncR type="linear" slope="1.22" intercept="-.06"/><feFuncG type="linear" slope="1.12" intercept="-.045"/><feFuncB type="linear" slope=".94" intercept="-.025"/></feComponentTransfer></filter><radialGradient id="shade"><stop offset=".48" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#050608" stop-opacity=".62"/></radialGradient><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="11"/><feColorMatrix values=".32 0 0 0 .22 .32 0 0 0 .17 .32 0 0 0 .1 0 0 0 .15 0"/></filter></defs><rect width="1000" height="1000" fill="#141514"/><image href="${image}" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid meet" filter="url(#film)"/>${mist?fog(1000,1000):''}<rect width="1000" height="1000" fill="url(#shade)"/><rect width="1000" height="1000" filter="url(#noise)" opacity=".26"/></svg>`);
@@ -31,7 +33,9 @@ const server=http.createServer(async(req,res)=>{
   }
   if(req.method==='POST'&&path==='/rooms/join'){
    let body='';for await(const chunk of req){body+=chunk;if(body.length>1024)return send(413,{error:'too large'})}
-   const a=JSON.parse(body||'{}');return send(200,joinRoom(db,a.invite,a.name||'Giocatore'));
+   const a=JSON.parse(body||'{}');const {token,role,rejoined,gameId,playerId}=joinRoom(db,a.invite,a.name||'Giocatore',a.device);
+   if(rejoined)findPeer(gameId,playerId)?.close(1000,'Nuova sessione');
+   return send(200,{token,role,rejoined});
   }
   const p=authenticate(db,(req.headers.authorization||'').replace(/^Bearer /,''));if(!p)return send(401,{error:'unauthorized'});
   if(req.method==='GET'&&path==='/invite'){
@@ -194,6 +198,7 @@ wss.on('connection',ws=>{
   clearTimeout(timeout);if(!ws.player)return;
   const {game_id:g,id}=ws.player,key=peerKey(g,id);
   if(findPeer(g,id)){broadcast();return}
+  db.prepare('UPDATE players SET offline_since=? WHERE id=?').run(Date.now(),id);
   clearTimeout(disconnected.get(key));
   disconnected.set(key,setTimeout(()=>{
    disconnected.delete(key);if(findPeer(g,id))return;
@@ -206,7 +211,7 @@ wss.on('connection',ws=>{
  });
  ws.on('message',raw=>{try{
   const a=JSON.parse(raw);
-  if(!ws.player){ws.player=authenticate(db,a.token);if(!ws.player){ws.close(1008,'unauthorized');return}clearTimeout(timeout);db.prepare('UPDATE players SET online_at=? WHERE id=?').run(Date.now(),ws.player.id);
+  if(!ws.player){ws.player=authenticate(db,a.token);if(!ws.player){ws.close(1008,'unauthorized');return}clearTimeout(timeout);db.prepare('UPDATE players SET online_at=?,offline_since=NULL WHERE id=?').run(Date.now(),ws.player.id);
    for(const other of peers(ws.player.game_id))if(other!==ws&&other.player.id===ws.player.id)other.close(1000,'Nuova sessione');
    const key=peerKey(ws.player.game_id,ws.player.id);
    clearTimeout(disconnected.get(key));disconnected.delete(key);

@@ -50,18 +50,20 @@ function propInfo(s){
 }
 if($('gpsToggle')){
  $('gpsToggle').onclick=()=>{
-  if(watch!==null){stop();return}
+  if(watch!==null){localStorage.removeItem('liberateGps');stop();return}
   if(!connected||!originReady){status('Attendi il riferimento GPS del Centralinista.');return}
   if(!navigator.geolocation){status('GPS non disponibile in questo browser.');return}
-  status('In attesa del permesso…');
+  status('In attesa del permesso…');localStorage.setItem('liberateGps','1');
   watch=navigator.geolocation.watchPosition(p=>{
    const now=Date.now();if(now-lastSent<4000)return;
    if(act('GPS',{lat:p.coords.latitude,lon:p.coords.longitude,accuracy:p.coords.accuracy})){lastSent=now;status('Posizione condivisa con il Centralinista')}
-  },e=>{stop();status('GPS non disponibile · '+e.message)},{enableHighAccuracy:true,maximumAge:3000,timeout:15000});
+  },e=>{if(e.code===1)localStorage.removeItem('liberateGps');stop();status('GPS non disponibile · '+e.message)},{enableHighAccuracy:true,maximumAge:3000,timeout:15000});
   $('gpsToggle').textContent='Interrompi condivisione';
  };
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&watch!==null&&!window.LiberateNative)stop()});
- window.addEventListener('liberate:state',e=>{originReady=e.detail.state.game.origin_set||e.detail.state.game.phase==='LOBBY';connected=true;tokenInfo(e.detail.state);propInfo(e.detail.state);lastState=e.detail.state});
+ window.addEventListener('liberate:state',e=>{originReady=e.detail.state.game.origin_set||e.detail.state.game.phase==='LOBBY';connected=true;tokenInfo(e.detail.state);propInfo(e.detail.state);lastState=e.detail.state;
+  // Dopo una riconnessione la condivisione riparte da sola.
+  if(watch===null&&originReady&&!document.hidden&&e.detail.state.me.alive&&localStorage.getItem('liberateGps'))$('gpsToggle').click()});
 setInterval(()=>drawPlayerMap(lastState),1200);
  window.addEventListener('liberate:tile',()=>requestAnimationFrame(()=>drawPlayerMap(lastState)));
  window.addEventListener('liberate:disconnected',()=>{connected=false;if(watch!==null)stop()});
