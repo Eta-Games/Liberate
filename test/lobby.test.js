@@ -29,16 +29,20 @@ test('the PC position is used only when reliable and phones override it',()=>{
  db.close();
 });
 
-test('the Centralinista is drawn, the phones can change it, then the round starts',()=>{
- const {db,pc,phones}=setup();
+test('the PC confirms the Centralinista, logs in as that player and follows a handoff',()=>{
+ const db=openDB(),room=createRoom(db),pc=authenticate(db,room.token);
+ const tokens=['Ada','Berto','Cora'].map(n=>joinRoom(db,room.invite,n).token);
+ const phones=tokens.map(t=>authenticate(db,t));
  db.prepare('UPDATE players SET online_at=?').run(1000);
  for(const p of phones)gps(db,p,A);
- const {centralinista}=execute(db,pc,'start','START_ROUND',{},1000);
- assert.equal(game(db,pc).phase,'LOBBY');
- const other=phones.find(p=>p.id!==centralinista);
- execute(db,other,'pick','PICK_CENTRALINISTA',{target:other.id},1001);
- assert.equal(game(db,pc).phase,'ACT1');
- assert.equal(db.prepare('SELECT role FROM players WHERE id=?').get(other.id).role,'centralinista');
- assert.equal(db.prepare('SELECT alive FROM players WHERE id=?').get(pc.id).alive,0);
+ execute(db,pc,'start','START_ROUND',{},1000);
+ execute(db,pc,'pick','PICK_CENTRALINISTA',{target:phones[1].id},1001);
+ assert.equal(authenticate(db,room.token).id,phones[1].id);
+ assert.equal(authenticate(db,tokens[1]).is_admin,1);
+ assert.throws(()=>execute(db,authenticate(db,tokens[1]),'adv','ADVANCE',{},1002),/impostazioni/);
+ execute(db,authenticate(db,room.token),'hand','HANDOFF',{target:phones[2].id},1003);
+ assert.equal(authenticate(db,room.token).id,phones[2].id);
+ assert.equal(authenticate(db,tokens[1]).id,phones[1].id);
+ assert.equal(authenticate(db,tokens[2]).is_admin,1);
  db.close();
 });

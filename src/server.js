@@ -10,7 +10,7 @@ const db=openDB(process.env.DB_PATH||'game.sqlite');initWorker(db);
 if(!db.prepare('SELECT id FROM games LIMIT 1').get()){
  const demo=seed(db);fs.writeFileSync('demo-credentials.json',JSON.stringify(demo,null,2));console.log('Demo tokens saved to demo-credentials.json');
 }
-const assets={'/':'../public/index.html','/login':'../public/index.html','/central':'../public/central.html','/central/cameras':'../public/central.html','/central/evidence':'../public/central.html','/central/radar':'../public/central.html','/central/comms':'../public/central.html','/ops.js':'../public/ops.js','/ops.css':'../public/ops.css','/field.js':'../public/field.js','/satmap.js':'../public/satmap.js','/gps-lobby.js':'../public/gps-lobby.js','/gps-pc.js':'../public/gps-pc.js','/host-done.js':'../public/host-done.js','/pick.js':'../public/pick.js','/player':'../public/player.html','/login.js':'../public/login.js','/signals.js':'../public/signals.js','/signals.css':'../public/signals.css','/horror-scene.svg':'../public/horror-scene.svg'};
+const assets={'/':'../public/index.html','/login':'../public/index.html','/central':'../public/central.html','/central/cameras':'../public/central.html','/central/evidence':'../public/central.html','/central/radar':'../public/central.html','/central/comms':'../public/central.html','/ops.js':'../public/ops.js','/ops.css':'../public/ops.css','/field.js':'../public/field.js','/satmap.js':'../public/satmap.js','/gps-lobby.js':'../public/gps-lobby.js','/gps-pc.js':'../public/gps-pc.js','/parked.js':'../public/parked.js','/pick.js':'../public/pick.js','/player':'../public/player.html','/login.js':'../public/login.js','/signals.js':'../public/signals.js','/signals.css':'../public/signals.css','/horror-scene.svg':'../public/horror-scene.svg'};
 function analogPhoto(mime,bytes){
  const image='data:'+mime+';base64,'+bytes.toString('base64');
  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000"><defs><filter id="film"><feColorMatrix type="saturate" values=".58"/><feComponentTransfer><feFuncR type="linear" slope="1.22" intercept="-.06"/><feFuncG type="linear" slope="1.12" intercept="-.045"/><feFuncB type="linear" slope=".94" intercept="-.025"/></feComponentTransfer></filter><radialGradient id="shade"><stop offset=".48" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#050608" stop-opacity=".62"/></radialGradient><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="11"/><feColorMatrix values=".32 0 0 0 .22 .32 0 0 0 .17 .32 0 0 0 .1 0 0 0 .15 0"/></filter></defs><rect width="1000" height="1000" fill="#141514"/><image href="${image}" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid meet" filter="url(#film)"/><rect width="1000" height="1000" fill="url(#shade)"/><rect width="1000" height="1000" filter="url(#noise)" opacity=".26"/></svg>`);
@@ -70,7 +70,7 @@ const server=http.createServer(async(req,res)=>{
   if(req.method==='POST'&&path==='/action'){
    let body='';for await(const chunk of req){body+=chunk;if(body.length>16384)return send(413,{error:'too large'})}
    const a=JSON.parse(body);assertLobbyOnline(p,a.type,a.payload||{});
-   const r=execute(db,p,a.key,a.type,a.payload||{});closeFarPhones(p.game_id,r.kicked);if(a.type==='BAN_PLAYER')closeBannedPlayer(p.game_id,a.payload?.target);if(a.type==='SHADOW'&&a.payload?.item==='DROP-CALL')shadowDropCall(p.game_id);broadcast();return send(200,r);
+   const r=execute(db,p,a.key,a.type,a.payload||{});closeFarPhones(p.game_id,r.kicked);relogin(p.game_id,r.relogin);if(a.type==='BAN_PLAYER')closeBannedPlayer(p.game_id,a.payload?.target);if(a.type==='SHADOW'&&a.payload?.item==='DROP-CALL')shadowDropCall(p.game_id);broadcast();return send(200,r);
   }
   send(404,{error:'not found'});
  }catch(e){send(400,{error:e.message})}
@@ -85,6 +85,7 @@ function peers(g){return [...wss.clients].filter(w=>w.player?.game_id===g&&w.rea
 function findPeer(g,id){return peers(g).find(w=>w.player.id===id)}
 function closeBannedPlayer(g,id,reason='Bannato dall’host della lobby'){findPeer(g,id)?.close(1008,reason)}
 function closeFarPhones(g,ids=[]){for(const id of ids)closeBannedPlayer(g,id,'GPS: sei troppo lontano dagli altri telefoni.')}
+function relogin(g,ids=[]){for(const id of ids){const c=callFor(g,id);if(c)endCall(c.id,'Cambio Centralinista');findPeer(g,id)?.close(4000,'Cambio postazione')}}
 function assertLobbyOnline(p,type,payload){
  if(type==='START_ROUND'&&peers(p.game_id).map(current).filter(player=>player&&!player.is_admin).length<3)throw Error('Connetti almeno tre telefoni alla lobby prima di avviare il round.');
 }
@@ -192,7 +193,7 @@ wss.on('connection',ws=>{
    for(const msg of pendingSignals.get(key)||[])send(ws,msg);pendingSignals.delete(key);
    broadcast();return;
   }
-  if(a.type==='action'){const actor=current(ws);assertLobbyOnline(actor,a.action,a.payload||{});const result=execute(db,actor,a.key,a.action,a.payload||{});send(ws,{type:'ack',key:a.key,result});closeFarPhones(actor.game_id,result.kicked);if(a.action==='BAN_PLAYER')closeBannedPlayer(actor.game_id,a.payload?.target);if(a.action==='SHADOW'&&a.payload?.item==='DROP-CALL')shadowDropCall(actor.game_id);broadcast();return}
+  if(a.type==='action'){const actor=current(ws);assertLobbyOnline(actor,a.action,a.payload||{});const result=execute(db,actor,a.key,a.action,a.payload||{});send(ws,{type:'ack',key:a.key,result});closeFarPhones(actor.game_id,result.kicked);relogin(actor.game_id,result.relogin);if(a.action==='BAN_PLAYER')closeBannedPlayer(actor.game_id,a.payload?.target);if(a.action==='SHADOW'&&a.payload?.item==='DROP-CALL')shadowDropCall(actor.game_id);broadcast();return}
   handleSignal(ws,a);
  }catch(e){send(ws,{type:'error',error:e.message})}});
 });

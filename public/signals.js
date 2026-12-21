@@ -180,7 +180,7 @@ function renderGame(){
 }
 async function handle(m){
  if(m.type==='state'){
-  const hostPage=location.pathname.startsWith('/central'),operator=m.state.me.role==='centralinista'||m.state.me.is_admin;
+  const hostPage=location.pathname.startsWith('/central'),operator=m.state.me.role==='centralinista'||(m.state.me.is_admin&&m.state.game.phase==='LOBBY');
   if(hostPage!==operator){location.replace(operator?'/central':'/player');return}
    session=m.state;online=m.online||[];if(m.iceServers)iceServers=m.iceServers;renderGame();drawRoster();refreshControls();$('operatorName')&&($('operatorName').textContent=nameOf(session.me));if($('operatorRole'))$('operatorRole').textContent=session.me.is_admin?'Host PC':'Centralinista';window.dispatchEvent(new CustomEvent('liberate:state',{detail:{state:session,online}}));return}
  if(m.type==='pong'){
@@ -248,7 +248,7 @@ window.startSession=async token=>{
  try{
   const r=await fetch('/session',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
   if(!r.ok)throw Error('Sessione non valida');
-  const state=await r.json(),operator=state.me.role==='centralinista'||state.me.is_admin,hostPage=location.pathname.startsWith('/central');
+  const state=await r.json(),operator=state.me.role==='centralinista'||(state.me.is_admin&&state.game.phase==='LOBBY'),hostPage=location.pathname.startsWith('/central');
   if(hostPage!==operator){location.replace(operator?'/central':'/player');return}
   sessionStorage.setItem('liberateToken',token);connectSession(token);
  }catch(e){sessionStorage.removeItem('liberateToken');log(e.message);if(!location.search.includes('native=1'))location.replace('/login')}

@@ -1,5 +1,4 @@
 import { profiles, segmentDistance } from './game.js';
-import { expirePick, replaceCentralinista } from './roles.js';
 export function initWorker(db){db.exec('CREATE TABLE IF NOT EXISTS warnings(game_id TEXT, entity TEXT, player TEXT, since INTEGER, PRIMARY KEY(game_id,entity,player))')}
 function leakSvg(profile,ghost=false){
  const level=profile?.signature_profile?.photo??.3,eye=10+Math.round(level*28),shade=28+Math.round(level*30);
@@ -12,7 +11,6 @@ export function tick(db,now=Date.now()){
   const log=(g,type,payload)=>{db.prepare('INSERT INTO events(game_id,actor,key,request_hash,type,payload,result,created) VALUES(?,?,?,?,?,?,?,?)').run(g,'system',crypto.randomUUID(),'system',type,JSON.stringify(payload),'{}',now);db.prepare('UPDATE games SET version=version+1 WHERE id=?').run(g)};
   for(const g of db.prepare("SELECT * FROM games WHERE phase NOT LIKE 'GAME_OVER%' AND phase<>'VICTORY_TEAM'").all()){
    if(g.phase==='LOBBY'){
-    expirePick(db,g,now);
     continue;
    }
    const elapsedMinutes=g.started_at?Math.floor((now-g.started_at)/60000):0;
@@ -39,7 +37,7 @@ export function tick(db,now=Date.now()){
    if(g.phase==='LAST_MAN_STANDING'&&now>=g.vote_deadline){db.prepare("UPDATE games SET phase='GAME_OVER_VOTE' WHERE id=?").run(g.id);log(g.id,'VOTE_TIMEOUT',{});continue}
    for(const e of db.prepare('SELECT * FROM entities WHERE game_id=? AND next_tick<=?').all(g.id,now)){
     const p=profiles.find(x=>x.id===e.id);
-    const candidates=db.prepare("SELECT * FROM players WHERE game_id=? AND alive=1 AND is_admin=0 AND role IN ('centralinista','explorer') AND gps_at BETWEEN ? AND ?").all(g.id,now-15000,now);
+    const candidates=db.prepare("SELECT * FROM players WHERE game_id=? AND alive=1 AND is_admin=0 AND role IN ('centralinista','explorer') AND (gps_at BETWEEN ? AND ? OR (role='centralinista' AND inside_base=1))").all(g.id,now-15000,now);
     const dist=t=>Math.hypot(t.x-e.x,t.y-e.y);
     const nearest=candidates.filter(t=>!t.inside_base&&dist(t)<=p.aggro_radius_m).sort((a,b)=>dist(a)-dist(b))[0];
     const dest=nearest||{x:g.base_x,y:g.base_y};const d=Math.hypot(dest.x-e.x,dest.y-e.y);
@@ -57,10 +55,9 @@ export function tick(db,now=Date.now()){
      }
     }
    }
-   replaceCentralinista(db,g.id);
    const ps=db.prepare('SELECT * FROM players WHERE game_id=? AND is_admin=0').all(g.id),centralinista=ps.find(p=>p.role==='centralinista');
-   if(!centralinista?.alive&&!ps.some(p=>p.alive&&p.inside_base&&p.role==='explorer')){db.prepare("UPDATE games SET phase='GAME_OVER_WIPE' WHERE id=?").run(g.id);log(g.id,'GAME_OVER_WIPE',{})}
-   else if(centralinista?.alive&&!ps.some(p=>p.alive&&p.role==='explorer')&&g.phase!=='LAST_MAN_STANDING'&&(ps.some(p=>p.role==='explorer')||g.phase!=='ACT1')){db.prepare("UPDATE games SET phase='LAST_MAN_STANDING',vote_deadline=? WHERE id=?").run(now+60000,g.id);log(g.id,'LAST_MAN_STANDING',{})}
+   if(!centralinista?.alive){db.prepare("UPDATE games SET phase='GAME_OVER_CENTRALINISTA' WHERE id=?").run(g.id);log(g.id,'GAME_OVER_CENTRALINISTA',{})}
+   else if(!ps.some(p=>p.alive&&p.role==='explorer')&&g.phase!=='LAST_MAN_STANDING'&&(ps.some(p=>p.role==='explorer')||g.phase!=='ACT1')){db.prepare("UPDATE games SET phase='LAST_MAN_STANDING',vote_deadline=? WHERE id=?").run(now+60000,g.id);log(g.id,'LAST_MAN_STANDING',{})}
   }
   db.exec('COMMIT')
  }catch(e){db.exec('ROLLBACK');throw e}

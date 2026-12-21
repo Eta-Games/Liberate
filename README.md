@@ -44,7 +44,7 @@ Il giocatore raccoglie un token camminandoci sopra: ogni aggiornamento GPS entro
 
 ### Base in prelobby e host
 
-Il PC imposta la base solo se la sua precisione è di 25 m o migliore; altrimenti la imposta il primo telefono con GPS affidabile. In prelobby i telefoni prevalgono sul PC: vale il gruppo più numeroso (entro 50 m) e, se è in maggioranza, i telefoni fuori dal gruppo vengono espulsi. L’host serve solo per le impostazioni. All’avvio viene estratto un Centralinista, i telefoni possono cambiarlo (la prima risposta vale, dopo 60 secondi resta l’estratto) e poi la partita inizia. Se il Centralinista viene eliminato, ne viene estratto un altro tra gli esploratori vivi alla base.
+Il PC imposta la base solo se la sua precisione è di 25 m o migliore; altrimenti la imposta il primo telefono con GPS affidabile. In prelobby i telefoni prevalgono sul PC: vale il gruppo più numeroso (entro 50 m) e, se è in maggioranza, i telefoni fuori dal gruppo vengono espulsi. L’host serve solo per le impostazioni. All’avvio viene estratto un Centralinista e il PC chiede se cambiarlo; poi il PC diventa la sua postazione, con il suo utente. Il ruolo si può passare a un giocatore alla base (durante un briefing): il PC passa al nuovo Centralinista e il vecchio torna sul proprio telefono. Se il Centralinista viene eliminato, la partita è persa.
 
 ### Correzione automatica della base
 

@@ -15,7 +15,7 @@ const act1=(db,h)=>{
  return db.prepare("SELECT * FROM players WHERE id='boss'").get();
 };
 const checkin=(db,h,p)=>{execute(db,p,'ci'+p.id,'REQUEST_CHECKIN');execute(db,h,'ap'+p.id,'APPROVE_CHECKIN',{target:p.id})};
-const origin=(db,h)=>snapshot(db,h.game_id,h.id).game;
+const origin=(db,h)=>db.prepare('SELECT * FROM games WHERE id=?').get(h.game_id);
 const off=(a,b)=>Math.hypot((a.lon-b.lon)*83000,(a.lat-b.lat)*111000);// metri, approx Firenze
 let k=0;const gps=(db,p,pos,accuracy,now=1000)=>execute(db,p,'g'+(k++),'GPS',{...pos,accuracy},now);
 
