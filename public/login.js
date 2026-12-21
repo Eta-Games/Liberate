@@ -14,7 +14,7 @@ async function post(path,data){
 }
 $('create').onsubmit=async e=>{
  e.preventDefault();$('createButton').disabled=true;error.textContent='';
- try{const name=playerName(),room=await post('/rooms',{name});remember(name);sessionStorage.setItem('liberateToken',room.token);location.replace('/central')}
+ try{const room=await post('/rooms',{});sessionStorage.setItem('liberateToken',room.token);location.replace('/central')}
  catch(e){error.textContent=e.message||'Impossibile creare la lobby.'}finally{$('createButton').disabled=false}
 };
 async function join(){
@@ -24,7 +24,7 @@ async function join(){
   const room=await post('/rooms/join',{invite,name});remember(name);
   sessionStorage.setItem('liberateToken',room.token);sessionStorage.setItem('liberateJoinedInvite',invite);
   location.replace('/player');
- }catch(e){error.textContent=e.message||'Impossibile entrare nella lobby.'}
+ }catch(e){error.textContent=(e.message==='La partita è già iniziata.'||e.message?.includes('round già iniziato'))?'Questo link è del round precedente. Chiedi all’host PC il link della lobby attuale.':e.message||'Impossibile entrare nella lobby.'}
  finally{$('joinButton').disabled=false}
 }
 $('join').onsubmit=e=>{

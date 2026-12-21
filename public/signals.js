@@ -1,8 +1,8 @@
 const $=id=>document.getElementById(id);
-let iceServers=[],socket,session,online=[],call,pc,stream,ice=[],muted=false,lastRoster='',samples=[],pingTimer;
+let iceServers=[],socket,session,online=[],call,pc,stream,ice=[],muted=false,glitchState=null,lastRoster='',samples=[],pingTimer;
 let retryTimer,retryCount=0,manualClose=false,rtcChain=Promise.resolve(),rtcTimer,restartAttempted=false;
 const labels={SIGNAL_LOST:'Segnale perso',SIGNAL_RESTORED:'Segnale ripristinato',BRIEFING:'Briefing remoto',RETURN_BASE:'Rientro alla base',BRIEFING_REQUEST:'Richiesta briefing'};
-const roleNames={host:'Centralinista',explorer:'Esploratore',impostor:'Impostore'};
+const roleNames={centralinista:'Centralinista',explorer:'Esploratore',impostor:'Impostore',lobby_host:'Host PC'};
 async function loadInvite(){
  if(!$('roomInfo'))return;
  try{
@@ -22,22 +22,23 @@ async function loadInvite(){
  }catch{}
 }
 loadInvite();
-const nameOf=p=>p?.name||p?.id?.split('-').at(-1)?.toUpperCase()||'Giocatore';
+const nameOf=p=>p?.is_admin||p?.role==='lobby_host'?'Host PC':p?.name||p?.id?.split('-').at(-1)?.toUpperCase()||'Giocatore';
 function log(text){const row=document.createElement('div');row.className='entry';const t=document.createElement('time');t.textContent=new Date().toLocaleTimeString('it-IT');const s=document.createElement('span');s.textContent=text;row.append(t,s);$('events').prepend(row);while($('events').children.length>100)$('events').lastChild.remove()}
 function send(data){if(socket?.readyState===WebSocket.OPEN){socket.send(JSON.stringify(data));return true}return false}
 function connection(on){$('dot').classList.toggle('on',on);$('status').textContent=on?'Connesso':'Disconnesso';$('disconnect').hidden=!on;$('token').disabled=on;$('login').querySelector('button').hidden=on;refreshControls()}
 function refreshControls(){
  const ready=socket?.readyState===WebSocket.OPEN&&!!session;
+ const canOperate=!!session&&(session.me.is_admin||session.me.alive);
  document.querySelectorAll('[data-game]').forEach(b=>{
-  b.disabled=!ready||!session.me.alive;
-  if(ready&&b.dataset.game==='ADVANCE')b.disabled=!session.me.alive||!['ACT1','ACT2'].includes(session.game.phase);
-  if(ready&&b.dataset.game==='VOTE')b.disabled=!session.me.alive||session.game.phase!=='LAST_MAN_STANDING';
+  b.disabled=!ready||!canOperate;
+  if(ready&&b.dataset.game==='ADVANCE')b.disabled=!canOperate||!['ACT1','ACT2'].includes(session.game.phase);
+  if(ready&&b.dataset.game==='VOTE')b.disabled=!canOperate||!['ACT3','LAST_MAN_STANDING'].includes(session.game.phase)||!$('entityVote')?.value;
   if(ready&&b.dataset.game==='REQUEST_CHECKIN')b.disabled=!session.me.alive||session.me.inside_base===1||session.me.pending===1;
   if(ready&&b.dataset.game==='LEAVE_BASE')b.disabled=!session.me.alive||session.me.inside_base!==1;
  });
- if($('pass'))$('pass').disabled=!ready||!session.me.alive||!$('handoff').value;
- if($('buy')){const costs={'PING-SCAN':3,SQUELCH:2,'LOCK-RELAY':4,'DEAD-DROP':3,'DARK-OPTIC':4,'PATCH-LINK':3};$('buy').disabled=!ready||!session.me.alive||session.game.wallet<costs[$('shopItem').value]}
- if($('shadowBuy')){const costs={'GHOST-FRAME':2,'NOISE-BLEED':1,'DROP-CALL':2,DELAY:1,'BREACH-NUDGE':3};$('shadowBuy').disabled=!ready||!session.me.alive||session.me.role!=='impostor'||session.game.wallet<costs[$('shadowItem').value]}
+ if($('pass'))$('pass').disabled=!ready||!canOperate||!$('handoff').value;
+ if($('buy')){const costs={'PING-SCAN':3,SQUELCH:2,'LOCK-RELAY':4,'DEAD-DROP':3,'DARK-OPTIC':4,'PATCH-LINK':3};$('buy').disabled=!ready||!canOperate||session.game.wallet<costs[$('shopItem').value]}
+ if($('shadowBuy')){const costs={'GHOST-FRAME':2,'NOISE-BLEED':1,'DROP-CALL':2,DELAY:1,'BREACH-NUDGE':3};$('shadowBuy').disabled=!ready||!session.me.alive||session.me.role!=='impostor'||session.game.shadow_wallet<costs[$('shadowItem').value]}
  if($('callOperator'))$('callOperator').disabled=!ready||!session.me.alive||!!call;
  if($('requestBriefing'))$('requestBriefing').disabled=!ready||!session.me.alive||briefingCooldown;
  const phoneOnline=session?.players.filter(p=>online.includes(p.id)).length||0;
@@ -64,14 +65,14 @@ function drawRoster(){
    const ban=document.createElement('button');ban.textContent='Banna';ban.className='danger';
    ban.onclick=()=>{if(confirm('Bannare '+nameOf(p)+' dalla lobby? Non potrà rientrare con questo accesso.'))gameAction('BAN_PLAYER',{target:p.id})};
    actions.append(ban);row.append(actions);
-  }else if(session.me.role==='host'&&session.game.phase!=='LOBBY'&&p.id!==session.me.id){
+  }else if((session.me.role==='centralinista'||session.me.is_admin)&&session.game.phase!=='LOBBY'&&p.id!==session.me.id){
    const actions=document.createElement('div');actions.className='actions';
    const select=document.createElement('select');select.setAttribute('aria-label','Tipo di segnale');
    for(const [k,v] of Object.entries(labels))if(k!=='BRIEFING_REQUEST')select.add(new Option(v,k));
    const signal=document.createElement('button');signal.textContent='Invia';signal.disabled=!connected;signal.onclick=()=>send({type:'notice',target:p.id,signal:select.value});
    const button=document.createElement('button');button.textContent='Chiama';button.className='primary';button.disabled=!connected||!!call;button.onclick=()=>startCall(p.id);
    actions.append(select,signal,button);row.append(actions);
-   if(p.role==='explorer'&&p.alive){
+   if(p.alive){
     if(p.pending){const approve=document.createElement('button');approve.textContent='Approva check-in';approve.onclick=()=>gameAction('APPROVE_CHECKIN',{target:p.id});actions.append(approve)}
     if(p.inside_base){const pass=document.createElement('button');pass.textContent='Passa ruolo';pass.onclick=()=>{if(confirm('Passare il ruolo di Centralinista a '+nameOf(p)+'?'))gameAction('HANDOFF',{target:p.id})};actions.append(pass)}
    }
@@ -102,7 +103,7 @@ async function startCall(id=null){
 function cleanup(){
  clearTimeout(rtcTimer);restartAttempted=false;rtcChain=Promise.resolve();
  if(pc){pc.onicecandidate=null;pc.onconnectionstatechange=null;pc.close();pc=null}
- stream?.getTracks().forEach(t=>t.stop());stream=null;ice=[];muted=false;$('remote').srcObject=null;$('remote').controls=false;$('remote').muted=false;$('mute').textContent='Muta audio';call=null;refreshCall();
+ stream?.getTracks().forEach(t=>t.stop());stream=null;ice=[];muted=false;glitchState=null;$('remote').srcObject=null;$('remote').controls=false;$('remote').muted=false;$('mute').textContent='Muta audio';call=null;refreshCall();
 }
 function peer(){
  if(pc)return pc;
@@ -123,7 +124,7 @@ function peer(){
 async function recoverVoice(p){
  if(p!==pc||!call)return;
  if(p.connectionState==='connected')return;
- if(session?.me.role==='host'&&!restartAttempted&&socket?.readyState===WebSocket.OPEN){
+ if((session?.me.role==='centralinista'||session?.me.is_admin)&&!restartAttempted&&socket?.readyState===WebSocket.OPEN){
   restartAttempted=true;
   try{const offer=await p.createOffer({iceRestart:true});await p.setLocalDescription(offer);
    send({type:'rtc',id:call.id,data:{kind:'offer',description:p.localDescription}});
@@ -152,7 +153,7 @@ let gameKey='';
 function renderGame(){
  if(!session)return;
  if($('phase'))$('phase').textContent=session.game.phase;
- const phoneLobby=$('phoneLobby'),mobileLobby=!!phoneLobby&&matchMedia('(max-width: 680px)').matches&&session.game.phase==='LOBBY'&&!session.me.is_admin&&session.me.role!=='host';
+ const phoneLobby=$('phoneLobby'),mobileLobby=!!phoneLobby&&matchMedia('(max-width: 680px)').matches&&session.game.phase==='LOBBY'&&!session.me.is_admin;
  if(phoneLobby){phoneLobby.hidden=!mobileLobby;document.body.classList.toggle('phone-pre-lobby',mobileLobby)}
  if(mobileLobby){
   const phonePlayers=session.players.filter(p=>!p.is_admin),onlinePhones=phonePlayers.filter(p=>online.includes(p.id)).length,host=session.lobby_host;
@@ -163,28 +164,33 @@ function renderGame(){
   const list=$('phoneLobbyPlayers');list.replaceChildren();
   for(const p of phonePlayers){const row=document.createElement('div');row.className='phone-lobby-row';const name=document.createElement('b'),state=document.createElement('small');name.textContent=(p.name||'Giocatore')+(p.id===session.me.id?' · Tu':'');const isOnline=online.includes(p.id);state.className=isOnline?'online':'offline';state.textContent=isOnline?'● Online':'○ Offline';row.append(name,state);list.append(row)}
  }
- const canRequestHostChange=session.game.phase==='LOBBY'&&session.me.role!=='host';
+ const canRequestHostChange=session.game.phase==='LOBBY'&&!session.me.is_admin&&session.me.role!=='centralinista';
  for(const id of ['requestHostChange','requestHostChangeDesktop'])if($(id))$(id).hidden=!canRequestHostChange;
  if($('wallet'))$('wallet').textContent=session.game.wallet+' crediti';
+ if($('entityVote')){const select=$('entityVote'),previous=select.value,ids=session.game.entity_catalog||[];select.replaceChildren(new Option('Scegli un’entità',''),...ids.map(id=>new Option(id,id)));if(ids.includes(previous))select.value=previous}
  if($('shadowPanel'))$('shadowPanel').hidden=session.me.role!=='impostor';
+ if($('shadowWallet'))$('shadowWallet').textContent=(session.game.shadow_wallet??0)+' crediti';
+ if($('photoProofPanel'))$('photoProofPanel').hidden=!!session.me.is_admin||session.me.role==='centralinista'||!session.me.alive;
+ if($('leaveBasePhone'))$('leaveBasePhone').hidden=!session.me.alive||!session.me.inside_base;
+ if($('checkinPhone'))$('checkinPhone').hidden=!session.me.alive||!!session.me.inside_base;
  if($('playerStatus'))$('playerStatus').textContent=(session.me.alive?'In gioco':'Eliminato')+' · '+(session.me.inside_base?'Dentro la base':'Fuori base');
  const key=JSON.stringify(session.players.map(p=>[p.id,p.role,p.pending,p.inside_base,p.alive]));
  if(key===gameKey){refreshControls();return}gameKey=key;
  if($('handoff')){
   $('handoff').replaceChildren();$('checkins').replaceChildren();
   for(const p of session.players){
-   if(p.role==='explorer'&&p.inside_base&&p.alive)$('handoff').add(new Option(nameOf(p),p.id));
-   if(p.pending&&p.role==='explorer'){const b=document.createElement('button');b.textContent='Approva '+nameOf(p);b.className='primary';b.disabled=!online.includes(session.me.id);b.onclick=()=>gameAction('APPROVE_CHECKIN',{target:p.id});$('checkins').append(b)}
+   if(p.inside_base&&p.alive)$('handoff').add(new Option(nameOf(p),p.id));
+   if(p.pending){const b=document.createElement('button');b.textContent='Approva '+nameOf(p);b.className='primary';b.disabled=!online.includes(session.me.id);b.onclick=()=>gameAction('APPROVE_CHECKIN',{target:p.id});$('checkins').append(b)}
   }
  }
 }
 async function handle(m){
  if(m.type==='state'){
-  const hostPage=location.pathname.startsWith('/central'),operator=m.state.me.role==='host'||m.state.me.is_admin;
+  const hostPage=location.pathname.startsWith('/central'),operator=m.state.me.role==='centralinista'||m.state.me.is_admin;
   if(hostPage!==operator){location.replace(operator?'/central':'/player');return}
-  session=m.state;online=m.online||[];if(m.iceServers)iceServers=m.iceServers;renderGame();drawRoster();refreshControls();$('operatorName')&&($('operatorName').textContent=nameOf(session.me));if($('operatorRole'))$('operatorRole').textContent=session.me.is_admin?'Host PC':'Centralinista';window.dispatchEvent(new CustomEvent('liberate:state',{detail:{state:session,online}}));return}
+   session=m.state;online=m.online||[];if(m.iceServers)iceServers=m.iceServers;renderGame();drawRoster();refreshControls();$('operatorName')&&($('operatorName').textContent=nameOf(session.me));if($('operatorRole'))$('operatorRole').textContent=session.me.is_admin?'Host PC':'Centralinista';window.dispatchEvent(new CustomEvent('liberate:state',{detail:{state:session,online}}));return}
  if(m.type==='pong'){
-  const ms=Math.max(0,Math.round(performance.now()-m.stamp));$('latency').textContent=ms+' ms';samples.push(ms);if(samples.length>18)samples.shift();
+  const ms=Math.max(0,Math.round(performance.now()-m.stamp));$('latency').textContent=ms+' ms';window.dispatchEvent(new CustomEvent('liberate:ping',{detail:{ms}}));samples.push(ms);if(samples.length>18)samples.shift();
   $('graph').replaceChildren(...samples.map(v=>{const b=document.createElement('i');b.style.height=Math.max(4,Math.min(28,v/4))+'px';return b}));return;
  }
  if(m.type==='ack'){log('Azione confermata');return}
@@ -192,6 +198,14 @@ async function handle(m){
   if(m.signal==='BRIEFING_REQUEST')log('Briefing richiesto da '+(m.fromName||'Giocatore'));
   else log('Ricevuto · '+labels[m.signal]);
   return;
+ }
+ if(m.type==='call_glitch'&&call?.id===m.id){
+  if(!glitchState)glitchState={remoteMuted:$('remote').muted,tracks:(stream?.getAudioTracks()||[]).map(t=>[t,t.enabled])};
+  $('remote').muted=true;for(const [track] of glitchState.tracks)track.enabled=false;call.state='Segnale perso';refreshCall();log('SIGNAL_LOST');return;
+ }
+ if(m.type==='call_restore'&&call?.id===m.id){
+  if(glitchState){$('remote').muted=glitchState.remoteMuted;for(const [track,enabled] of glitchState.tracks)track.enabled=enabled;glitchState=null}
+  call.state='Voce connessa';refreshCall();log('SIGNAL_RESTORED');return;
  }
  if(m.type==='notice_sent'){log('Inviato · '+labels[m.signal]);return}
  if(m.type==='call_resume'){
@@ -239,7 +253,7 @@ window.startSession=async token=>{
  try{
   const r=await fetch('/session',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
   if(!r.ok)throw Error('Sessione non valida');
-  const state=await r.json(),operator=state.me.role==='host'||state.me.is_admin,hostPage=location.pathname.startsWith('/central');
+  const state=await r.json(),operator=state.me.role==='centralinista'||state.me.is_admin,hostPage=location.pathname.startsWith('/central');
   if(hostPage!==operator){location.replace(operator?'/central':'/player');return}
   sessionStorage.setItem('liberateToken',token);connectSession(token);
  }catch(e){sessionStorage.removeItem('liberateToken');log(e.message);if(!location.search.includes('native=1'))location.replace('/login')}
@@ -250,7 +264,8 @@ const saved=sessionStorage.getItem('liberateToken');
 if(saved)window.startSession(saved);else if(!location.search.includes('native=1'))location.replace('/login');
 function actionKey(){return crypto.randomUUID?.()||Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')}
 function gameAction(action,payload={}){if(!send({type:'action',key:actionKey(),action,payload})){log('Azione non inviata · connessione assente');return false}return true}
-document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>gameAction(b.dataset.game));
+document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>gameAction(b.dataset.game,b.dataset.game==='VOTE'?{entity:$('entityVote')?.value}:{ }));
+if($('entityVote'))$('entityVote').onchange=refreshControls;
 if($('handoff'))$('handoff').onchange=refreshControls;
 if($('pass'))$('pass').onclick=()=>gameAction('HANDOFF',{target:$('handoff').value});
 if($('shopItem'))$('shopItem').onchange=refreshControls;
@@ -275,5 +290,5 @@ for(const id of ['requestHostChange','requestHostChangeDesktop'])if($(id))$(id).
 };
 
 window.liberateAction=gameAction;
-window.liberateCall=id=>{if(session?.me.role==='host')startCall(id)};
+window.liberateCall=id=>{if(session?.me.role==='centralinista'||session?.me.is_admin)startCall(id)};
 if($('quickLogout'))$('quickLogout').onclick=()=>$('logout').click();

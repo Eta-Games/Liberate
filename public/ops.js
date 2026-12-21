@@ -7,6 +7,18 @@ document.querySelectorAll('[data-nav]').forEach(el=>{if(el.dataset.nav===page)el
 if($('crumb'))$('crumb').textContent=names[page]||names.overview;
 const action=(type,payload={})=>window.liberateAction?.(type,payload);
 let state,online=[],boardKey='',selected=null,dragging=null;
+const telemetry={noise:[],delta:[],stability:[]},lastPositions=new Map();let latestLatency=0;
+function pushMetric(key,value){const values=telemetry[key];values.push(Math.max(0,Math.min(100,value)));if(values.length>32)values.shift()}
+function drawMetric(id,values,color){const c=$(id);if(!c)return;const w=Math.max(1,c.clientWidth),h=Math.max(1,c.clientHeight),d=Math.min(devicePixelRatio||1,2);if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);x.strokeStyle='#ffffff12';x.lineWidth=1;for(let i=1;i<4;i++){const y=h*i/4;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke()}if(!values.length)return;x.strokeStyle=color;x.lineWidth=2;x.beginPath();values.forEach((v,i)=>{const px=values.length<2?w/2:i/(values.length-1)*w,py=h-4-v/100*(h-8);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
+function updateTelemetry(s){
+ const cutoff=Date.now()-60000,alerts=(s.activity||[]).filter(e=>e.created>=cutoff&&e.type==='ENTITY_WARNING').length,bleed=(s.activity||[]).filter(e=>e.created>=cutoff&&e.type==='NOISE_BLEED').reduce((n,e)=>n+(e.payload.intensity||0),0);
+ const noise=Math.min(100,alerts*18+bleed);let delta=0;
+ for(const p of s.players||[]){if(!Number.isFinite(p.x)||!Number.isFinite(p.y))continue;const old=lastPositions.get(p.id);if(old)delta=Math.max(delta,Math.hypot(p.x-old.x,p.y-old.y));lastPositions.set(p.id,{x:p.x,y:p.y})}
+ pushMetric('noise',noise);pushMetric('delta',Math.min(100,delta));pushMetric('stability',Math.max(0,100-Math.max(0,latestLatency-80)*.45));
+ if($('noiseValue'))$('noiseValue').textContent=Math.round(noise)+'%';if($('deltaValue'))$('deltaValue').textContent=Math.round(delta)+' m';if($('stabilityValue'))$('stabilityValue').textContent=Math.round(telemetry.stability.at(-1)||100)+'%';
+ drawMetric('noiseChart',telemetry.noise,'#d78a73');drawMetric('deltaChart',telemetry.delta,'#79d2a0');drawMetric('stabilityChart',telemetry.stability,'#edcc77');
+}
+window.addEventListener('liberate:ping',e=>{latestLatency=e.detail.ms; if(state)updateTelemetry(state)});
 if(page==='cameras'){
  const canvas=$('staticCanvas'),ctx=canvas.getContext('2d',{alpha:false});
  canvas.width=240;canvas.height=135;
@@ -34,7 +46,7 @@ function noteDetail(e){
 }
 function renderBoard(){
  if(page!=='evidence'||!state)return;
- const key=JSON.stringify([state.evidence,state.activity]);if(key===boardKey||dragging)return;boardKey=key;
+ const key=JSON.stringify([state.evidence,state.activity,state.photos]);if(key===boardKey||dragging)return;boardKey=key;
  const board=$('board'), pinned=state.evidence.filter(e=>e.pinned),pending=state.evidence.filter(e=>!e.pinned);
  board.querySelectorAll('.note').forEach(n=>n.remove());$('boardEmpty').hidden=!!pinned.length;
  $('pinCount').textContent=pinned.length+' prove';$('pendingCount').textContent=pending.length;
@@ -59,6 +71,8 @@ function renderBoard(){
   const d=document.createElement('small');d.textContent=e.description||e.category;
   const b=document.createElement('button');b.textContent='Fissa al tabellone';b.onclick=()=>action('PIN_EVIDENCE',{id:e.id});row.append(t,d,b);list.append(row);
  }
+ const photos=$('photoProofs');photos.replaceChildren();if(!state.photos?.length)photos.textContent='Nessuna foto-prova ricevuta.';
+ for(const p of state.photos||[]){const row=document.createElement('div');row.className='photo-proof-card';const caption=document.createElement('small');caption.textContent=(p.kind==='leak'?'FOTO LEAK · Archivio anonimo':state.players.find(x=>x.id===p.owner)?.name||'Giocatore')+' · '+new Date(p.created).toLocaleTimeString('it-IT');const img=document.createElement('img');img.alt=p.kind==='leak'?'Foto leak sintetica generata dal server':'Foto-prova analogica inviata dal campo';img.loading='lazy';row.append(caption,img);photos.append(row);fetch('/photos/'+encodeURIComponent(p.id),{headers:{Authorization:'Bearer '+sessionStorage.getItem('liberateToken')},cache:'no-store'}).then(r=>{if(!r.ok)throw Error();return r.blob()}).then(blob=>{img.src=URL.createObjectURL(blob)}).catch(()=>{caption.textContent+=' · foto non disponibile'})}
  const log=$('entityLog');log.replaceChildren();
  const events=(state.activity||[]).filter(e=>e.type.startsWith('ENTITY_'));
  if(!events.length)log.textContent='Nessuna attività registrata.';
@@ -171,6 +185,7 @@ function selection(p){
 }
 window.addEventListener('liberate:state',e=>{
  state=e.detail.state;online=e.detail.online||[];
+ updateTelemetry(state);
  const lobbyActive=state.game.phase==='LOBBY';document.body.classList.toggle('pre-game',lobbyActive);
  $('navRadarLabel').textContent=lobbyActive?'Impostazioni area':'Radar & utenti';
  if($('crumb'))$('crumb').textContent=page==='radar'&&lobbyActive?'Impostazioni area':names[page]||names.overview;
@@ -187,10 +202,10 @@ window.addEventListener('liberate:state',e=>{
    if(document.activeElement!==props)props.value=state.game.prop_count??6;
    if(document.activeElement!==tokens)tokens.value=state.game.token_count??12;
    for(const [id,value] of [['lobbyDuration',state.game.round_minutes??30],['lobbyPropTime',state.game.prop_respawn_seconds??120],['lobbyCoinMinute',state.game.coin_per_minute??1],['lobbyCoinProp',state.game.coin_per_prop??2],['lobbyCoinClue',state.game.coin_per_clue??1]])if(document.activeElement!==$(id))$(id).value=value;
-   const guests=state.players.filter(p=>p.role!=='host'&&online.includes(p.id));
+   const guests=state.players.filter(p=>online.includes(p.id));
    $('lobbyCount').textContent=guests.length+' telefoni online · '+state.players.length+' iscritti';
    $('startRound').disabled=!state.game.origin_set||guests.length<3;
-   $('saveLobbySettings').disabled=state.me.role!=='host';
+   $('saveLobbySettings').disabled=!state.me.is_admin;
    if(!state.game.origin_set&&guests.length<3)$('lobbyStatus').textContent='Imposta il riferimento GPS e collega almeno tre telefoni ('+guests.length+'/3 online).';
    else if(!state.game.origin_set)$('lobbyStatus').textContent='Imposta prima il riferimento GPS da Impostazioni area.';
    else if(guests.length<3)$('lobbyStatus').textContent='Round in attesa: servono tre telefoni online ('+guests.length+'/3).';
@@ -201,7 +216,7 @@ window.addEventListener('liberate:state',e=>{
     $('hostChangeText').textContent='Richiesto cambio Centralinista da '+(requester?.name||'un giocatore');
     $('hostChangeCountdown').textContent='Il round parte automaticamente tra '+Math.max(0,Math.ceil((deadline-Date.now())/1000))+' secondi se non confermi un cambio.';
     const select=$('hostCandidate'),previous=select.value;
-    const candidates=state.players.filter(p=>p.alive&&p.role!=='host'&&online.includes(p.id));
+    const candidates=state.players.filter(p=>p.alive&&p.role!=='centralinista'&&online.includes(p.id));
     select.replaceChildren(...candidates.map(p=>new Option(p.name,p.id)));
     if(candidates.some(p=>p.id===previous))select.value=previous;
     $('changeHost').disabled=!candidates.length;

@@ -1,7 +1,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
-import {randomUUID} from 'node:crypto';
+import {randomUUID,createHash} from 'node:crypto';
 import {WebSocketServer,WebSocket} from 'ws';
 import {openDB,seed,createRoom,joinRoom,authenticate,execute,snapshot} from './game.js';
 import {initWorker,tick} from './worker.js';
@@ -11,6 +11,10 @@ if(!db.prepare('SELECT id FROM games LIMIT 1').get()){
  const demo=seed(db);fs.writeFileSync('demo-credentials.json',JSON.stringify(demo,null,2));console.log('Demo tokens saved to demo-credentials.json');
 }
 const assets={'/':'../public/index.html','/login':'../public/index.html','/central':'../public/central.html','/central/cameras':'../public/central.html','/central/evidence':'../public/central.html','/central/radar':'../public/central.html','/central/comms':'../public/central.html','/ops.js':'../public/ops.js','/ops.css':'../public/ops.css','/field.js':'../public/field.js','/satmap.js':'../public/satmap.js','/player':'../public/player.html','/login.js':'../public/login.js','/signals.js':'../public/signals.js','/signals.css':'../public/signals.css','/horror-scene.svg':'../public/horror-scene.svg'};
+function analogPhoto(mime,bytes){
+ const image='data:'+mime+';base64,'+bytes.toString('base64');
+ return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000"><defs><filter id="film"><feColorMatrix type="saturate" values=".58"/><feComponentTransfer><feFuncR type="linear" slope="1.22" intercept="-.06"/><feFuncG type="linear" slope="1.12" intercept="-.045"/><feFuncB type="linear" slope=".94" intercept="-.025"/></feComponentTransfer></filter><radialGradient id="shade"><stop offset=".48" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#050608" stop-opacity=".62"/></radialGradient><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="11"/><feColorMatrix values=".32 0 0 0 .22 .32 0 0 0 .17 .32 0 0 0 .1 0 0 0 .15 0"/></filter></defs><rect width="1000" height="1000" fill="#141514"/><image href="${image}" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid meet" filter="url(#film)"/><rect width="1000" height="1000" fill="url(#shade)"/><rect width="1000" height="1000" filter="url(#noise)" opacity=".26"/></svg>`);
+}
 const server=http.createServer(async(req,res)=>{
  const send=(code,obj)=>{res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))};
  try{
@@ -22,7 +26,7 @@ const server=http.createServer(async(req,res)=>{
   }
   if(req.method==='POST'&&path==='/rooms'){
    let body='';for await(const chunk of req){body+=chunk;if(body.length>1024)return send(413,{error:'too large'})}
-   const a=JSON.parse(body||'{}');return send(201,createRoom(db,a.name||"Centralinista"));
+   JSON.parse(body||'{}');return send(201,createRoom(db));
   }
   if(req.method==='POST'&&path==='/rooms/join'){
    let body='';for await(const chunk of req){body+=chunk;if(body.length>1024)return send(413,{error:'too large'})}
@@ -30,17 +34,43 @@ const server=http.createServer(async(req,res)=>{
   }
   const p=authenticate(db,(req.headers.authorization||'').replace(/^Bearer /,''));if(!p)return send(401,{error:'unauthorized'});
   if(req.method==='GET'&&path==='/invite'){
-   if(p.role!=='host'&&!p.is_admin)return send(403,{error:'Solo l’host della lobby può vedere l’invito.'});
+   if(p.role!=='centralinista'&&!p.is_admin)return send(403,{error:'Solo l’host PC o il Centralinista può vedere l’invito.'});
    const room=db.prepare('SELECT invite FROM room_invites WHERE game_id=?').get(p.game_id);
    if(!room)return send(404,{error:'Invito non disponibile.'});
    const addresses=Object.values(os.networkInterfaces()).flat().filter(a=>a&&a.family==='IPv4'&&!a.internal).map(a=>a.address);
    return send(200,{invite:room.invite,publicBase:process.env.PUBLIC_BASE_URL||null,addresses});
   }
   if(req.method==='GET'&&['/state','/session'].includes(path))return send(200,snapshot(db,p.game_id,p.id));
+  const photoMatch=path.match(/^\/photos\/([0-9a-f-]{36})$/i);
+  if(req.method==='GET'&&photoMatch){
+   const photo=db.prepare('SELECT owner,mime,data FROM photos WHERE id=? AND game_id=?').get(photoMatch[1],p.game_id);
+   if(!photo||(!p.is_admin&&p.role!=='centralinista'&&photo.owner!==p.id))return send(404,{error:'Foto non trovata.'});
+   res.writeHead(200,{'Content-Type':photo.mime,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'});res.end(photo.data);return;
+  }
+  if(req.method==='POST'&&path==='/photos'){
+   let body='';for await(const chunk of req){body+=chunk;if(body.length>2400000)return send(413,{error:'Foto troppo grande (massimo 1,5 MB).'})}
+   const photoPhase=db.prepare('SELECT phase FROM games WHERE id=?').get(p.game_id)?.phase;
+   if(p.is_admin||!p.alive||!['explorer','impostor'].includes(p.role)||photoPhase==='LOBBY'||photoPhase?.startsWith('GAME_OVER')||photoPhase==='VICTORY_TEAM')return send(403,{error:'Le foto-prova sono disponibili agli esploratori e all’Impostore vivi durante il round.'});
+   const a=JSON.parse(body||'{}'),match=typeof a.data==='string'&&a.data.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
+   if(!match||typeof a.key!=='string'||a.key.length<1||a.key.length>120)return send(400,{error:'Foto-prova non valida.'});
+   const sourceMime=match[1],bytes=Buffer.from(match[2],'base64');if(bytes.length>1500000||!bytes.length)return send(413,{error:'Foto troppo grande (massimo 1,5 MB).'});
+   const digest=createHash('sha256').update(sourceMime).update(bytes).digest('hex'),processed=analogPhoto(sourceMime,bytes),mime='image/svg+xml',g=p.game_id;
+   db.exec('BEGIN IMMEDIATE');
+   try{
+    const old=db.prepare('SELECT request_hash,result FROM events WHERE game_id=? AND actor=? AND key=?').get(g,p.id,a.key);
+    if(old){if(old.request_hash!==digest)throw Error('Idempotency key già usata per un’altra foto.');db.exec('COMMIT');return send(200,JSON.parse(old.result))}
+    const id=randomUUID(),now=Date.now(),coins=db.prepare('SELECT coin_per_clue FROM games WHERE id=?').get(g)?.coin_per_clue||0;
+    db.prepare('INSERT INTO photos(id,game_id,owner,mime,data,created,kind) VALUES(?,?,?,?,?,?,?)').run(id,g,p.id,mime,processed,now,'proof');
+    if(coins)db.prepare('UPDATE games SET wallet=wallet+? WHERE id=?').run(coins,g);
+    db.prepare('UPDATE games SET version=version+1 WHERE id=?').run(g);
+    const result={ok:true,id,coins};db.prepare('INSERT INTO events(game_id,actor,key,request_hash,type,payload,result,created) VALUES(?,?,?,?,?,?,?,?)').run(g,p.id,a.key,digest,'PHOTO_PROOF',JSON.stringify({photo:id,mime,bytes:processed.length}),JSON.stringify(result),now);
+    db.exec('COMMIT');broadcast();return send(201,result);
+   }catch(e){db.exec('ROLLBACK');throw e}
+  }
   if(req.method==='POST'&&path==='/action'){
    let body='';for await(const chunk of req){body+=chunk;if(body.length>16384)return send(413,{error:'too large'})}
    const a=JSON.parse(body);assertLobbyOnline(p,a.type,a.payload||{});
-   const r=execute(db,p,a.key,a.type,a.payload||{});if(a.type==='BAN_PLAYER')closeBannedPlayer(p.game_id,a.payload?.target);broadcast();return send(200,r);
+   const r=execute(db,p,a.key,a.type,a.payload||{});if(a.type==='BAN_PLAYER')closeBannedPlayer(p.game_id,a.payload?.target);if(a.type==='SHADOW'&&a.payload?.item==='DROP-CALL')shadowDropCall(p.game_id);broadcast();return send(200,r);
   }
   send(404,{error:'not found'});
  }catch(e){send(400,{error:e.message})}
@@ -78,31 +108,46 @@ function deliver(g,id,message){
 }
 function endCall(id,reason){
  const c=calls.get(id);if(!c)return;
+ clearTimeout(c.naturalTimer);clearTimeout(c.restoreTimer);
  calls.delete(id);for(const p of [c.host,c.target]){
   pendingSignals.delete(peerKey(c.game,p));deliver(c.game,p,{type:'call_end',id,reason});
  }
 }
 function callFor(g,id){return [...calls.values()].find(c=>c.game===g&&(c.host===id||c.target===id))}
+function sendCall(c,message){for(const id of [c.host,c.target])deliver(c.game,id,message)}
+function scheduleNaturalGlitch(c){
+ if(!calls.has(c.id)||!c.accepted)return;
+ c.naturalTimer=setTimeout(()=>{if(!calls.has(c.id))return;if(Math.random()<.2)glitchCall(c);else scheduleNaturalGlitch(c)},22000+Math.random()*18000).unref();
+}
+function glitchCall(c){
+ if(!calls.has(c.id)||c.glitched)return;
+ clearTimeout(c.naturalTimer);
+ c.glitched=true;sendCall(c,{type:'call_glitch',id:c.id,signal:'SIGNAL_LOST'});
+ c.restoreTimer=setTimeout(()=>{if(!calls.has(c.id))return;c.glitched=false;sendCall(c,{type:'call_restore',id:c.id,signal:'SIGNAL_RESTORED'});scheduleNaturalGlitch(c)},5000+Math.random()*5000).unref();
+}
+function shadowDropCall(g){const call=[...calls.values()].find(c=>c.game===g&&c.accepted);if(call)glitchCall(call)}
 function handleSignal(ws,a){
  const p=current(ws);if(!p)return;
  if(a.type==='ping'){db.prepare('UPDATE players SET online_at=? WHERE id=?').run(Date.now(),p.id);send(ws,{type:'pong',stamp:a.stamp});return}
  if(a.type==='notice'){
-  if(p.role!=='host'||!['SIGNAL_LOST','SIGNAL_RESTORED','BRIEFING','RETURN_BASE'].includes(a.signal))throw Error('Segnale non autorizzato');
+  if((p.role!=='centralinista'&&!p.is_admin)||!['SIGNAL_LOST','SIGNAL_RESTORED','BRIEFING','RETURN_BASE'].includes(a.signal))throw Error('Segnale non autorizzato');
   const target=findPeer(p.game_id,a.target);if(!target||target===ws)throw Error('Giocatore offline');
   send(target,{type:'notice',signal:a.signal,from:p.id});send(ws,{type:'notice_sent',signal:a.signal,target:a.target});return;
  }
  if(a.type==='briefing_request'){
-  if(p.role==='host')throw Error('Il Centralinista non può richiedere un briefing.');
+  if(p.role==='centralinista'||p.is_admin)throw Error('Il Centralinista e la postazione PC non possono richiedere un briefing.');
   const key=peerKey(p.game_id,p.id),now=Date.now(),last=briefingRequests.get(key)||0;
   if(now-last<15000)throw Error('Attendi qualche secondo prima di richiedere un altro briefing.');
   briefingRequests.set(key,now);
   const message={type:'notice',signal:'BRIEFING_REQUEST',from:p.id,fromName:p.name||'Giocatore'};
-  for(const player of db.prepare('SELECT id FROM players WHERE game_id=?').all(p.game_id))deliver(p.game_id,player.id,message);
+  const delayed=db.prepare("SELECT 1 FROM game_effects WHERE game_id=? AND item='DELAY' AND expires>? LIMIT 1").get(p.game_id,now);
+  const broadcastBriefing=()=>{for(const player of db.prepare('SELECT id FROM players WHERE game_id=?').all(p.game_id))deliver(p.game_id,player.id,message)};
+  if(delayed)setTimeout(broadcastBriefing,5000).unref();else broadcastBriefing();
   return;
  }
  if(a.type==='call_start'){
   if(db.prepare('SELECT phase FROM games WHERE id=?').get(p.game_id)?.phase==='LOBBY')throw Error('Le chiamate voce si sbloccano all’avvio del round.');
-  const targetId=p.role==='host'?a.target:db.prepare("SELECT id FROM players WHERE game_id=? AND role='host'").get(p.game_id)?.id;
+  const targetId=p.role==='centralinista'||p.is_admin?a.target:db.prepare("SELECT id FROM players WHERE game_id=? AND role='centralinista' AND is_admin=0").get(p.game_id)?.id;
   const target=findPeer(p.game_id,targetId);
   if(!target||target===ws||callFor(p.game_id,p.id)||callFor(p.game_id,targetId))throw Error('Centralinista non disponibile per una chiamata.');
   const id=randomUUID();const c={id,game:p.game_id,host:p.id,target:targetId,accepted:false};calls.set(id,c);
@@ -112,7 +157,7 @@ function handleSignal(ws,a){
  if(!c||c.game!==p.game_id||![c.host,c.target].includes(p.id))throw Error('Chiamata non valida');
  const other=findPeer(c.game,p.id===c.host?c.target:c.host);
  if(a.type==='call_end'){endCall(c.id,'Terminata');return}
- if(a.type==='call_accept'&&p.id===c.target&&!c.accepted){c.accepted=true;deliver(c.game,c.host,{type:'call_accepted',id:c.id});send(ws,{type:'call_connected',id:c.id});return}
+ if(a.type==='call_accept'&&p.id===c.target&&!c.accepted){c.accepted=true;deliver(c.game,c.host,{type:'call_accepted',id:c.id});send(ws,{type:'call_connected',id:c.id});scheduleNaturalGlitch(c);return}
  if(a.type==='rtc'&&c.accepted&&a.data&&['offer','answer','ice'].includes(a.data.kind)){
   deliver(c.game,p.id===c.host?c.target:c.host,{type:'rtc',id:c.id,data:a.data});return;
  }
@@ -146,7 +191,7 @@ wss.on('connection',ws=>{
    for(const msg of pendingSignals.get(key)||[])send(ws,msg);pendingSignals.delete(key);
    broadcast();return;
   }
-  if(a.type==='action'){const actor=current(ws);assertLobbyOnline(actor,a.action,a.payload||{});const result=execute(db,actor,a.key,a.action,a.payload||{});send(ws,{type:'ack',key:a.key,result});if(a.action==='BAN_PLAYER')closeBannedPlayer(actor.game_id,a.payload?.target);broadcast();return}
+  if(a.type==='action'){const actor=current(ws);assertLobbyOnline(actor,a.action,a.payload||{});const result=execute(db,actor,a.key,a.action,a.payload||{});send(ws,{type:'ack',key:a.key,result});if(a.action==='BAN_PLAYER')closeBannedPlayer(actor.game_id,a.payload?.target);if(a.action==='SHADOW'&&a.payload?.item==='DROP-CALL')shadowDropCall(actor.game_id);broadcast();return}
   handleSignal(ws,a);
  }catch(e){send(ws,{type:'error',error:e.message})}});
 });

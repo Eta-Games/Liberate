@@ -69,6 +69,23 @@ if($('collectPropButton'))$('collectPropButton').onclick=()=>{
  const button=$('collectPropButton');if(!button.dataset.prop)return;
  if(act('COLLECT_PROP',{id:button.dataset.prop}))$('propStatus').textContent='Prop raccolto. Monete aggiunte al conto della partita.';
 };
+let processedPhoto='';
+if($('photoInput'))$('photoInput').onchange=async()=>{
+ const file=$('photoInput').files?.[0];processedPhoto='';$('sendPhoto').disabled=!file;
+ if(!file){$('photoPreview').hidden=true;return}
+ try{
+  const bitmap=await createImageBitmap(file),scale=Math.min(1,1000/Math.max(bitmap.width,bitmap.height)),canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const ctx=canvas.getContext('2d');ctx.filter='sepia(.28) contrast(1.2) saturate(.72) brightness(.92)';ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close?.();
+  const pixels=ctx.getImageData(0,0,canvas.width,canvas.height);for(let i=0;i<pixels.data.length;i+=4){const grain=(Math.random()-.5)*18;pixels.data[i]+=grain;pixels.data[i+1]+=grain;pixels.data[i+2]+=grain}ctx.putImageData(pixels,0,0);
+  processedPhoto=canvas.toDataURL('image/jpeg',.68);$('photoPreview').src=processedPhoto;$('photoPreview').hidden=false;$('sendPhoto').disabled=false;$('photoResult').textContent='Filtro analogico applicato. Puoi inviare la foto.';
+ }catch(e){$('photoResult').textContent='Impossibile elaborare questa immagine.';$('sendPhoto').disabled=true}
+};
+if($('photoProof'))$('photoProof').onsubmit=async e=>{
+ e.preventDefault();if(!processedPhoto)return;
+ const button=$('sendPhoto');button.disabled=true;$('photoResult').textContent='Invio foto-prova…';
+ try{const r=await fetch('/photos',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+sessionStorage.getItem('liberateToken')},body:JSON.stringify({key:crypto.randomUUID(),data:processedPhoto})});const result=await r.json();if(!r.ok)throw Error(result.error||'Invio non riuscito.');$('photoResult').textContent='Foto inviata al Centralinista · +'+(result.coins||0)+' monete';$('photoProof').reset();$('photoPreview').hidden=true;processedPhoto=''}
+ catch(err){$('photoResult').textContent=err.message||'Invio non riuscito.';button.disabled=false}
+};
 if($('fieldEvidence'))$('fieldEvidence').onsubmit=e=>{
  e.preventDefault();
  if(act('ADD_EVIDENCE',{title:$('fieldTitle').value,description:$('fieldDescription').value,category:$('fieldCategory').value})){

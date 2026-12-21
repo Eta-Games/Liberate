@@ -14,7 +14,7 @@ npm start
 - http://127.0.0.1:3000/central — console del Centralinista.
 - http://127.0.0.1:3000/player — area giocatore responsive.
 
-Apri `/login` e scegli **Crea lobby come Centralinista**. Nella panoramica copia il link di invito e condividilo con i giocatori. Il link apre la lobby corretta. Al primo accesso il giocatore sceglie il nome, che viene ricordato dal browser per gli inviti successivi.
+Apri `/login` dal PC e scegli **Crea lobby come host PC**: non serve inserire un nome e il PC non partecipa al sorteggio dei ruoli. Dalla panoramica copia il link d’invito. I giocatori aprono il link sui telefoni e scelgono ciascuno il proprio nome. All’avvio i ruoli Centralinista, Impostore ed Esploratore vengono assegnati solo ai telefoni collegati; il PC resta la postazione di gestione e del Centralinista.
 
 In rete locale la console propone gli indirizzi IPv4 disponibili. Seleziona quello della rete Wi-Fi prima di copiare il link. Per un server pubblico imposta `PUBLIC_BASE_URL` all'origine HTTPS raggiungibile dai giocatori. Chiunque possieda il link può entrare nella lobby, quindi condividilo solo con i partecipanti. Il link non concede accesso da Centralinista.
 
@@ -50,7 +50,7 @@ Il radar ha uno sfondo **satellitare** (pulsante *Satellite* per attivarlo o spe
 
 ## Comunicazioni
 
-Il Centralinista può inviare segnali e chiamare un giocatore connesso. L'altra persona accetta la chiamata e autorizza il microfono. WebRTC usa TURN se configurato tramite ICE_SERVERS_JSON. Per accesso remoto servono HTTPS e WSS tramite reverse proxy. Il backend ascolta su loopback.
+Il Centralinista può inviare segnali e chiamare un giocatore connesso. L'altra persona accetta la chiamata e autorizza il microfono. WebRTC usa TURN se configurato tramite ICE_SERVERS_JSON. Per accesso remoto servono HTTPS e WSS tramite reverse proxy. Il backend ascolta su `0.0.0.0` per accettare connessioni dalla rete locale; usa il firewall del PC per limitare l’accesso.
 
 ```powershell
 $env:ICE_SERVERS_JSON='[{"urls":"turns:turn.example.org:5349","username":"utente","credential":"credenziale"}]'
@@ -80,3 +80,11 @@ Le credenziali vengono create in background all'avvio e rinnovate a metà TTL. I
 Senza chiavi vale `ICE_SERVERS_JSON`, e in mancanza anche di quella solo STUN. La chiave TURN è un segreto: non va nel repository né nei log.
 
 Il server controlla periodicamente i telefoni tramite heartbeat WebSocket. Dopo una disconnessione concede fino a 25 secondi per riconnettersi prima di terminare la chiamata.
+
+## Round, foto e sabotaggi
+
+La lobby richiede almeno tre telefoni online. Il PC è la postazione amministrativa e non entra nel sorteggio; all’avvio il server assegna un Centralinista, un Impostore e gli altri ruoli ai telefoni. La partita parte con tutti alla base e una sola Entità scelta dal catalogo. Il Centralinista conferma i rientri, può cedere il ruolo a un giocatore vivo alla base e vota l’Entità nell’Atto III o durante Last Man Standing. Il server chiude il round allo scadere del timer finale.
+
+La dashboard mostra tre grafici core: rumore/interferenze, delta GPS e stabilità del WebSocket. Le foto-prova ricevute vengono conservate in formato SVG con filtro analogico applicato sul server. Il worker crea anche immagini leak sintetiche anonime durante gli Atti I e II; `GHOST-FRAME` ne altera l’aspetto. `NOISE-BLEED`, `DROP-CALL`, `DELAY` e `BREACH-NUDGE` applicano rispettivamente rumore alla telemetria, interruzione della chiamata, ritardo alle notifiche briefing e anticipo del prossimo tick dell’Entità.
+
+La scansione BLE e la pubblicità dei token degli altri telefoni richiedono un’app nativa con autorizzazioni Bluetooth. La pagina web attuale non implementa queste due operazioni, quindi le eliminazioni BLE non sono pronte per una partita reale. Le chiamate supportano il collegamento uno-a-uno tra Centralinista e giocatore; non è implementato un SFU audio né il patch tra due giocatori.

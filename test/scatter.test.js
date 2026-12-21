@@ -19,7 +19,7 @@ test('SCATTER needs host, origin and a valid radius',()=>{
  const {db,h,p}=setup();
  assert.throws(()=>execute(db,h,'s0','SCATTER',{radius:100}),/riferimento GPS/);
  execute(db,h,'o','SET_ORIGIN',{lat:43.77,lon:11.25});
- assert.throws(()=>execute(db,p,'s1','SCATTER',{radius:100}),/host required/);
+ assert.throws(()=>execute(db,p,'s1','SCATTER',{radius:100}),/Centralinista o host PC richiesto/);
  for(const radius of [0,10,6000,NaN,'x'])assert.throws(()=>execute(db,h,'bad'+radius,'SCATTER',{radius}),/Raggio/);
  assert.throws(()=>execute(db,h,'s2','SCATTER',{radius:100,tokens:500}));
  db.close();
@@ -93,7 +93,7 @@ test('players get the zone (for the map) but not monsters, props or all tokens',
  const {db,h,p}=setup();
  assert.equal(snapshot(db,p.game_id,p.id).game.zone,undefined);
  execute(db,h,'o','SET_ORIGIN',{lat:43.77,lon:11.25});
- assert.equal(snapshot(db,p.game_id,p.id).game.zone,undefined);
+ assert.deepEqual(snapshot(db,p.game_id,p.id).game.zone,{lat:43.77,lon:11.25,radius:100,base_x:0,base_y:0});
  execute(db,h,'s','SCATTER',{radius:90,tokens:4,props:2});
  const ps=snapshot(db,p.game_id,p.id);
  assert.deepEqual(ps.game.zone,{lat:43.77,lon:11.25,radius:90,base_x:0,base_y:0});

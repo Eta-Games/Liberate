@@ -52,7 +52,7 @@ test('no correction without approval, with poor accuracy, or when the host fixed
 });
 
 test('no correction after Act 1',()=>{
- const {db,h,ps:[p]}=setup();checkin(db,h,p);execute(db,h,'adv','ADVANCE');
+ const {db,h,ps:[p]}=setup();checkin(db,h,p);db.prepare("UPDATE games SET phase='ACT2' WHERE id=?").run(h.game_id);
  gps(db,p,TRUE_BASE,5);assert.equal(origin(db,h).origin_lat,PC_GUESS.lat);db.close();
 });
 

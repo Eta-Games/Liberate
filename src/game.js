@@ -8,29 +8,40 @@ const hash=s=>createHash('sha256').update(s).digest('hex');
 export function openDB(path=':memory:'){
  const db=new DatabaseSync(path);
  db.exec(`PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL;
- CREATE TABLE IF NOT EXISTS games(id TEXT PRIMARY KEY, phase TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 0, vote_deadline INTEGER, base_x REAL NOT NULL, base_y REAL NOT NULL, wallet INTEGER NOT NULL DEFAULT 20);
- CREATE TABLE IF NOT EXISTS players(id TEXT PRIMARY KEY, game_id TEXT NOT NULL REFERENCES games(id), role TEXT NOT NULL CHECK(role IN ('host','explorer','impostor')), token_hash TEXT UNIQUE NOT NULL, alive INTEGER NOT NULL DEFAULT 1, inside_base INTEGER NOT NULL DEFAULT 0, pending INTEGER NOT NULL DEFAULT 0, x REAL, y REAL, gps_at INTEGER, ble_at INTEGER, ble_target TEXT, ble_rssi REAL, vote TEXT);
- CREATE UNIQUE INDEX IF NOT EXISTS one_host ON players(game_id) WHERE role='host';
- CREATE UNIQUE INDEX IF NOT EXISTS one_impostor ON players(game_id) WHERE role='impostor';
+ CREATE TABLE IF NOT EXISTS games(id TEXT PRIMARY KEY, phase TEXT NOT NULL, version INTEGER NOT NULL DEFAULT 0, vote_deadline INTEGER, base_x REAL NOT NULL, base_y REAL NOT NULL, wallet INTEGER NOT NULL DEFAULT 20, shadow_wallet INTEGER NOT NULL DEFAULT 10);
+ CREATE TABLE IF NOT EXISTS players(id TEXT PRIMARY KEY, game_id TEXT NOT NULL REFERENCES games(id), role TEXT NOT NULL CHECK(role IN ('centralinista','explorer','impostor')), token_hash TEXT UNIQUE NOT NULL, alive INTEGER NOT NULL DEFAULT 1, inside_base INTEGER NOT NULL DEFAULT 0, pending INTEGER NOT NULL DEFAULT 0, x REAL, y REAL, gps_at INTEGER, ble_at INTEGER, ble_target TEXT, ble_rssi REAL, vote TEXT, name TEXT, is_admin INTEGER NOT NULL DEFAULT 0, online_at INTEGER, banned INTEGER NOT NULL DEFAULT 0, lat REAL, lon REAL, acc REAL);
  CREATE TABLE IF NOT EXISTS entities(game_id TEXT NOT NULL REFERENCES games(id), id TEXT NOT NULL, x REAL NOT NULL, y REAL NOT NULL, next_tick INTEGER NOT NULL, PRIMARY KEY(game_id,id));
  CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT, game_id TEXT NOT NULL REFERENCES games(id), actor TEXT NOT NULL, key TEXT NOT NULL, request_hash TEXT NOT NULL, type TEXT NOT NULL, payload TEXT NOT NULL, result TEXT NOT NULL, created INTEGER NOT NULL, UNIQUE(game_id,actor,key));
  CREATE TABLE IF NOT EXISTS inventory(game_id TEXT NOT NULL, player_id TEXT NOT NULL, item TEXT NOT NULL, quantity INTEGER NOT NULL, PRIMARY KEY(game_id,player_id,item));
- CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY, game_id TEXT NOT NULL, owner TEXT NOT NULL, mime TEXT NOT NULL, data BLOB NOT NULL, created INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY, game_id TEXT NOT NULL, owner TEXT NOT NULL, mime TEXT NOT NULL, data BLOB NOT NULL, created INTEGER NOT NULL, kind TEXT NOT NULL DEFAULT 'proof');
  CREATE TABLE IF NOT EXISTS evidence(id TEXT PRIMARY KEY, game_id TEXT NOT NULL REFERENCES games(id), author TEXT NOT NULL, title TEXT NOT NULL, description TEXT NOT NULL, category TEXT NOT NULL, pinned INTEGER NOT NULL DEFAULT 0, x REAL NOT NULL DEFAULT 0, y REAL NOT NULL DEFAULT 0, created INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS props(game_id TEXT NOT NULL REFERENCES games(id), id TEXT NOT NULL, x REAL NOT NULL, y REAL NOT NULL, PRIMARY KEY(game_id,id));
  CREATE TABLE IF NOT EXISTS tokens(game_id TEXT NOT NULL REFERENCES games(id), id TEXT NOT NULL, x REAL NOT NULL, y REAL NOT NULL, collected_by TEXT, collected_at INTEGER, PRIMARY KEY(game_id,id));
   CREATE TABLE IF NOT EXISTS warnings(game_id TEXT, entity TEXT, player TEXT, since INTEGER, PRIMARY KEY(game_id,entity,player));
   CREATE TABLE IF NOT EXISTS room_codes(code TEXT PRIMARY KEY, game_id TEXT NOT NULL UNIQUE REFERENCES games(id), joined INTEGER NOT NULL DEFAULT 0);
  CREATE TABLE IF NOT EXISTS room_invites(invite TEXT PRIMARY KEY, game_id TEXT NOT NULL UNIQUE REFERENCES games(id), joined INTEGER NOT NULL DEFAULT 0);
+ CREATE TABLE IF NOT EXISTS game_effects(id TEXT PRIMARY KEY, game_id TEXT NOT NULL REFERENCES games(id), item TEXT NOT NULL, expires INTEGER NOT NULL, created INTEGER NOT NULL);
  `);
  const columns=(table)=>db.prepare('PRAGMA table_info('+table+')').all().map(c=>c.name);
- for(const [table,column,definition] of [['players','name','TEXT'],['players','is_admin','INTEGER NOT NULL DEFAULT 0'],['players','online_at','INTEGER'],['players','banned','INTEGER NOT NULL DEFAULT 0'],['games','origin_lat','REAL'],['games','origin_lon','REAL'],['games','radius_m','REAL'],['games','origin_auto','INTEGER NOT NULL DEFAULT 1'],['games','token_count','INTEGER NOT NULL DEFAULT 12'],['games','prop_count','INTEGER NOT NULL DEFAULT 6'],['games','round_minutes','INTEGER NOT NULL DEFAULT 30'],['games','prop_respawn_seconds','INTEGER NOT NULL DEFAULT 120'],['games','coin_per_minute','INTEGER NOT NULL DEFAULT 1'],['games','coin_per_prop','INTEGER NOT NULL DEFAULT 2'],['games','coin_per_clue','INTEGER NOT NULL DEFAULT 1'],['games','coin_paid_minutes','INTEGER NOT NULL DEFAULT 0'],['games','host_change_deadline','INTEGER'],['games','host_change_requester','TEXT'],['games','host_change_accepted','INTEGER NOT NULL DEFAULT 0'],['games','host_change_target','TEXT'],['games','started_at','INTEGER'],['props','collected_by','TEXT'],['props','available_at','INTEGER NOT NULL DEFAULT 0'],['players','lat','REAL'],['players','lon','REAL'],['players','acc','REAL']]){
+ for(const [table,column,definition] of [['players','name','TEXT'],['players','is_admin','INTEGER NOT NULL DEFAULT 0'],['players','online_at','INTEGER'],['players','banned','INTEGER NOT NULL DEFAULT 0'],['games','shadow_wallet','INTEGER NOT NULL DEFAULT 10'],['games','origin_lat','REAL'],['games','origin_lon','REAL'],['games','radius_m','REAL'],['games','origin_auto','INTEGER NOT NULL DEFAULT 1'],['games','token_count','INTEGER NOT NULL DEFAULT 12'],['games','prop_count','INTEGER NOT NULL DEFAULT 6'],['games','round_minutes','INTEGER NOT NULL DEFAULT 30'],['games','prop_respawn_seconds','INTEGER NOT NULL DEFAULT 120'],['games','coin_per_minute','INTEGER NOT NULL DEFAULT 1'],['games','coin_per_prop','INTEGER NOT NULL DEFAULT 2'],['games','coin_per_clue','INTEGER NOT NULL DEFAULT 1'],['games','coin_paid_minutes','INTEGER NOT NULL DEFAULT 0'],['games','host_change_deadline','INTEGER'],['games','host_change_requester','TEXT'],['games','host_change_accepted','INTEGER NOT NULL DEFAULT 0'],['games','host_change_target','TEXT'],['games','started_at','INTEGER'],['photos','kind',"TEXT NOT NULL DEFAULT 'proof'"],['props','collected_by','TEXT'],['props','available_at','INTEGER NOT NULL DEFAULT 0'],['players','lat','REAL'],['players','lon','REAL'],['players','acc','REAL']]){
   if(!columns(table).includes(column))db.exec('ALTER TABLE '+table+' ADD COLUMN '+column+' '+definition);
  }
  for(const g of db.prepare('SELECT id FROM games WHERE radius_m IS NULL').all())ensureProps(db,g.id);
  for(const r of db.prepare('SELECT game_id,joined FROM room_codes WHERE game_id NOT IN (SELECT game_id FROM room_invites)').all())
   db.prepare('INSERT INTO room_invites VALUES(?,?,?)').run(randomBytes(24).toString('base64url'),r.game_id,r.joined);
  db.prepare("UPDATE players SET is_admin=1 WHERE role='host' AND game_id IN (SELECT id FROM games WHERE phase='LOBBY') AND game_id IN (SELECT game_id FROM room_invites)").run();
+ const playerSql=db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='players'").get()?.sql||'';
+ if(!playerSql.includes('centralinista')){
+  db.exec(`DROP INDEX IF EXISTS one_host; DROP INDEX IF EXISTS one_centralinista; DROP INDEX IF EXISTS one_impostor;
+   ALTER TABLE players RENAME TO players_legacy;
+   CREATE TABLE players(id TEXT PRIMARY KEY, game_id TEXT NOT NULL REFERENCES games(id), role TEXT NOT NULL CHECK(role IN ('centralinista','explorer','impostor')), token_hash TEXT UNIQUE NOT NULL, alive INTEGER NOT NULL DEFAULT 1, inside_base INTEGER NOT NULL DEFAULT 0, pending INTEGER NOT NULL DEFAULT 0, x REAL, y REAL, gps_at INTEGER, ble_at INTEGER, ble_target TEXT, ble_rssi REAL, vote TEXT, name TEXT, is_admin INTEGER NOT NULL DEFAULT 0, online_at INTEGER, banned INTEGER NOT NULL DEFAULT 0, lat REAL, lon REAL, acc REAL);
+   INSERT INTO players(id,game_id,role,token_hash,alive,inside_base,pending,x,y,gps_at,ble_at,ble_target,ble_rssi,vote,name,is_admin,online_at,banned,lat,lon,acc)
+    SELECT id,game_id,CASE WHEN role='host' AND is_admin=1 THEN 'explorer' WHEN role='host' THEN 'centralinista' ELSE role END,token_hash,alive,inside_base,pending,x,y,gps_at,ble_at,ble_target,ble_rssi,vote,name,is_admin,online_at,banned,lat,lon,acc FROM players_legacy;
+   DROP TABLE players_legacy;`);
+ }
+ db.exec("DROP INDEX IF EXISTS one_host; DROP INDEX IF EXISTS one_centralinista; DROP INDEX IF EXISTS one_impostor; CREATE UNIQUE INDEX one_centralinista ON players(game_id) WHERE role='centralinista' AND is_admin=0; CREATE UNIQUE INDEX one_impostor ON players(game_id) WHERE role='impostor' AND is_admin=0;");
+ db.prepare("UPDATE players SET role='centralinista' WHERE role='host' AND is_admin=0").run();
+ db.prepare("UPDATE players SET role='explorer',name=NULL WHERE is_admin=1").run();
  return db;
 }
 function ensureProps(db,g){
@@ -57,7 +68,7 @@ const metersBetween=(aLat,aLon,bLat,bLon)=>Math.hypot((bLon-aLon)*Math.PI/180*63
 // Corregge la base con i telefoni "verificati" (check-in approvato dall'host, precisione dichiarata <= 25 m).
 // Solo in ACT1 e solo se l'host non ha fissato la base a mano.
 function refineOrigin(db,s,g,now){
- if(!s.origin_auto||s.origin_lat==null||s.phase!=='ACT1')return;
+ if(!s.origin_auto||s.origin_lat==null||!['LOBBY','ACT1'].includes(s.phase))return;
  const ps=db.prepare("SELECT id,lat,lon,acc FROM players WHERE game_id=? AND role='explorer' AND alive=1 AND inside_base=1 AND lat IS NOT NULL AND acc IS NOT NULL AND acc<=? AND gps_at BETWEEN ? AND ?").all(g,MAX_GPS_ACCURACY_M,now-15000,now);
  if(!ps.length)return;
  for(const a of ps)for(const b of ps)if(metersBetween(a.lat,a.lon,b.lat,b.lon)>Math.max(30,a.acc+b.acc))return;
@@ -100,15 +111,18 @@ export function startRound(db,g,now=Date.now()){
  const people=db.prepare('SELECT id FROM players WHERE game_id=? AND is_admin=0 AND alive=1 AND online_at>=?').all(g,now-35000);
  if(people.length<3)fail('Servono almeno tre telefoni collegati: Centralinista, impostore e un esploratore.');
  const requested=s.host_change_accepted&&people.find(p=>p.id===s.host_change_target);
- const central=requested||people[randomInt(people.length)];
- const others=people.filter(p=>p.id!==central.id),impostor=others[randomInt(others.length)];
- db.prepare("UPDATE players SET role='explorer',alive=0,pending=0,inside_base=0 WHERE game_id=? AND is_admin=1").run(g);
- db.prepare("UPDATE players SET role='explorer',pending=0,inside_base=0,alive=CASE WHEN alive=1 AND online_at>=? THEN 1 ELSE 0 END WHERE game_id=? AND is_admin=0").run(now-35000,g);
- db.prepare("UPDATE players SET role='host',alive=1,inside_base=1 WHERE id=?").run(central.id);
+ const centralinista=requested||people[randomInt(people.length)];
+ const others=people.filter(p=>p.id!==centralinista.id),impostor=others[randomInt(others.length)];
+ const entity=profiles[randomInt(profiles.length)].id;
+ db.prepare('DELETE FROM entities WHERE game_id=? AND id<>?').run(g,entity);
+ db.prepare("UPDATE players SET alive=0,pending=0,inside_base=0 WHERE game_id=? AND is_admin=1").run(g);
+ db.prepare("UPDATE players SET role='explorer',pending=0,inside_base=CASE WHEN alive=1 AND online_at>=? THEN 1 ELSE 0 END,alive=CASE WHEN alive=1 AND online_at>=? THEN 1 ELSE 0 END WHERE game_id=? AND is_admin=0").run(now-35000,now-35000,g);
+ db.prepare("UPDATE players SET role='centralinista',alive=1,inside_base=1 WHERE id=?").run(centralinista.id);
  db.prepare("UPDATE players SET role='impostor' WHERE id=?").run(impostor.id);
+ db.prepare('DELETE FROM game_effects WHERE game_id=?').run(g);
  const scatterResult=scatter(db,s,{radius:s.radius_m||100,tokens:s.token_count??12,props:s.prop_count??6},now);
- db.prepare("UPDATE games SET phase='ACT1',started_at=?,coin_paid_minutes=0,host_change_deadline=NULL,host_change_requester=NULL,host_change_accepted=0,host_change_target=NULL WHERE id=?").run(now,g);
- return {...scatterResult,centralinista:central.id,impostore:impostor.id};
+ db.prepare("UPDATE games SET phase='ACT1',started_at=?,coin_paid_minutes=0,shadow_wallet=10,host_change_deadline=NULL,host_change_requester=NULL,host_change_accepted=0,host_change_target=NULL WHERE id=?").run(now,g);
+ return {...scatterResult,centralinista:centralinista.id,impostore:impostor.id};
 }
 function validName(value){
  if(typeof value!=='string')throw new Error('Inserisci un nome.');
@@ -124,31 +138,30 @@ function setName(db,g,id,value){
 export function seed(db){
  const id=randomUUID(), tokens={};
  db.prepare('INSERT INTO games(id,phase,base_x,base_y) VALUES(?,?,?,?)').run(id,'ACT1',0,0);
- for(const [name,role] of [['host','host'],['e1','explorer'],['e2','explorer'],['impostor','impostor']]){
+ for(const [name,role] of [['centralinista','centralinista'],['e1','explorer'],['e2','explorer'],['impostor','impostor']]){
   const token=randomBytes(24).toString('hex'); tokens[name]=token;
-  db.prepare('INSERT INTO players(id,game_id,role,token_hash,inside_base) VALUES(?,?,?,?,?)').run(id+'-'+name,id,role,hash(token),role==='host'?1:0);
+  db.prepare('INSERT INTO players(id,game_id,role,token_hash,inside_base) VALUES(?,?,?,?,?)').run(id+'-'+name,id,role,hash(token),role==='centralinista'?1:0);
  }
+ tokens.host=tokens.centralinista; // Compatibilità con i vecchi token demo.
  ensureProps(db,id);
  for(const [i,p] of profiles.entries()) db.prepare('INSERT INTO entities VALUES(?,?,?,?,?)').run(id,p.id,100+i*18,100+(i%3)*22,Date.now()+10000);
  return {id,tokens};
 }
-export function createRoom(db,name="Centralinista"){
- validName(name);
- const created=seed(db), hostToken=created.tokens.host;
+export function createRoom(db){
+ const created=seed(db), adminToken=created.tokens.centralinista;
  db.prepare("UPDATE games SET phase='LOBBY',radius_m=100,token_count=12,prop_count=6 WHERE id=?").run(created.id);
- db.prepare('UPDATE players SET is_admin=1 WHERE id=? AND game_id=?').run(created.id+'-host',created.id);
- setName(db,created.id,created.id+"-host",name);
- db.prepare("DELETE FROM players WHERE game_id=? AND role<>'host'").run(created.id);
+ db.prepare("UPDATE players SET is_admin=1,role='explorer',name=NULL WHERE id=? AND game_id=?").run(created.id+'-centralinista',created.id);
+ db.prepare("DELETE FROM players WHERE game_id=? AND is_admin=0").run(created.id);
  const invite=randomBytes(24).toString('base64url');
  db.prepare('INSERT INTO room_invites(invite,game_id) VALUES(?,?)').run(invite,created.id);
- return {invite,token:hostToken};
+ return {invite,token:adminToken};
 }
 export function joinRoom(db,invite,name="Giocatore"){
  validName(name);
  if(typeof invite!=='string'||!/^[A-Za-z0-9_-]{32}$/.test(invite))throw new Error('Link di invito non valido.');
  const room=db.prepare('SELECT * FROM room_invites WHERE invite=?').get(invite);
  if(!room)throw new Error('Invito non trovato.');
- if(game(db,room.game_id).phase!=='LOBBY')throw new Error('La partita è già iniziata.');
+ if(game(db,room.game_id).phase!=='LOBBY')throw new Error('Questo invito appartiene a un round già iniziato. Chiedi all’host PC il link di una nuova lobby.');
  const role='explorer', token=randomBytes(24).toString('hex');
  const id=room.game_id+'-'+randomUUID();
  if(db.prepare('SELECT 1 FROM players WHERE game_id=? AND is_admin=0 AND lower(name)=lower(?)').get(room.game_id,validName(name)))throw new Error('Nome già utilizzato.');
@@ -167,15 +180,15 @@ const fail=m=>{throw new Error(m)};
 function game(db,id){return db.prepare('SELECT * FROM games WHERE id=?').get(id)||fail('game missing')}
 function player(db,id,g){return db.prepare('SELECT * FROM players WHERE id=? AND game_id=?').get(id,g)||fail('player missing')}
 function settle(db,g,now){
- const s=game(db,g); if(s.phase.startsWith('GAME_OVER'))return;
+ const s=game(db,g); if(s.phase.startsWith('GAME_OVER')||s.phase==='VICTORY_TEAM')return;
  if(s.phase==='LOBBY')return;
  const ps=db.prepare('SELECT * FROM players WHERE game_id=? AND is_admin=0').all(g);
- const host=ps.find(p=>p.role==='host');
+ const centralinista=ps.find(p=>p.role==='centralinista');
  const explorers=ps.filter(p=>p.role==='explorer'&&p.alive);
- if(!host?.alive&&!ps.some(p=>p.alive&&p.inside_base&&p.role==='explorer')){
+ if(!centralinista?.alive&&!ps.some(p=>p.alive&&p.inside_base&&p.role==='explorer')){
   db.prepare("UPDATE games SET phase='GAME_OVER_WIPE' WHERE id=?").run(g);return;
  }
- if(host?.alive&&!explorers.length&&s.phase!=='LAST_MAN_STANDING'&&(ps.some(p=>p.role==='explorer')||s.phase!=='ACT1')){
+ if(centralinista?.alive&&!explorers.length&&s.phase!=='LAST_MAN_STANDING'&&(ps.some(p=>p.role==='explorer')||s.phase!=='ACT1')){
   db.prepare("UPDATE games SET phase='LAST_MAN_STANDING',vote_deadline=? WHERE id=?").run(now+60000,g);
  }
 }
@@ -183,21 +196,23 @@ export function snapshot(db,g,actor){
  const s=game(db,g), all=db.prepare('SELECT id,name,role,alive,inside_base,pending,x,y,gps_at,is_admin,banned FROM players WHERE game_id=? AND banned=0').all(g),ps=all.filter(p=>!p.is_admin);
  const rawMe=all.find(p=>p.id===actor);
  const me=rawMe;
- const display=p=>({id:p.id,name:p.name||p.id.split('-').at(-1),role:p.role,alive:p.alive,inside_base:p.inside_base,pending:p.pending,x:p.x,y:p.y,gps_at:p.gps_at});
- const {origin_lat,origin_lon,radius_m,origin_auto,...safeGame}=s;
- const host=me?.role==='host'||!!me?.is_admin;
+ const display=p=>({id:p.id,name:p.is_admin?'Host PC':p.name||p.id.split('-').at(-1),role:p.role,alive:p.alive,inside_base:p.inside_base,pending:p.pending,x:p.x,y:p.y,gps_at:p.gps_at});
+ const {origin_lat,origin_lon,radius_m,origin_auto,wallet,shadow_wallet,...safeGame}=s;
+ const host=me?.role==='centralinista'||!!me?.is_admin;
+ const publicDisplay=p=>{const out=display(p);delete out.role;return out};
  const lobbyAdmin=s.phase==='LOBBY'?all.find(p=>p.is_admin):undefined;
- return {game:{...safeGame,origin_set:origin_lat!=null,...(host?{origin_lat,origin_lon,radius_m,origin_auto}:radius_m&&origin_lat!=null?{zone:{lat:origin_lat,lon:origin_lon,radius:radius_m,base_x:s.base_x,base_y:s.base_y}}:{})},me:me?{...display(me),is_admin:!!me.is_admin}:null,
- lobby_host:lobbyAdmin?{id:lobbyAdmin.id,name:lobbyAdmin.name||'Host PC'}:undefined,
- players:host?ps.map(display):ps.map(p=>({id:p.id,name:display(p).name,alive:p.alive,inside_base:p.inside_base,...(p.id===actor?display(p):{})})),
- entities:host?db.prepare('SELECT * FROM entities WHERE game_id=?').all(g):undefined,
+ const activity=host?db.prepare("SELECT seq,type,payload,created FROM events WHERE game_id=? AND actor='system' ORDER BY seq DESC LIMIT 50").all(g).map(e=>{const payload=JSON.parse(e.payload);if(typeof payload.entity==='string'&&e.type.startsWith('ENTITY_'))payload.entity='Entità';return {...e,payload}}):undefined;
+ return {game:{...safeGame,origin_set:origin_lat!=null,entity_catalog:profiles.map(p=>p.id),...(host?{origin_lat,origin_lon,radius_m,origin_auto,wallet}:me?.role==='impostor'?{shadow_wallet}:{}),...(host?{}:radius_m&&origin_lat!=null?{zone:{lat:origin_lat,lon:origin_lon,radius:radius_m,base_x:s.base_x,base_y:s.base_y}}:{})},me:me?{...display(me),role:me.is_admin?'lobby_host':me.role,is_admin:!!me.is_admin}:null,
+ lobby_host:lobbyAdmin?{id:lobbyAdmin.id,name:'Host PC'}:undefined,
+ players:host?ps.map(publicDisplay):ps.map(p=>({id:p.id,name:display(p).name,alive:p.alive,inside_base:p.inside_base,...(p.id===actor?display(p):{})})),
+ entities:host?db.prepare('SELECT * FROM entities WHERE game_id=?').all(g).map(e=>({...e,id:'ENTITÀ'})):undefined,
  props:host?db.prepare('SELECT id,x,y,collected_by,available_at FROM props WHERE game_id=? ORDER BY id').all(g):undefined,
  props_nearby:host?undefined:nearbyProps(db,g,me),
  tokens:host?db.prepare('SELECT id,x,y,collected_by,collected_at FROM tokens WHERE game_id=? ORDER BY id').all(g):undefined,
  tokens_nearby:host?undefined:nearbyTokens(db,g,me),
  token_progress:db.prepare('SELECT COUNT(*) total,COUNT(collected_by) collected FROM tokens WHERE game_id=?').get(g),
  evidence:host?db.prepare('SELECT * FROM evidence WHERE game_id=? ORDER BY created DESC').all(g):db.prepare('SELECT * FROM evidence WHERE game_id=? AND author=? ORDER BY created DESC').all(g,actor),
- activity:host?db.prepare("SELECT seq,type,payload,created FROM events WHERE game_id=? AND actor='system' ORDER BY seq DESC LIMIT 50").all(g).map(e=>({...e,payload:JSON.parse(e.payload)})):undefined};
+ photos:host?db.prepare('SELECT id,owner,mime,created,kind FROM photos WHERE game_id=? ORDER BY created DESC LIMIT 50').all(g):db.prepare('SELECT id,mime,created,kind FROM photos WHERE game_id=? AND owner=? ORDER BY created DESC').all(g,actor),activity};
 }
 function nearbyTokens(db,g,me,now=Date.now()){
  if(!me||!Number.isFinite(me.x)||!me.gps_at||now-me.gps_at>15000)return [];
@@ -224,29 +239,30 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
   const old=db.prepare('SELECT * FROM events WHERE game_id=? AND actor=? AND key=?').get(g,actor.id,key);
   if(old){if(old.request_hash!==digest)fail('idempotency conflict');db.exec('COMMIT');return JSON.parse(old.result)}
   const p=player(db,actor.id,g), s=game(db,g);
-  if(s.phase.startsWith('GAME_OVER'))fail('game ended');
-  if(!p.alive)fail('player eliminated');
+  if(s.phase.startsWith('GAME_OVER')||s.phase==='VICTORY_TEAM')fail('game ended');
+  if(!p.alive&&!p.is_admin)fail('player eliminated');
   const extra={};
-  const host=()=>{if(p.role!=='host'&&!(p.is_admin&&s.phase==='LOBBY'))fail('host required')};
+  const operator=()=>{if(p.role!=='centralinista'&&!p.is_admin)fail('Centralinista o host PC richiesto')};
   const target=()=>player(db,payload.target,g);
   switch(type){
-   case 'SET_NAME':setName(db,g,p.id,payload.name);break;
+   case 'SET_NAME':if(p.is_admin)fail('La postazione host non ha un nome giocatore.');setName(db,g,p.id,payload.name);break;
    case 'LOBBY_SETTINGS':{
-    host();if(s.phase!=='LOBBY')fail('Le impostazioni sono bloccate dopo l’avvio.');
+    operator();if(s.phase!=='LOBBY')fail('Le impostazioni sono bloccate dopo l’avvio.');
     const radius=Number(payload.radius),tokens=intIn(payload.tokens,12,0,200,'Numero di token'),props=intIn(payload.props,6,0,50,'Numero di prop');
     const roundMinutes=intIn(payload.roundMinutes,30,1,360,'Durata round'),propRespawn=intIn(payload.propRespawnSeconds,120,0,86400,'Ricarica prop');
     const coinMinute=intIn(payload.coinPerMinute,1,0,10000,'Monete al minuto'),coinProp=intIn(payload.coinPerProp,2,0,10000,'Monete per prop'),coinClue=intIn(payload.coinPerClue,1,0,10000,'Monete per indizio');
     if(!Number.isFinite(radius)||radius<20||radius>5000)fail('Raggio non valido (20-5000 m).');
     db.prepare('UPDATE games SET radius_m=?,token_count=?,prop_count=?,round_minutes=?,prop_respawn_seconds=?,coin_per_minute=?,coin_per_prop=?,coin_per_clue=? WHERE id=?').run(radius,tokens,props,roundMinutes,propRespawn,coinMinute,coinProp,coinClue,g);break;
    }
-   case 'START_ROUND':{host();extra.scatter=startRound(db,g,now);break;}
+   case 'START_ROUND':{operator();extra.scatter=startRound(db,g,now);break;}
    case 'BAN_PLAYER':{
-    host();if(s.phase!=='LOBBY')fail('Puoi bannare giocatori solo dalla prelobby.');
-    const t=target();if(t.is_admin||t.role==='host'||t.banned)fail('Questo giocatore non può essere bannato.');
+    operator();if(s.phase!=='LOBBY')fail('Puoi bannare giocatori solo dalla prelobby.');
+    const t=target();if(t.is_admin||t.role==='centralinista'||t.banned)fail('Questo giocatore non può essere bannato.');
     db.prepare('UPDATE players SET banned=1,alive=0,pending=0 WHERE id=? AND game_id=?').run(t.id,g);extra.banned=t.id;break;
    }
    case 'REQUEST_HOST_CHANGE':{
-    if(p.role==='host')fail('Sei già il Centralinista.');if(s.phase!=='LOBBY')fail('La richiesta è disponibile solo nella lobby.');
+    if(p.is_admin)fail('La postazione host non è un giocatore.');
+    if(p.role==='centralinista')fail('Sei già il Centralinista.');if(s.phase!=='LOBBY')fail('La richiesta è disponibile solo nella lobby.');
     if(s.origin_lat==null)fail('Il Centralinista deve impostare la base prima della richiesta.');
     const count=db.prepare('SELECT COUNT(*) n FROM players WHERE game_id=? AND is_admin=0 AND alive=1').get(g).n;
     if(count<3)fail('Servono almeno tre giocatori con telefono nella lobby.');
@@ -254,27 +270,27 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
     extra.hostChangeDeadline=s.host_change_deadline||now+60000;break;
    }
    case 'CHANGE_HOST':{
-    host();if(s.phase!=='LOBBY'||!s.host_change_deadline)fail('Non c’è una richiesta di cambio Centralinista.');
-    const t=target();if(!t.alive||t.is_admin||t.role==='host')fail('Giocatore non disponibile.');
+    operator();if(s.phase!=='LOBBY'||!s.host_change_deadline)fail('Non c’è una richiesta di cambio Centralinista.');
+    const t=target();if(!t.alive||t.is_admin||t.role==='centralinista')fail('Giocatore non disponibile.');
     db.prepare('UPDATE games SET host_change_deadline=NULL,host_change_requester=NULL,host_change_accepted=1,host_change_target=? WHERE id=?').run(t.id,g);break;
    }
    case 'SET_ORIGIN':{
-    host();const {lat,lon}=payload;
+    operator();const {lat,lon}=payload;
     if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>89||Math.abs(lon)>180)fail('Coordinate non valide.');
     db.prepare('UPDATE games SET origin_lat=?,origin_lon=?,origin_auto=? WHERE id=?').run(lat,lon,payload.source==='manual'?0:1,g);break;
    }
-   case 'ORIGIN_AUTO':host();db.prepare('UPDATE games SET origin_auto=? WHERE id=?').run(payload.enabled===true?1:0,g);break;
-   case 'SCATTER':{host();extra.scatter=scatter(db,s,payload,now);break}
+   case 'ORIGIN_AUTO':operator();db.prepare('UPDATE games SET origin_auto=? WHERE id=?').run(payload.enabled===true?1:0,g);break;
+   case 'SCATTER':{operator();extra.scatter=scatter(db,s,payload,now);break}
    case 'GPS_STOP':db.prepare('UPDATE players SET x=NULL,y=NULL,gps_at=NULL,lat=NULL,lon=NULL,acc=NULL WHERE id=?').run(p.id);break;
    case 'ADD_EVIDENCE':{
     if(s.phase==='LOBBY')fail('Gli indizi si possono inviare dopo l’avvio del round.');
     const title=String(payload.title||'').trim(),description=String(payload.description||'').trim(),category=payload.category||'Osservazione';
     if(title.length<2||title.length>80||description.length>1000||!['Osservazione','Traccia','Evento','Oggetto'].includes(category))fail('Prova non valida.');
-    db.prepare('INSERT INTO evidence VALUES(?,?,?,?,?,?,?,?,?,?)').run(randomUUID(),g,p.id,title,description,category,p.role==='host'?1:0,60+Math.random()*650,45+Math.random()*460,now);
+    db.prepare('INSERT INTO evidence VALUES(?,?,?,?,?,?,?,?,?,?)').run(randomUUID(),g,p.id,title,description,category,p.role==='centralinista'||p.is_admin?1:0,60+Math.random()*650,45+Math.random()*460,now);
     if(s.coin_per_clue){db.prepare('UPDATE games SET wallet=wallet+? WHERE id=?').run(s.coin_per_clue,g);extra.coins=s.coin_per_clue}break;
    }
    case 'PIN_EVIDENCE':case 'MOVE_EVIDENCE':case 'DELETE_EVIDENCE':{
-    host();const e=db.prepare('SELECT * FROM evidence WHERE id=? AND game_id=?').get(payload.id,g);if(!e)fail('Prova non trovata.');
+    operator();const e=db.prepare('SELECT * FROM evidence WHERE id=? AND game_id=?').get(payload.id,g);if(!e)fail('Prova non trovata.');
     if(type==='PIN_EVIDENCE')db.prepare('UPDATE evidence SET pinned=1 WHERE id=?').run(e.id);
     if(type==='MOVE_EVIDENCE'){if(!Number.isFinite(payload.x)||!Number.isFinite(payload.y))fail('Posizione non valida.');db.prepare('UPDATE evidence SET x=?,y=? WHERE id=?').run(Math.max(0,Math.min(900,payload.x)),Math.max(0,Math.min(650,payload.y)),e.id)}
     if(type==='DELETE_EVIDENCE')db.prepare('DELETE FROM evidence WHERE id=?').run(e.id);
@@ -284,8 +300,8 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
     const {x,y}=payload.lat!==undefined?coordinates(s,payload.lat,payload.lon):payload;if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>1e6||Math.abs(y)>1e6)fail('invalid local coordinates');
     const raw=payload.lat!==undefined;
     db.prepare('UPDATE players SET x=?,y=?,gps_at=?,lat=?,lon=?,acc=? WHERE id=?').run(x,y,now,raw?payload.lat:null,raw?payload.lon:null,raw&&Number.isFinite(payload.accuracy)?payload.accuracy:null,p.id);
-    if(raw&&p.role!=='host'&&!p.is_admin&&p.inside_base)refineOrigin(db,s,g,now);
-    if(p.role!=='host'&&!p.is_admin&&!(Number.isFinite(payload.accuracy)&&payload.accuracy>MAX_GPS_ACCURACY_M)){
+    if(raw&&p.role!=='centralinista'&&!p.is_admin&&p.inside_base)refineOrigin(db,s,g,now);
+    if(p.role!=='centralinista'&&!p.is_admin&&!(Number.isFinite(payload.accuracy)&&payload.accuracy>MAX_GPS_ACCURACY_M)){
      const hits=db.prepare('SELECT id FROM tokens WHERE game_id=? AND collected_by IS NULL AND (x-?)*(x-?)+(y-?)*(y-?)<=?').all(g,x,x,y,y,TOKEN_RANGE_M*TOKEN_RANGE_M);
      for(const t of hits)db.prepare('UPDATE tokens SET collected_by=?,collected_at=? WHERE game_id=? AND id=?').run(p.id,now,g,t.id);
      if(hits.length){extra.collected=hits.map(t=>t.id);db.prepare('INSERT INTO events(game_id,actor,key,request_hash,type,payload,result,created) VALUES(?,?,?,?,?,?,?,?)').run(g,'system',randomUUID(),'system','TOKEN_COLLECTED',JSON.stringify({player:p.id,count:hits.length}),'{}',now)}
@@ -294,7 +310,7 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
    }
    case 'COLLECT_PROP':{
     if(s.phase==='LOBBY')fail('I prop si possono raccogliere dopo l’avvio del round.');
-    if(p.role!=='explorer')fail('Solo un esploratore può raccogliere un prop.');
+    if(p.is_admin||p.role!=='explorer')fail('Solo un esploratore può raccogliere un prop.');
     const prop=db.prepare('SELECT * FROM props WHERE game_id=? AND id=?').get(g,payload.id);
     if(!prop)fail('Prop non trovato.');if(prop.available_at>now)fail('Questo prop si sta ricaricando.');
     if(!p.gps_at||now-p.gps_at>15000||Math.hypot(p.x-prop.x,p.y-prop.y)>8)fail('Avvicinati entro 8 metri dal prop con il GPS attivo.');
@@ -302,27 +318,39 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
     if(s.coin_per_prop)db.prepare('UPDATE games SET wallet=wallet+? WHERE id=?').run(s.coin_per_prop,g);
     extra.prop=payload.id;extra.coins=s.coin_per_prop;extra.availableAt=now+s.prop_respawn_seconds*1000;break;
    }
-   case 'REQUEST_CHECKIN': if(p.role!=='explorer')fail('explorer required');db.prepare('UPDATE players SET pending=1 WHERE id=?').run(p.id);break;
-   case 'APPROVE_CHECKIN':{host();const t=target();if(!t.alive||!t.pending||t.role!=='explorer')fail('invalid check-in');db.prepare('UPDATE players SET inside_base=1,pending=0 WHERE id=?').run(t.id);break;}
-   case 'LEAVE_BASE':db.prepare('UPDATE players SET inside_base=0,pending=0 WHERE id=?').run(p.id);break;
-   case 'HANDOFF':{host();const t=target();if(!t.alive||!t.inside_base||t.role!=='explorer')fail('target must be inside base');
-    db.prepare("UPDATE players SET role='explorer' WHERE id=?").run(p.id);db.prepare("UPDATE players SET role='host' WHERE id=?").run(t.id);break;}
+   case 'REQUEST_CHECKIN': if(p.is_admin||!['explorer','impostor'].includes(p.role))fail('Solo un giocatore sul campo può richiedere il check-in.');db.prepare('UPDATE players SET pending=1 WHERE id=?').run(p.id);break;
+   case 'APPROVE_CHECKIN':{operator();const t=target();if(!t.alive||!t.pending||!['explorer','impostor'].includes(t.role))fail('Check-in non valido.');db.prepare('UPDATE players SET inside_base=1,pending=0 WHERE id=?').run(t.id);break;}
+   case 'LEAVE_BASE':if(p.is_admin)fail('La postazione host non è un giocatore.');db.prepare('UPDATE players SET inside_base=0,pending=0 WHERE id=?').run(p.id);break;
+   case 'HANDOFF':{operator();const current=db.prepare("SELECT id,alive FROM players WHERE game_id=? AND role='centralinista' AND is_admin=0").get(g);if(!current)fail('Centralinista non trovato.');if(!current.alive&&!p.is_admin)fail('Il subentro dopo l’eliminazione va confermato dall’host PC.');const t=target();if(!t.alive||!t.inside_base||t.is_admin||t.id===current.id)fail('Il giocatore deve essere vivo e confermato alla base.');
+    db.prepare("UPDATE players SET role='explorer' WHERE id=?").run(current.id);db.prepare("UPDATE players SET role='centralinista' WHERE id=?").run(t.id);break;}
    case 'BLE_CONFIRM':{
     if(p.role!=='impostor')fail('impostor required');const t=target();
-    if(!t.alive||!(t.role==='explorer'||(t.role==='host'&&s.phase==='LAST_MAN_STANDING')))fail('invalid target');
+    if(!t.alive||!(t.role==='explorer'||(t.role==='centralinista'&&s.phase==='LAST_MAN_STANDING')))fail('invalid target');
     if(t.role==='explorer'&&t.inside_base)fail('target protected');
-    const others=db.prepare("SELECT * FROM players WHERE game_id=? AND alive=1 AND role IN ('host','explorer') AND id<>?").all(g,t.id);
+    const others=db.prepare("SELECT * FROM players WHERE game_id=? AND alive=1 AND role IN ('centralinista','explorer') AND is_admin=0 AND id<>?").all(g,t.id);
     if(t.role==='explorer'&&(!t.gps_at||now-t.gps_at<0||now-t.gps_at>=15000||others.some(o=>!o.gps_at||now-o.gps_at<0||now-o.gps_at>=15000)))fail('fresh positions required');
     if(t.role==='explorer'&&others.some(o=>o.gps_at&&now-o.gps_at<15000&&t.gps_at&&now-t.gps_at<15000&&Math.hypot(o.x-t.x,o.y-t.y)<10))fail('target not isolated');
     if(payload.foreground!==true||!Number.isFinite(payload.rssi)||payload.rssi < -65||!Number.isFinite(payload.observedAt)||now-payload.observedAt<0||now-payload.observedAt>5000)fail('invalid BLE evidence');
-    if(t.role==='host'){if(payload.arrived!==true)fail('arrival required');db.prepare("UPDATE games SET phase='GAME_OVER_IMPOSTOR' WHERE id=?").run(g);}
+    if(t.role==='centralinista'){if(payload.arrived!==true)fail('arrival required');db.prepare("UPDATE games SET phase='GAME_OVER_IMPOSTOR' WHERE id=?").run(g);}
     db.prepare('UPDATE players SET alive=0,inside_base=0 WHERE id=?').run(t.id);break;
    }
-   case 'ADVANCE':{host();const next={ACT1:'ACT2',ACT2:'ACT3'}[s.phase];if(!next)fail('invalid phase');db.prepare('UPDATE games SET phase=? WHERE id=?').run(next,g);break;}
-   case 'VOTE':host();if(s.phase!=='LAST_MAN_STANDING'||now>=s.vote_deadline)fail('vote closed');db.prepare("UPDATE games SET phase='GAME_OVER_VOTE' WHERE id=?").run(g);break;
-   case 'BUY':{host();const costs={'PING-SCAN':3,SQUELCH:2,'LOCK-RELAY':4,'DEAD-DROP':3,'DARK-OPTIC':4,'PATCH-LINK':3};const cost=costs[payload.item];if(!cost||s.wallet<cost)fail('invalid purchase');
+   case 'ADVANCE':{operator();const next={ACT1:'ACT2',ACT2:'ACT3'}[s.phase];if(!next)fail('invalid phase');db.prepare('UPDATE games SET phase=? WHERE id=?').run(next,g);break;}
+   case 'VOTE':{
+    operator();if(!['ACT3','LAST_MAN_STANDING'].includes(s.phase))fail('Il voto finale è disponibile nell’Atto III o in Last Man Standing.');
+    if(s.phase==='LAST_MAN_STANDING'&&now>=s.vote_deadline)fail('Tempo per il voto scaduto.');
+    if(p.role!=='centralinista'&&!p.is_admin)fail('Solo il Centralinista può votare.');
+    const choice=String(payload.entity||'');if(!profiles.some(q=>q.id===choice))fail('Scegli un’entità valida.');
+    const actual=db.prepare('SELECT id FROM entities WHERE game_id=? LIMIT 1').get(g)?.id;if(!actual)fail('Entità attiva non trovata.');
+    const phase=choice===actual?'VICTORY_TEAM':'GAME_OVER_WRONG_ENTITY';
+    db.prepare('UPDATE games SET phase=? WHERE id=?').run(phase,g);extra.vote=choice;extra.result=phase;break;
+   }
+   case 'BUY':{operator();const costs={'PING-SCAN':3,SQUELCH:2,'LOCK-RELAY':4,'DEAD-DROP':3,'DARK-OPTIC':4,'PATCH-LINK':3};const cost=costs[payload.item];if(!cost||s.wallet<cost)fail('invalid purchase');
     db.prepare('UPDATE games SET wallet=wallet-? WHERE id=?').run(cost,g);db.prepare('INSERT INTO inventory VALUES(?,?,?,1) ON CONFLICT(game_id,player_id,item) DO UPDATE SET quantity=quantity+1').run(g,p.id,payload.item);break;}
-   case 'SHADOW':{if(p.role!=='impostor')fail('impostor required');const costs={'GHOST-FRAME':2,'NOISE-BLEED':1,'DROP-CALL':2,DELAY:1,'BREACH-NUDGE':3};const cost=costs[payload.item];if(!cost||s.wallet<cost)fail('invalid power');db.prepare('UPDATE games SET wallet=wallet-? WHERE id=?').run(cost,g);break;}
+   case 'SHADOW':{if(p.role!=='impostor')fail('impostor required');const costs={'GHOST-FRAME':2,'NOISE-BLEED':1,'DROP-CALL':2,DELAY:1,'BREACH-NUDGE':3};const cost=costs[payload.item];if(!cost||s.shadow_wallet<cost)fail('Budget ombra insufficiente.');db.prepare('UPDATE games SET shadow_wallet=shadow_wallet-? WHERE id=?').run(cost,g);extra.shadow_wallet=s.shadow_wallet-cost;
+    if(payload.item==='GHOST-FRAME'||payload.item==='DELAY')db.prepare('INSERT INTO game_effects(id,game_id,item,expires,created) VALUES(?,?,?,?,?)').run(randomUUID(),g,payload.item,now+(payload.item==='GHOST-FRAME'?120000:30000),now);
+    if(payload.item==='NOISE-BLEED')db.prepare('INSERT INTO events(game_id,actor,key,request_hash,type,payload,result,created) VALUES(?,?,?,?,?,?,?,?)').run(g,'system',randomUUID(),'system','NOISE_BLEED',JSON.stringify({intensity:45}),'{}',now);
+    if(payload.item==='BREACH-NUDGE')db.prepare('UPDATE entities SET next_tick=MIN(next_tick,?) WHERE game_id=?').run(now,g);
+    break;}
    default:fail('unknown action');
   }
   settle(db,g,now);

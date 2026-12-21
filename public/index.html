@@ -3,9 +3,8 @@
 </style></head><body><main class="login-layout"><section class="panel login-card">
 <div class="brand"><div class="mark">L</div><div class="eyebrow">LIBERATE / CENTRAL SYSTEM</div></div>
 <div class="eyebrow">ACCESSO SESSIONE</div><h2 id="loginTitle">Gioca in rete locale</h2><p id="loginDescription">Crea una lobby dal PC come host oppure apri il link ricevuto sul telefono per giocare.</p>
-<label for="displayName">Nome visualizzato</label><input id="displayName" minlength="2" maxlength="24" placeholder="Scegli il tuo nome" required>
-<form id="create"><button class="primary" id="createButton" type="submit">Crea lobby come host PC</button></form>
-<form id="join"><label id="inviteLabel" for="inviteLink">Link di invito</label><input id="inviteLink" type="url" placeholder="https://host/join/…" required><button id="joinButton" type="submit">Entra nella lobby</button></form>
+<form id="create"><button class="primary" id="createButton" type="submit">Crea lobby come host PC</button><small class="muted">L’host PC gestisce la lobby e non entra nel sorteggio dei ruoli.</small></form>
+<form id="join"><label id="inviteLabel" for="inviteLink">Link di invito</label><input id="inviteLink" type="url" placeholder="https://host/join/…" required><label for="displayName">Nome giocatore</label><input id="displayName" minlength="2" maxlength="24" placeholder="Scegli il tuo nome" required><button id="joinButton" type="submit">Entra nella lobby</button></form>
 <div id="error" role="alert"></div>
 <small class="muted">I dispositivi devono essere collegati alla stessa rete Wi‑Fi.</small></section></main>
 <script type="module" src="/login.js"></script></body></html>
