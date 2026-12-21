@@ -1,4 +1,4 @@
-import {drawZone} from '/satmap.js';
+import {drawZone,drawStreet} from '/satmap.js';
 const $=id=>document.getElementById(id);
 let watch=null,lastSent=0,originReady=false,connected=false;
 const act=(type,payload={})=>window.liberateAction?.(type,payload);
@@ -21,7 +21,7 @@ function drawPlayerMap(s){
  const u=Math.min(w,h)/(z.radius*2.3),cx=z.base_x,cy=z.base_y;
  const screen=(x,y)=>[w/2+(x-cx)*u,h/2-(y-cy)*u];
  const [bx,by]=screen(cx,cy),radius=z.radius*u;
- ctx.fillStyle='#0d1517';ctx.fillRect(0,0,w,h);
+  drawStreet(ctx,{lat:z.lat,lon:z.lon,base_x:cx,base_y:cy},{w,h,u,toScreen:screen,toWorld:(x,y)=>[(x-w/2)/u+cx,(h/2-y)/u+cy]});
  ctx.strokeStyle='#5eab7b35';ctx.lineWidth=1;
  for(const fraction of [.25,.5,.75,1]){ctx.beginPath();ctx.arc(bx,by,radius*fraction,0,Math.PI*2);ctx.stroke()}
  ctx.beginPath();ctx.moveTo(bx,0);ctx.lineTo(bx,h);ctx.moveTo(0,by);ctx.lineTo(w,by);ctx.stroke();
@@ -63,6 +63,7 @@ if($('gpsToggle')){
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&watch!==null)stop()});
  window.addEventListener('liberate:state',e=>{originReady=e.detail.state.game.origin_set||e.detail.state.game.phase==='LOBBY';connected=true;tokenInfo(e.detail.state);propInfo(e.detail.state);lastState=e.detail.state});
 setInterval(()=>drawPlayerMap(lastState),1200);
+ window.addEventListener('liberate:tile',()=>requestAnimationFrame(()=>drawPlayerMap(lastState)));
  window.addEventListener('liberate:disconnected',()=>{connected=false;if(watch!==null)stop()});
 }
 if($('collectPropButton'))$('collectPropButton').onclick=()=>{

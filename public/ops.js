@@ -1,4 +1,4 @@
-import {drawSatellite,drawZone,toLatLon} from '/satmap.js';
+import {drawStreet,drawZone,toLatLon} from '/satmap.js';
 const $=id=>document.getElementById(id);
 const page=location.pathname.split('/')[2]||'overview';
 const names={overview:'Panoramica',cameras:'Telecamere',evidence:'Tabellone prove',radar:'Radar & utenti',comms:'Comunicazioni'};
@@ -9,7 +9,7 @@ const action=(type,payload={})=>window.liberateAction?.(type,payload);
 let state,online=[],boardKey='',selected=null,dragging=null;
 const telemetry={noise:[],delta:[],stability:[]},lastPositions=new Map();let latestLatency=0;
 function pushMetric(key,value){const values=telemetry[key];values.push(Math.max(0,Math.min(100,value)));if(values.length>32)values.shift()}
-function drawMetric(id,values,color){const c=$(id);if(!c)return;const w=Math.max(1,c.clientWidth),h=Math.max(1,c.clientHeight),d=Math.min(devicePixelRatio||1,2);if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);x.strokeStyle='#ffffff12';x.lineWidth=1;for(let i=1;i<4;i++){const y=h*i/4;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke()}if(!values.length)return;x.strokeStyle=color;x.lineWidth=2;x.beginPath();values.forEach((v,i)=>{const px=values.length<2?w/2:i/(values.length-1)*w,py=h-4-v/100*(h-8);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
+function drawMetric(id,values,color){const c=$(id);if(!c)return;const w=Math.max(1,c.clientWidth),h=Math.max(1,c.clientHeight),d=Math.min(devicePixelRatio||1,1.5);if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);x.clearRect(0,0,w,h);x.strokeStyle='#ffffff12';x.lineWidth=1;for(let i=1;i<4;i++){const y=h*i/4;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke()}if(!values.length)return;x.strokeStyle=color;x.lineWidth=2;x.beginPath();values.forEach((v,i)=>{const px=values.length<2?w/2:i/(values.length-1)*w,py=h-4-v/100*(h-8);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
 function updateTelemetry(s){
  const cutoff=Date.now()-60000,alerts=(s.activity||[]).filter(e=>e.created>=cutoff&&e.type==='ENTITY_WARNING').length,bleed=(s.activity||[]).filter(e=>e.created>=cutoff&&e.type==='NOISE_BLEED').reduce((n,e)=>n+(e.payload.intensity||0),0);
  const noise=Math.min(100,alerts*18+bleed);let delta=0;
@@ -24,7 +24,7 @@ if(page==='cameras'){
  canvas.width=240;canvas.height=135;
  const img=ctx.createImageData(240,135);
  function noise(){for(let i=0;i<img.data.length;i+=4){const c=Math.random()*180;img.data[i]=c;img.data[i+1]=c*.91;img.data[i+2]=c*.9;img.data[i+3]=255}ctx.putImageData(img,0,0)}
- noise();setInterval(()=>{if(!document.hidden)noise()},150);
+ noise();setInterval(()=>{if(!document.hidden&&canvas.offsetParent)noise()},150);
  for(let i=1;i<=4;i++){
   const n=String(i).padStart(2,'0'),b=document.createElement('button');
   b.innerHTML='<span>CAM '+n+'</span><small>OFFLINE</small>';
@@ -83,7 +83,7 @@ function renderBoard(){
  }
 }
 if(page==='evidence')new ResizeObserver(()=>{boardKey='';renderBoard()}).observe($('board'));
-let placing=false,satOn=false,inputsSynced=false,scatterKey='',scale=1,pan={x:0,y:0},points=[],mapDrag=null,mapFitted=false;
+let placing=false,satOn=true,inputsSynced=false,scatterKey='',scale=1,pan={x:0,y:0},points=[],mapDrag=null,mapFitted=false;
 const canvas=$('radarCanvas'),ctx=canvas?.getContext('2d');
 function mapSize(){return {w:canvas.clientWidth,h:canvas.clientHeight}}
 function unit(){const {w,h}=mapSize();return Math.min(w,h)/130*scale}
@@ -96,7 +96,7 @@ function marker(x,y,color,label,kind,id){
  else if(kind==='token'){ctx.rect(sx-5,sy-5,10,10)}
  else if(kind==='entity'){ctx.moveTo(sx,sy-8);ctx.lineTo(sx+8,sy+6);ctx.lineTo(sx-8,sy+6);ctx.closePath()}
  else{ctx.arc(sx,sy,kind==='base'?9:6,0,Math.PI*2)}
- ctx.fill();ctx.stroke();ctx.font='12px system-ui';ctx.fillStyle='#e2e8de';ctx.fillText(label,sx+11,sy+4);
+ ctx.fill();ctx.stroke();ctx.font='12px system-ui';ctx.lineWidth=3;ctx.strokeText(label,sx+11,sy+4);ctx.fillStyle='#fff';ctx.fillText(label,sx+11,sy+4);
  if(selected?.id===id){ctx.strokeStyle=color;ctx.lineWidth=1;ctx.beginPath();ctx.arc(sx,sy,12,0,Math.PI*2);ctx.stroke()}
 }
 function drawMap(){
@@ -105,11 +105,11 @@ function drawMap(){
  ctx.setTransform(d,0,0,d,0,0);ctx.fillStyle='#0d1718';ctx.fillRect(0,0,w,h);points=[];
  const u=unit(),step=10*u,[ox,oy]=screen(0,0);
  const g=state?.game,sat=satOn&&g?.origin_lat!=null;
- if(sat){drawSatellite(ctx,{lat:g.origin_lat,lon:g.origin_lon,base_x:g.base_x,base_y:g.base_y},{w,h,toScreen:screen,toWorld:world,u});ctx.fillStyle='rgba(6,12,12,.18)';ctx.fillRect(0,0,w,h)}
- ctx.strokeStyle=sat?'rgba(255,255,255,.16)':'#24403d';ctx.lineWidth=1;
+ if(sat){drawStreet(ctx,{lat:g.origin_lat,lon:g.origin_lon,base_x:g.base_x,base_y:g.base_y},{w,h,toScreen:screen,toWorld:world,u});ctx.fillStyle='rgba(30,0,8,.12)';ctx.fillRect(0,0,w,h)}
+ if(!sat){ctx.strokeStyle='#24403d';ctx.lineWidth=1;
  ctx.beginPath();for(let x=((ox%step)+step)%step;x<w;x+=step){ctx.moveTo(x,0);ctx.lineTo(x,h)}
  for(let y=((oy%step)+step)%step;y<h;y+=step){ctx.moveTo(0,y);ctx.lineTo(w,y)}ctx.stroke();
- ctx.strokeStyle=sat?'rgba(255,255,255,.35)':'#426159';ctx.beginPath();ctx.moveTo(ox,0);ctx.lineTo(ox,h);ctx.moveTo(0,oy);ctx.lineTo(w,oy);ctx.stroke();
+ ctx.strokeStyle='#426159';ctx.beginPath();ctx.moveTo(ox,0);ctx.lineTo(ox,h);ctx.moveTo(0,oy);ctx.lineTo(w,oy);ctx.stroke();}
  const angle=performance.now()/2200,rad=Math.max(w,h)*.8;
  const grad=ctx.createRadialGradient(ox,oy,0,ox,oy,rad);grad.addColorStop(0,'#5dbe8b20');grad.addColorStop(1,'#5dbe8b00');
  ctx.fillStyle=grad;ctx.beginPath();ctx.moveTo(ox,oy);ctx.arc(ox,oy,rad,angle-.28,angle);ctx.closePath();ctx.fill();
@@ -121,15 +121,17 @@ function drawMap(){
  for(const e of state.entities||[])marker(e.x,e.y,'#f27671',e.id,'entity',e.id);
  for(const p of state.players||[])if(p.alive&&p.gps_at&&Date.now()-p.gps_at<15000&&Number.isFinite(p.x)&&Number.isFinite(p.y))
   marker(p.x,p.y,'#78e3b2',p.name,'player',p.id);
- ctx.fillStyle='#8da99e';ctx.font='11px Consolas, monospace';ctx.fillText('N ↑  ·  '+'10 m / griglia',12,h-12);
+ ctx.fillStyle=sat?'#111':'#8da99e';ctx.font='11px Consolas, monospace';ctx.fillText('N ↑  ·  '+'10 m / griglia',12,h-12);
 }
 if(canvas&&page==='radar'){
- setInterval(drawMap,1000);
+ setInterval(()=>{if(!document.hidden)drawMap()},1000);
+ window.addEventListener('liberate:tile',requestMap);new ResizeObserver(requestMap).observe(canvas);
+ $('satToggle').classList.add('selected');
  $('satToggle').onclick=()=>{satOn=!satOn;$('satToggle').classList.toggle('selected',satOn);drawMap()};
- $('zoomIn').onclick=()=>scale=Math.min(5,scale*1.35);$('zoomOut').onclick=()=>scale=Math.max(.15,scale/1.35);
- $('fitMap').onclick=()=>{fitMap();selected=null;selection(null)};
+ $('zoomIn').onclick=()=>{scale=Math.min(5,scale*1.35);requestMap()};$('zoomOut').onclick=()=>{scale=Math.max(.15,scale/1.35);requestMap()};
+ $('fitMap').onclick=()=>{fitMap();selected=null;selection(null);requestMap()};
  canvas.onpointerdown=e=>{mapDrag={x:e.clientX,y:e.clientY,px:pan.x,py:pan.y,moved:false};canvas.setPointerCapture(e.pointerId)};
- canvas.onpointermove=e=>{if(!mapDrag)return;const dx=e.clientX-mapDrag.x,dy=e.clientY-mapDrag.y;if(Math.hypot(dx,dy)>4)mapDrag.moved=true;if(mapDrag.moved){pan.x=mapDrag.px+dx;pan.y=mapDrag.py+dy}};
+ canvas.onpointermove=e=>{if(!mapDrag)return;const dx=e.clientX-mapDrag.x,dy=e.clientY-mapDrag.y;if(Math.hypot(dx,dy)>4)mapDrag.moved=true;if(mapDrag.moved){pan.x=mapDrag.px+dx;pan.y=mapDrag.py+dy;requestMap()}};
  canvas.onpointerup=e=>{if(!mapDrag)return;if(!mapDrag.moved){const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
   if(placing){const g=state.game,[wx,wy]=world(x,y),o=toLatLon({lat:g.origin_lat,lon:g.origin_lon,base_x:g.base_x,base_y:g.base_y},wx,wy);
    placing=false;canvas.style.cursor='';$('placeOrigin').classList.remove('selected');
@@ -137,7 +139,7 @@ if(canvas&&page==='radar'){
   selected=points.find(p=>Math.hypot(p.sx-x,p.sy-y)<15)||null;selection(selected)
  }mapDrag=null};
  canvas.onpointercancel=()=>mapDrag=null;
- canvas.addEventListener('wheel',e=>{e.preventDefault();scale=Math.max(.15,Math.min(5,scale*(e.deltaY>0?.85:1.15)))},{passive:false});
+ canvas.addEventListener('wheel',e=>{e.preventDefault();scale=Math.max(.15,Math.min(5,scale*(e.deltaY>0?.85:1.15)));requestMap()},{passive:false});
  $('scatter').onclick=()=>{
   if(!state?.game.origin_set){$('scatterStatus').textContent='Imposta prima il riferimento GPS.';return}
   if(!confirm('Rigenerare token, prop e posizione dei mostri? Le posizioni attuali e i token raccolti vengono azzerati.'))return;
@@ -157,6 +159,8 @@ if(canvas&&page==='radar'){
  };
  $('setOrigin').onclick=()=>window.liberatePcPosition();
 }
+let mapFrame=0;
+function requestMap(){if(!mapFrame)mapFrame=requestAnimationFrame(()=>{mapFrame=0;drawMap()})}
 function fitMap(){
  if(!canvas||!state)return;
  const r=state.game.radius_m,bx=state.game.base_x,by=state.game.base_y;
