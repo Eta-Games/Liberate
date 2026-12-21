@@ -59,8 +59,10 @@ export function tick(db,now=Date.now()){
    for(const t of db.prepare("SELECT * FROM players WHERE game_id=? AND alive=1 AND is_admin=0 AND role<>'centralinista'").all(g.id)){
     const o=db.prepare('SELECT since FROM outside_area WHERE player=?').get(t.id);
     const fresh=t.gps_at&&now-t.gps_at<=15000&&Number.isFinite(t.x);
-    if(fresh&&Math.hypot(t.x-g.base_x,t.y-g.base_y)-(t.acc||0)<=g.radius_m){if(o)db.prepare('DELETE FROM outside_area WHERE player=?').run(t.id);continue}
-    if(!o){if(fresh&&g.radius_m){db.prepare('INSERT INTO outside_area VALUES(?,?)').run(t.id,now);log(g.id,'OUT_OF_AREA',{target:t.id})}continue}
+    const far=fresh?Math.hypot(t.x-g.base_x,t.y-g.base_y)-(t.acc||0):0;
+    if(t.inside_base){if(far>20)db.prepare('UPDATE players SET inside_base=0,pending=0 WHERE id=?').run(t.id);else{db.prepare('DELETE FROM outside_area WHERE player=?').run(t.id);continue}}
+    if(fresh&&far<=g.radius_m){if(o)db.prepare('DELETE FROM outside_area WHERE player=?').run(t.id);continue}
+    if(!o){if(g.radius_m){db.prepare('INSERT INTO outside_area VALUES(?,?)').run(t.id,now);log(g.id,'OUT_OF_AREA',{target:t.id})}continue}
     if(now-o.since>=30000){db.prepare('UPDATE players SET alive=0,inside_base=0 WHERE id=?').run(t.id);db.prepare('DELETE FROM outside_area WHERE player=?').run(t.id);log(g.id,'OUT_OF_AREA_ELIMINATION',{target:t.id})}
    }
    const ps=db.prepare('SELECT * FROM players WHERE game_id=? AND is_admin=0').all(g.id),centralinista=ps.find(p=>p.role==='centralinista');

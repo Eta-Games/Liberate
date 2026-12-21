@@ -49,7 +49,7 @@ test('the Impostor budget stays private and separate from the team wallet',()=>{
  execute(db,impostor,'noise','SHADOW',{item:'NOISE-BLEED'},100002);
  const imp=snapshot(db,game,impostor.id),team=snapshot(db,game,admin.id);
  assert.equal(imp.game.shadow_wallet,7);assert.equal(team.game.shadow_wallet,undefined);assert.equal(team.game.wallet,20);
- assert.ok(team.activity.some(e=>e.type==='NOISE_BLEED'));
+ assert.ok(team.activity.some(e=>e.type==='NOISE'));
  db.close();
 });
 

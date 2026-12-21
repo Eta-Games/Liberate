@@ -60,7 +60,7 @@ if($('gpsToggle')){
   },e=>{stop();status('GPS non disponibile · '+e.message)},{enableHighAccuracy:true,maximumAge:3000,timeout:15000});
   $('gpsToggle').textContent='Interrompi condivisione';
  };
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&watch!==null)stop()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&watch!==null&&!window.LiberateNative)stop()});
  window.addEventListener('liberate:state',e=>{originReady=e.detail.state.game.origin_set||e.detail.state.game.phase==='LOBBY';connected=true;tokenInfo(e.detail.state);propInfo(e.detail.state);lastState=e.detail.state});
 setInterval(()=>drawPlayerMap(lastState),1200);
  window.addEventListener('liberate:tile',()=>requestAnimationFrame(()=>drawPlayerMap(lastState)));
@@ -100,9 +100,22 @@ if($('renameForm'))$('renameForm').onsubmit=e=>{
 // Avviso di uscita dall'area di gioco.
 let outBar=null,wasOut=false;
 window.addEventListener('liberate:state',e=>{
- const me=e.detail.state.me,out=me.alive&&me.out_left!=null;
+ const me=e.detail.state.me,out=me.alive&&(me.out_left!=null||me.warning);
  if(!out){outBar?.remove();outBar=null;wasOut=false;return}
  if(!outBar){outBar=document.createElement('div');outBar.setAttribute('role','alert');outBar.style.cssText='position:fixed;left:0;right:0;top:0;z-index:90;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;background:#a40f1f;color:#fff;font:700 18px system-ui;text-align:center';document.body.append(outBar)}
- outBar.textContent='Sei fuori dall’area! Rientra entro '+me.out_left+' s o verrai eliminato.';
+ outBar.textContent=me.warning?'ENTITÀ VICINA: spostati subito!':'GPS assente o fuori area. Rimedia entro '+me.out_left+' s o verrai eliminato.';
  if(!wasOut){wasOut=true;navigator.vibrate?.([400,150,400])}
 });
+
+// BLE (solo app Android) e arrivo dell'Impostore in Last Man Standing.
+let target=null,killBtn,arriveBtn;
+const button=(text,onclick)=>{const b=Object.assign(document.createElement('button'),{textContent:text,hidden:true,onclick});$('shadowPanel').append(b);return b};
+if($('shadowPanel')){
+ killBtn=button('Elimina bersaglio vicino',()=>target&&act('BLE_CONFIRM',{token:target.token,rssi:target.rssi,ageMs:0,foreground:true}));
+ arriveBtn=button('Confermo: sono alla base',()=>act('ARRIVE'));
+ window.onBle=(token,rssi)=>{target=token?{token,rssi}:null;killBtn.hidden=!target};
+ window.addEventListener('liberate:state',e=>{const {me,game}=e.detail.state,imp=me.role==='impostor'&&!!me.alive;
+  arriveBtn.hidden=!(imp&&game.phase==='LAST_MAN_STANDING');
+  window.LiberateNative?.ble?.(me.alive&&game.phase!=='LOBBY'?me.ble_token:'',imp);
+ });
+}

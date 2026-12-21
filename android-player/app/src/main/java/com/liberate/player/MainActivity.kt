@@ -3,6 +3,13 @@ package com.liberate.player
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ContentValues
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import android.provider.MediaStore
+import android.view.WindowManager
+import android.webkit.ValueCallback
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
@@ -61,7 +68,13 @@ class MainActivity : Activity() {
     private var pendingMic: PermissionRequest? = null
     private var pendingLocation: Pair<String, GeolocationPermissions.Callback>? = null
     private var playerHeader: View? = null
+    private val radio by lazy { Ble(this) { t, rssi -> web?.evaluateJavascript("window.onBle&&window.onBle('$t',$rssi)", null) } }
+    private var pendingFile: ValueCallback<Array<Uri>>? = null
+    private var photoUri: Uri? = null
     inner class VoiceUiBridge {
+        @JavascriptInterface
+        fun ble(token: String, scan: Boolean) { runOnUiThread { radio.update(token, scan) } }
+
         @JavascriptInterface
         fun setCallOverlay(open: Boolean) {
             runOnUiThread { playerHeader?.visibility = if (open) View.GONE else View.VISIBLE }
@@ -120,6 +133,7 @@ class MainActivity : Activity() {
         pendingMic = null
         web?.let { it.stopLoading(); it.destroy() }
         web = null
+        radio.stop()
         token = ""
         val scroll = ScrollView(this).apply { setBackgroundColor(this@MainActivity.background) }
         val column = LinearLayout(this).apply {
@@ -268,6 +282,7 @@ class MainActivity : Activity() {
     private fun showPlayer() {
         val view = WebView(this)
         web = view
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         view.addJavascriptInterface(VoiceUiBridge(), "LiberateNative")
         view.settings.apply {
             javaScriptEnabled = true
@@ -309,6 +324,16 @@ class MainActivity : Activity() {
             override fun onGeolocationPermissionsHidePrompt() {
                 pendingLocation?.let { it.second.invoke(it.first, false, false) }
                 pendingLocation = null
+            }
+            override fun onShowFileChooser(v: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
+                pendingFile?.onReceiveValue(null)
+                pendingFile = callback
+                photoUri = if (Build.VERSION.SDK_INT >= 29)
+                    contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, ContentValues()) else null
+                val intent = photoUri?.let { Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, it) }
+                    ?: params.createIntent()
+                return runCatching { startActivityForResult(intent, 200); true }
+                    .getOrElse { pendingFile = null; false }
             }
             override fun onPermissionRequest(request: PermissionRequest) {
                 runOnUiThread {
@@ -353,6 +378,16 @@ class MainActivity : Activity() {
         }
     }
 
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(code: Int, result: Int, data: Intent?) {
+        super.onActivityResult(code, result, data)
+        if (code != 200) return
+        val uri = if (result == RESULT_OK) photoUri ?: data?.data else null
+        if (result != RESULT_OK) photoUri?.let { contentResolver.delete(it, null, null) }
+        pendingFile?.onReceiveValue(uri?.let { arrayOf(it) })
+        pendingFile = null
+    }
+
     @Deprecated("Use system back navigation")
     override fun onBackPressed() {
         if (web != null) showLogin() else super.onBackPressed()
@@ -361,6 +396,7 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         handler.removeCallbacks(refreshStatus)
         pendingMic?.deny()
+        radio.stop()
         web?.destroy()
         super.onDestroy()
     }

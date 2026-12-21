@@ -40,6 +40,7 @@ test('the PC confirms the Centralinista, logs in as that player and follows a ha
  assert.equal(authenticate(db,room.token).id,phones[1].id);
  assert.equal(authenticate(db,tokens[1]).is_admin,1);
  assert.throws(()=>execute(db,authenticate(db,tokens[1]),'adv','ADVANCE',{},1002),/impostazioni/);
+ db.prepare("UPDATE players SET role='explorer' WHERE id=?").run(phones[2].id);
  execute(db,authenticate(db,room.token),'hand','HANDOFF',{target:phones[2].id},1003);
  assert.equal(authenticate(db,room.token).id,phones[2].id);
  assert.equal(authenticate(db,tokens[1]).id,phones[1].id);

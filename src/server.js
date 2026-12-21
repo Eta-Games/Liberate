@@ -59,7 +59,7 @@ const server=http.createServer(async(req,res)=>{
    try{
     const old=db.prepare('SELECT request_hash,result FROM events WHERE game_id=? AND actor=? AND key=?').get(g,p.id,a.key);
     if(old){if(old.request_hash!==digest)throw Error('Idempotency key già usata per un’altra foto.');db.exec('COMMIT');return send(200,JSON.parse(old.result))}
-    const id=randomUUID(),now=Date.now(),coins=db.prepare('SELECT coin_per_clue FROM games WHERE id=?').get(g)?.coin_per_clue||0;
+    const id=randomUUID(),now=Date.now(),coins=db.prepare("SELECT 1 FROM events WHERE game_id=? AND actor=? AND type IN ('ADD_EVIDENCE','PHOTO_PROOF') AND created>?").get(g,p.id,now-60000)?0:db.prepare('SELECT coin_per_clue FROM games WHERE id=?').get(g)?.coin_per_clue||0;
     db.prepare('INSERT INTO photos(id,game_id,owner,mime,data,created,kind) VALUES(?,?,?,?,?,?,?)').run(id,g,p.id,mime,processed,now,'proof');
     if(coins)db.prepare('UPDATE games SET wallet=wallet+? WHERE id=?').run(coins,g);
     db.prepare('UPDATE games SET version=version+1 WHERE id=?').run(g);
