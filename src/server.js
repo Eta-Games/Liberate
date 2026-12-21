@@ -24,7 +24,6 @@ const server=http.createServer(async(req,res)=>{
    const mime=path.endsWith('.js')?'text/javascript':path.endsWith('.css')?'text/css':path.endsWith('.svg')?'image/svg+xml':'text/html; charset=utf-8';
    res.writeHead(200,{'Content-Type':mime,'Referrer-Policy':'no-referrer'});res.end(fs.readFileSync(new URL(asset,import.meta.url)));return;
   }
-  if(req.method==='GET'&&path==='/map-config')return send(200,{key:process.env.GOOGLE_MAPS_KEY||null});
   if(req.method==='POST'&&path==='/rooms'){
    let body='';for await(const chunk of req){body+=chunk;if(body.length>1024)return send(413,{error:'too large'})}
    JSON.parse(body||'{}');return send(201,createRoom(db));

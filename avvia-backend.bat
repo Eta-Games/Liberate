@@ -33,10 +33,10 @@ if errorlevel 1 (
 )
 
 rem --- 4) Credenziali TURN da turn-credenziali.json ---
-rem Formato semplice: {"host":"it.relay.metered.ca","username":"...","credential":"...","googleMapsKey":"..."}
+rem Formato semplice: {"host":"it.relay.metered.ca","username":"...","credential":"..."}
 rem In alternativa il file puo contenere direttamente l'elenco iceServers.
 if not exist "%CRED%" (
-  echo {"host":"it.relay.metered.ca","username":"INCOLLA-USERNAME","credential":"INCOLLA-PASSWORD","googleMapsKey":""}>"%CRED%"
+  echo {"host":"it.relay.metered.ca","username":"INCOLLA-USERNAME","credential":"INCOLLA-PASSWORD"}>"%CRED%"
   echo.
   echo Ho creato turn-credenziali.json. Compilalo con username e password di Metered e rilancia.
   start "" notepad "%CRED%"
@@ -47,12 +47,6 @@ node -p "const j=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')),
 if errorlevel 1 (echo [ERRORE] turn-credenziali.json non valido. & del "%ICE_TMP%" >nul 2>&1 & goto :fail)
 set /p ICE_SERVERS_JSON=<"%ICE_TMP%"
 del "%ICE_TMP%" >nul 2>&1
-
-rem --- 4b) Chiave Google Maps (facoltativa): campo googleMapsKey, se vuoto si usa OpenStreetMap ---
-node -p "JSON.parse(require('fs').readFileSync(process.argv[1],'utf8')).googleMapsKey||''" "%CRED%" > "%ICE_TMP%"
-set /p GOOGLE_MAPS_KEY=<"%ICE_TMP%"
-del "%ICE_TMP%" >nul 2>&1
-if defined GOOGLE_MAPS_KEY (echo Mappa: Google Maps) else (echo Mappa: OpenStreetMap, googleMapsKey non impostata)
 
 rem --- 5) Indirizzo pubblico (salvato in tunnel-url.txt per il client) ---
 node -p "'https://'+JSON.parse(require('child_process').execSync('tailscale status --json',{encoding:'utf8'})).Self.DNSName.replace(/\.$/,'')" > "%~dp0tunnel-url.txt"
