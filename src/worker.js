@@ -1,9 +1,13 @@
 import { profiles, segmentDistance } from './game.js';
+import { teleportPoint, teleportDelay } from './thismen.js';
+import { fog } from './fog.js';
 export function initWorker(db){db.exec('CREATE TABLE IF NOT EXISTS warnings(game_id TEXT, entity TEXT, player TEXT, since INTEGER, PRIMARY KEY(game_id,entity,player))')}
 function leakSvg(profile,ghost=false){
+ // thisMen non ha né sagoma né occhi: in foto resta solo nebbia.
+ const mist=profile?.id==='thisMen';
  const level=profile?.signature_profile?.photo??.3,eye=10+Math.round(level*28),shade=28+Math.round(level*30);
  const second=ghost?'<path d="M301 274 Q311 131 345 94 Q378 127 387 274Z" fill="#91a29a" opacity=".32"/><circle cx="356" cy="153" r="5" fill="#cfb7a0"/>':'';
- return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480"><defs><radialGradient id="v"><stop stop-color="#48504b"/><stop offset="1" stop-color="#080a0b"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="2" seed="${Math.round(level*99)}"/><feColorMatrix values=".45 0 0 0 .1 .45 0 0 0 .08 .45 0 0 0 .07 0 0 0 .22 0"/></filter></defs><rect width="720" height="480" fill="url(#v)"/><path d="M238 480 Q247 318 278 248 Q282 188 324 146 L302 104 339 122 360 61 384 122 420 104 397 150 Q438 197 438 249 Q471 324 480 480Z" fill="#${shade}${shade}${shade}"/><ellipse cx="${360-eye}" cy="190" rx="8" ry="4" fill="#c7957b"/><ellipse cx="${360+eye}" cy="190" rx="8" ry="4" fill="#c7957b"/>${second}<rect width="720" height="480" filter="url(#grain)" opacity=".58"/><rect x="12" y="12" width="696" height="456" fill="none" stroke="#d5c6a0" stroke-opacity=".16" stroke-width="10"/></svg>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480"><defs><radialGradient id="v"><stop stop-color="#48504b"/><stop offset="1" stop-color="#080a0b"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="2" seed="${Math.round(level*99)}"/><feColorMatrix values=".45 0 0 0 .1 .45 0 0 0 .08 .45 0 0 0 .07 0 0 0 .22 0"/></filter></defs><rect width="720" height="480" fill="url(#v)"/>${mist?fog(720,480):`<path d="M238 480 Q247 318 278 248 Q282 188 324 146 L302 104 339 122 360 61 384 122 420 104 397 150 Q438 197 438 249 Q471 324 480 480Z" fill="#${shade}${shade}${shade}"/><ellipse cx="${360-eye}" cy="190" rx="8" ry="4" fill="#c7957b"/><ellipse cx="${360+eye}" cy="190" rx="8" ry="4" fill="#c7957b"/>`}${second}<rect width="720" height="480" filter="url(#grain)" opacity=".58"/><rect x="12" y="12" width="696" height="456" fill="none" stroke="#d5c6a0" stroke-opacity=".16" stroke-width="10"/></svg>`;
 }
 export function tick(db,now=Date.now()){
  db.exec('BEGIN IMMEDIATE');
@@ -39,7 +43,16 @@ export function tick(db,now=Date.now()){
     const p=profiles.find(x=>x.id===e.id);
     const candidates=db.prepare("SELECT * FROM players WHERE game_id=? AND alive=1 AND is_admin=0 AND role IN ('centralinista','explorer') AND (gps_at BETWEEN ? AND ? OR (role='centralinista' AND inside_base=1))").all(g.id,now-15000,now);
     const dist=t=>Math.hypot(t.x-e.x,t.y-e.y);
-    const nearest=candidates.filter(t=>!t.inside_base&&dist(t)<=p.aggro_radius_m).sort((a,b)=>dist(a)-dist(b))[0];
+    const exposed=candidates.filter(t=>!t.inside_base&&Number.isFinite(t.x));
+    const mist=e.id==='thisMen';
+    // Teletrasporto solo quando non sta già braccando qualcuno.
+    if(mist&&now>=e.next_tp&&!exposed.some(t=>dist(t)<=p.aggro_radius_m)){
+     const q=e.next_tp?teleportPoint({players:exposed,terror:p.aggro_radius_m,radius:g.radius_m||100,cx:g.base_x,cy:g.base_y}):null;
+     db.prepare('UPDATE entities SET x=?,y=?,next_tick=?,next_tp=? WHERE game_id=? AND id=?').run(q?.x??e.x,q?.y??e.y,now+p.tick_interval_sec*1000,now+teleportDelay(),g.id,e.id);
+     db.prepare('DELETE FROM warnings WHERE game_id=? AND entity=?').run(g.id,e.id);
+     continue;
+    }
+    const nearest=exposed.filter(t=>mist||dist(t)<=p.aggro_radius_m).sort((a,b)=>dist(a)-dist(b))[0];
     const dest=nearest||{x:g.base_x,y:g.base_y};const d=Math.hypot(dest.x-e.x,dest.y-e.y);
     const ratio=d?Math.min(p.step_meters,d)/d:0;
     const x=e.x+(dest.x-e.x)*ratio,y=e.y+(dest.y-e.y)*ratio;

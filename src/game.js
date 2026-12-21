@@ -1,10 +1,12 @@
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, createHash, randomUUID, randomInt } from 'node:crypto';
 import { applyPhones, lobbyGps, reposition } from './gps.js';
+import { signs } from '../public/signs.js';
 import { checkHost, drawCentralinista, pickCentralinista, loginOnPc, movePc } from './roles.js';
 export const profiles = [
  ['SUB-09',1,3,12,2,[0.7,0.2,0.1]],['KETER-V',5,5,18,3,[0.3,0.5,0.2]],
  ['VOX-0',2,4,14,2,[0.8,0.1,0.1]],['NULL-7',3,4,16,2,[0.1,0.7,0.2]],['ARCH-4',4,5,20,3,[0.2,0.2,0.6]]
+,['thisMen',2,3,18,2,[0.2,0.2,0.6]]
 ].map(([id,step_meters,tick_interval_sec,aggro_radius_m,kill_corridor_tolerance_m,w])=>({id,step_meters,tick_interval_sec,aggro_radius_m,kill_corridor_tolerance_m,signature_profile:{audio:w[0],telemetry:w[1],photo:w[2]}}));
 const hash=s=>createHash('sha256').update(s).digest('hex');
 export function openDB(path=':memory:'){
@@ -18,6 +20,7 @@ export function openDB(path=':memory:'){
  CREATE TABLE IF NOT EXISTS inventory(game_id TEXT NOT NULL, player_id TEXT NOT NULL, item TEXT NOT NULL, quantity INTEGER NOT NULL, PRIMARY KEY(game_id,player_id,item));
  CREATE TABLE IF NOT EXISTS photos(id TEXT PRIMARY KEY, game_id TEXT NOT NULL, owner TEXT NOT NULL, mime TEXT NOT NULL, data BLOB NOT NULL, created INTEGER NOT NULL, kind TEXT NOT NULL DEFAULT 'proof');
  CREATE TABLE IF NOT EXISTS evidence(id TEXT PRIMARY KEY, game_id TEXT NOT NULL REFERENCES games(id), author TEXT NOT NULL, title TEXT NOT NULL, description TEXT NOT NULL, category TEXT NOT NULL, pinned INTEGER NOT NULL DEFAULT 0, x REAL NOT NULL DEFAULT 0, y REAL NOT NULL DEFAULT 0, created INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS evidence_links(id TEXT PRIMARY KEY, game_id TEXT NOT NULL REFERENCES games(id), a TEXT NOT NULL, b TEXT NOT NULL, relation TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS props(game_id TEXT NOT NULL REFERENCES games(id), id TEXT NOT NULL, x REAL NOT NULL, y REAL NOT NULL, PRIMARY KEY(game_id,id));
  CREATE TABLE IF NOT EXISTS tokens(game_id TEXT NOT NULL REFERENCES games(id), id TEXT NOT NULL, x REAL NOT NULL, y REAL NOT NULL, collected_by TEXT, collected_at INTEGER, PRIMARY KEY(game_id,id));
   CREATE TABLE IF NOT EXISTS warnings(game_id TEXT, entity TEXT, player TEXT, since INTEGER, PRIMARY KEY(game_id,entity,player));
@@ -26,7 +29,7 @@ export function openDB(path=':memory:'){
  CREATE TABLE IF NOT EXISTS game_effects(id TEXT PRIMARY KEY, game_id TEXT NOT NULL REFERENCES games(id), item TEXT NOT NULL, expires INTEGER NOT NULL, created INTEGER NOT NULL);
  `);
  const columns=(table)=>db.prepare('PRAGMA table_info('+table+')').all().map(c=>c.name);
- for(const [table,column,definition] of [['players','name','TEXT'],['players','is_admin','INTEGER NOT NULL DEFAULT 0'],['players','online_at','INTEGER'],['players','banned','INTEGER NOT NULL DEFAULT 0'],['games','shadow_wallet','INTEGER NOT NULL DEFAULT 10'],['games','origin_lat','REAL'],['games','origin_lon','REAL'],['games','radius_m','REAL'],['games','origin_auto','INTEGER NOT NULL DEFAULT 1'],['games','token_count','INTEGER NOT NULL DEFAULT 12'],['games','prop_count','INTEGER NOT NULL DEFAULT 6'],['games','round_minutes','INTEGER NOT NULL DEFAULT 30'],['games','prop_respawn_seconds','INTEGER NOT NULL DEFAULT 120'],['games','coin_per_minute','INTEGER NOT NULL DEFAULT 1'],['games','coin_per_prop','INTEGER NOT NULL DEFAULT 2'],['games','coin_per_clue','INTEGER NOT NULL DEFAULT 1'],['games','coin_paid_minutes','INTEGER NOT NULL DEFAULT 0'],['games','host_change_deadline','INTEGER'],['games','host_change_requester','TEXT'],['games','host_change_accepted','INTEGER NOT NULL DEFAULT 0'],['games','host_change_target','TEXT'],['games','started_at','INTEGER'],['photos','kind',"TEXT NOT NULL DEFAULT 'proof'"],['props','collected_by','TEXT'],['props','available_at','INTEGER NOT NULL DEFAULT 0'],['players','lat','REAL'],['players','lon','REAL'],['players','acc','REAL']]){
+ for(const [table,column,definition] of [['players','name','TEXT'],['players','is_admin','INTEGER NOT NULL DEFAULT 0'],['players','online_at','INTEGER'],['players','banned','INTEGER NOT NULL DEFAULT 0'],['games','shadow_wallet','INTEGER NOT NULL DEFAULT 10'],['games','origin_lat','REAL'],['games','origin_lon','REAL'],['games','radius_m','REAL'],['games','origin_auto','INTEGER NOT NULL DEFAULT 1'],['games','token_count','INTEGER NOT NULL DEFAULT 12'],['games','prop_count','INTEGER NOT NULL DEFAULT 6'],['games','round_minutes','INTEGER NOT NULL DEFAULT 30'],['games','prop_respawn_seconds','INTEGER NOT NULL DEFAULT 120'],['games','coin_per_minute','INTEGER NOT NULL DEFAULT 1'],['games','coin_per_prop','INTEGER NOT NULL DEFAULT 2'],['games','coin_per_clue','INTEGER NOT NULL DEFAULT 1'],['games','coin_paid_minutes','INTEGER NOT NULL DEFAULT 0'],['games','host_change_deadline','INTEGER'],['games','host_change_requester','TEXT'],['games','host_change_accepted','INTEGER NOT NULL DEFAULT 0'],['games','host_change_target','TEXT'],['games','started_at','INTEGER'],['photos','kind',"TEXT NOT NULL DEFAULT 'proof'"],['entities','next_tp','INTEGER NOT NULL DEFAULT 0'],['evidence','kind',"TEXT NOT NULL DEFAULT 'report'"],['evidence','photo_id','TEXT'],['evidence','sign','TEXT'],['props','collected_by','TEXT'],['props','available_at','INTEGER NOT NULL DEFAULT 0'],['players','lat','REAL'],['players','lon','REAL'],['players','acc','REAL']]){
   if(!columns(table).includes(column))db.exec('ALTER TABLE '+table+' ADD COLUMN '+column+' '+definition);
  }
  for(const g of db.prepare('SELECT id FROM games WHERE radius_m IS NULL').all())ensureProps(db,g.id);
@@ -150,7 +153,7 @@ export function seed(db){
  }
  tokens.host=tokens.centralinista; // Compatibilità con i vecchi token demo.
  ensureProps(db,id);
- for(const [i,p] of profiles.entries()) db.prepare('INSERT INTO entities VALUES(?,?,?,?,?)').run(id,p.id,100+i*18,100+(i%3)*22,Date.now()+10000);
+ for(const [i,p] of profiles.entries()) db.prepare('INSERT INTO entities(game_id,id,x,y,next_tick) VALUES(?,?,?,?,?)').run(id,p.id,100+i*18,100+(i%3)*22,Date.now()+10000);
  return {id,tokens};
 }
 export function createRoom(db){
@@ -221,6 +224,7 @@ export function snapshot(db,g,actor){
  tokens:host?db.prepare('SELECT id,x,y,collected_by,collected_at FROM tokens WHERE game_id=? ORDER BY id').all(g):undefined,
  tokens_nearby:host?undefined:nearbyTokens(db,g,me),
  token_progress:db.prepare('SELECT COUNT(*) total,COUNT(collected_by) collected FROM tokens WHERE game_id=?').get(g),
+ links:host?db.prepare('SELECT id,a,b,relation FROM evidence_links WHERE game_id=?').all(g):undefined,
  evidence:host?db.prepare('SELECT * FROM evidence WHERE game_id=? ORDER BY created DESC').all(g):db.prepare('SELECT * FROM evidence WHERE game_id=? AND author=? ORDER BY created DESC').all(g,actor),
  photos:host?db.prepare('SELECT id,owner,mime,created,kind FROM photos WHERE game_id=? ORDER BY created DESC LIMIT 50').all(g):db.prepare('SELECT id,mime,created,kind FROM photos WHERE game_id=? AND owner=? ORDER BY created DESC').all(g,actor),activity};
 }
@@ -262,6 +266,7 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
   const extra={};
   const operator=()=>{if(p.role!=='centralinista'&&!p.is_admin)fail('Centralinista o host PC richiesto')};
   const target=()=>player(db,payload.target,g);
+  const place=(id,{x,y})=>{if(!Number.isFinite(x)||!Number.isFinite(y))fail('Posizione non valida.');db.prepare('UPDATE evidence SET x=?,y=? WHERE id=?').run(Math.max(0,Math.min(900,x)),Math.max(0,Math.min(650,y)),id)};
   switch(type){
    case 'SET_NAME':if(p.is_admin)fail('La postazione host non ha un nome giocatore.');setName(db,g,p.id,payload.name);break;
    case 'LOBBY_SETTINGS':{
@@ -297,16 +302,44 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
     if(s.phase==='LOBBY')fail('Gli indizi si possono inviare dopo l’avvio del round.');
     const title=String(payload.title||'').trim(),description=String(payload.description||'').trim(),category=payload.category||'Osservazione';
     if(title.length<2||title.length>80||description.length>1000||!['Osservazione','Traccia','Evento','Oggetto'].includes(category))fail('Prova non valida.');
-    db.prepare('INSERT INTO evidence VALUES(?,?,?,?,?,?,?,?,?,?)').run(randomUUID(),g,p.id,title,description,category,p.role==='centralinista'||p.is_admin?1:0,60+Math.random()*650,45+Math.random()*460,now);
+    db.prepare('INSERT INTO evidence(id,game_id,author,title,description,category,pinned,x,y,created) VALUES(?,?,?,?,?,?,?,?,?,?)').run(randomUUID(),g,p.id,title,description,category,p.role==='centralinista'||p.is_admin?1:0,60+Math.random()*650,45+Math.random()*460,now);
     if(s.coin_per_clue&&!paid(db,g,p.id,now)){db.prepare('UPDATE games SET wallet=wallet+? WHERE id=?').run(s.coin_per_clue,g);extra.coins=s.coin_per_clue}break;
    }
-   case 'PIN_EVIDENCE':case 'MOVE_EVIDENCE':case 'DELETE_EVIDENCE':{
+   case 'PIN_EVIDENCE':case 'UNPIN_EVIDENCE':case 'MOVE_EVIDENCE':case 'DELETE_EVIDENCE':{
     operator();const e=db.prepare('SELECT * FROM evidence WHERE id=? AND game_id=?').get(payload.id,g);if(!e)fail('Prova non trovata.');
-    if(type==='PIN_EVIDENCE')db.prepare('UPDATE evidence SET pinned=1 WHERE id=?').run(e.id);
-    if(type==='MOVE_EVIDENCE'){if(!Number.isFinite(payload.x)||!Number.isFinite(payload.y))fail('Posizione non valida.');db.prepare('UPDATE evidence SET x=?,y=? WHERE id=?').run(Math.max(0,Math.min(900,payload.x)),Math.max(0,Math.min(650,payload.y)),e.id)}
-    if(type==='DELETE_EVIDENCE')db.prepare('DELETE FROM evidence WHERE id=?').run(e.id);
+    const unlink=()=>db.prepare('DELETE FROM evidence_links WHERE game_id=? AND (a=? OR b=?)').run(g,e.id,e.id);
+    if(type==='PIN_EVIDENCE'){db.prepare('UPDATE evidence SET pinned=1 WHERE id=?').run(e.id);if(payload.x!==undefined)place(e.id,payload)}
+    if(type==='MOVE_EVIDENCE')place(e.id,payload);
+    // Le segnalazioni tornano in lista; foto e indizi sono solo schede, quindi si eliminano.
+    if(type==='DELETE_EVIDENCE'||(type==='UNPIN_EVIDENCE'&&e.kind!=='report')){unlink();db.prepare('DELETE FROM evidence WHERE id=?').run(e.id)}
+    else if(type==='UNPIN_EVIDENCE'){unlink();db.prepare('UPDATE evidence SET pinned=0 WHERE id=?').run(e.id)}
     break;
    }
+   case 'PIN_PHOTO':case 'ADD_SIGN':{
+    operator();if(s.phase==='LOBBY')fail('Il tabellone si usa dopo l’avvio del round.');
+    let title,category,photo=null,sign=null;
+    if(type==='PIN_PHOTO'){
+     const f=db.prepare('SELECT id,kind FROM photos WHERE id=? AND game_id=?').get(payload.photo,g);if(!f)fail('Foto non trovata.');
+     photo=f.id;title=f.kind==='leak'?'Foto leak':'Foto dal campo';category='Foto';
+    }else{
+     const found=signs.find(q=>q.id===payload.sign);if(!found)fail('Indizio sconosciuto.');
+     sign=found.id;title=found.label;category='Indizio';
+    }
+    const old=db.prepare('SELECT id FROM evidence WHERE game_id=? AND (photo_id=? OR sign=?)').get(g,photo,sign);
+    const id=old?.id||randomUUID();
+    if(!old)db.prepare('INSERT INTO evidence(id,game_id,author,title,description,category,pinned,created,kind,photo_id,sign) VALUES(?,?,?,?,?,?,1,?,?,?,?)').run(id,g,p.id,title,'',category,now,photo?'photo':'sign',photo,sign);
+    place(id,payload);break;
+   }
+   case 'LINK_EVIDENCE':{
+    operator();const {a,b,relation}=payload;
+    if(!['yes','no','rel'].includes(relation)||a===b)fail('Collegamento non valido.');
+    const ends=[a,b].map(id=>db.prepare('SELECT kind FROM evidence WHERE id=? AND game_id=? AND pinned=1').get(String(id),g));
+    if(ends.some(q=>!q))fail('Prova non trovata.');
+    if(relation!=='rel'&&ends.filter(q=>q.kind==='sign').length!==1)fail('«C’è / non c’è» collega una prova a un indizio.');
+    db.prepare('DELETE FROM evidence_links WHERE game_id=? AND ((a=? AND b=?) OR (a=? AND b=?))').run(g,a,b,b,a);
+    db.prepare('INSERT INTO evidence_links VALUES(?,?,?,?,?)').run(randomUUID(),g,a,b,relation);break;
+   }
+   case 'UNLINK_EVIDENCE':operator();db.prepare('DELETE FROM evidence_links WHERE id=? AND game_id=?').run(String(payload.id),g);break;
    case 'GPS':{
     if(s.phase==='LOBBY'&&!p.is_admin&&payload.lat!==undefined){extra.kicked=lobbyGps(db,p,payload,now);break}
     const {x,y}=payload.lat!==undefined?coordinates(s,payload.lat,payload.lon):payload;if(!Number.isFinite(x)||!Number.isFinite(y)||Math.abs(x)>1e6||Math.abs(y)>1e6)fail('invalid local coordinates');
