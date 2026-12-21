@@ -3,8 +3,6 @@ package com.liberate.player
 import android.Manifest
 import android.annotation.SuppressLint
 import android.animation.ObjectAnimator
-import android.animation.PropertyValuesHolder
-import android.animation.ValueAnimator
 import android.app.Activity
 import android.text.Editable
 import android.text.TextWatcher
@@ -101,9 +99,10 @@ class MainActivity : Activity() {
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 
     private fun horrorBanner() = ImageView(this).apply {
-        setImageResource(R.drawable.horror_header)
-        scaleType = ImageView.ScaleType.CENTER_CROP
-        contentDescription = "Illustrazione horror: sagome nella foresta e una figura nell’ombra"
+        setImageResource(R.drawable.logo_banner)
+        scaleType = ImageView.ScaleType.FIT_CENTER
+        adjustViewBounds = true
+        contentDescription = "Liberate"
         background = GradientDrawable().apply { setColor(Color.rgb(20, 17, 20)); cornerRadius = dp(14).toFloat() }
         clipToOutline = true
     }
@@ -153,17 +152,8 @@ class MainActivity : Activity() {
             setPadding(0, dp(8), 0, dp(8))
             column.addView(this)
         }
-        val mark = text("L", 24f, accent).apply {
-            gravity = Gravity.CENTER; typeface = Typeface.DEFAULT_BOLD
-            background = GradientDrawable().apply { setColor(Color.rgb(45, 22, 27)); cornerRadius = dp(12).toFloat(); setStroke(dp(1), accent) }
-            layoutParams = LinearLayout.LayoutParams(dp(52), dp(52))
-        }
-        ObjectAnimator.ofPropertyValuesHolder(mark,
-            PropertyValuesHolder.ofFloat(View.SCALE_X, 1f, 1.12f), PropertyValuesHolder.ofFloat(View.SCALE_Y, 1f, 1.12f)).apply {
-            duration = 450; startDelay = 700; repeatCount = ValueAnimator.INFINITE; repeatMode = ValueAnimator.REVERSE; start()
-        }
         text("LIBERATE / CENTRAL SYSTEM", 13f, accent).typeface = Typeface.MONOSPACE
-        column.addView(horrorBanner(), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(154)).apply {
+        column.addView(horrorBanner(), LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
             topMargin = dp(8); bottomMargin = dp(8)
         })
         text("ACCESSO SESSIONE", 12f, accent).typeface = Typeface.MONOSPACE

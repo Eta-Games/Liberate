@@ -1,7 +1,7 @@
-<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Liberate · Accesso</title><link rel="stylesheet" href="/signals.css"><style>
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Liberate · Accesso</title><link rel="icon" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="stylesheet" href="/signals.css"><style>
 .login-layout{min-height:100vh;display:grid;place-items:center;padding:32px 16px}.login-card{position:relative;overflow:hidden;width:min(480px,100%);padding:clamp(22px,5vw,36px);background:linear-gradient(145deg,#19171bf2,#101216f5);border-color:#614047;box-shadow:0 24px 90px #000b,0 0 70px #87272b1c}.login-card:before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,transparent,#e05652,#9d262e,transparent)}.login-card form{display:grid;gap:11px;margin-top:24px}.login-card input,.login-card select{width:100%}.login-card label{color:#c6b6b5;font-size:13px}.login-card h2{font-size:clamp(27px,7vw,34px)}.login-card p{color:#b3a5a4}.login-card .brand{margin-bottom:24px}#error{color:#ffb5ad;min-height:20px}.login-card button{width:100%;min-height:50px}
 .login-card{animation:boot .7s cubic-bezier(.2,.8,.2,1) both}.login-card:before{background-size:200% 100%;animation:scan 2.6s linear infinite}
-.scene{display:block;width:100%;height:140px;object-fit:cover;margin-bottom:18px;border:1px solid #4a2a33;animation:flicker 5s infinite}
+.scene{display:block;width:100%;height:auto;margin-bottom:18px;border:1px solid #4a2a33;animation:flicker 5s infinite}
 .login-card h2{animation:glitch 4.5s steps(2) infinite}.login-card .mark{animation:beat 1.8s ease-in-out infinite}
 .login-card form>*{animation:rise .5s both}.login-card form>:nth-child(2){animation-delay:.1s}.login-card form>:nth-child(3){animation-delay:.18s}.login-card form>:nth-child(4){animation-delay:.26s}.login-card form>:nth-child(5){animation-delay:.34s}
 .login-card input:focus{outline:none;border-color:#e05652;box-shadow:0 0 0 3px #e0565233}.login-card button:active{transform:scale(.97)}.shake{animation:shake .4s}
@@ -12,7 +12,7 @@
 @keyframes shake{25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
 @media(prefers-reduced-motion:reduce){.login-card,.login-card *,.login-card:before{animation:none!important}}
 </style><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=VT323&display=swap"><link rel="stylesheet" href="/theme.css"><script type="module" src="/fx.js"></script></head><body><main class="login-layout"><section class="panel login-card">
-<img class="scene" src="/horror-scene.svg" alt=""><div class="brand"><div class="mark">L</div><div class="eyebrow">LIBERATE / CENTRAL SYSTEM</div></div>
+<img class="scene" src="/banner.jpg" alt="Liberate"><div class="brand"><div class="eyebrow">LIBERATE / CENTRAL SYSTEM</div></div>
 <div class="eyebrow">ACCESSO SESSIONE</div><h2 id="loginTitle">Gioca in rete locale</h2><p id="loginDescription">Crea una lobby dal PC come host oppure apri il link ricevuto sul telefono per giocare.</p>
 <form id="create"><button class="primary" id="createButton" type="submit">Crea lobby come host PC</button><small class="muted">L’host PC gestisce la lobby e non entra nel sorteggio dei ruoli.</small></form>
 <form id="join"><label id="inviteLabel" for="inviteLink">Link di invito</label><input id="inviteLink" type="url" placeholder="https://host/join/…" required><label for="displayName">Nome giocatore</label><input id="displayName" minlength="2" maxlength="24" placeholder="Scegli il tuo nome" required><button id="joinButton" type="submit">Entra nella lobby</button></form>
