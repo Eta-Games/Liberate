@@ -95,6 +95,7 @@ function broadcast(){
   const online=[...new Set(peers(g).map(w=>w.player.id))];
   for(const w of peers(g)){
    const m={type:'state',state:snapshot(db,g,w.player.id),online};
+   if(current(w)?.role==='centralinista'){const c=gameCall(g);m.patch={links:links(g),busy:!!c,call:c?.patch?{id:c.id,names:c.names,live:c.accepted}:null}}
    if(w.iceVersion!==ice.state.version){m.iceServers=ice.state.servers;w.iceVersion=ice.state.version}
    send(w,m);
   }
@@ -115,6 +116,9 @@ function endCall(id,reason){
  }
 }
 function callFor(g,id){return [...calls.values()].find(c=>c.game===g&&(c.host===id||c.target===id))}
+const gameCall=g=>[...calls.values()].find(c=>c.game===g);
+const links=g=>db.prepare("SELECT COALESCE(SUM(quantity),0) n FROM inventory WHERE game_id=? AND item='PATCH-LINK'").get(g).n;
+function ringTimeout(c){setTimeout(()=>{if(calls.has(c.id)&&!c.accepted)endCall(c.id,'Nessuna risposta')},30000).unref()}
 function sendCall(c,message){for(const id of [c.host,c.target])deliver(c.game,id,message)}
 function scheduleNaturalGlitch(c){
  if(!calls.has(c.id)||!c.accepted)return;
@@ -147,19 +151,36 @@ function handleSignal(ws,a){
   if(delayed)setTimeout(broadcastBriefing,5000).unref();else broadcastBriefing();
   return;
  }
+ if(a.type==='call_patch'){
+  if(p.role!=='centralinista'||['LOBBY','VICTORY_TEAM'].includes(db.prepare('SELECT phase FROM games WHERE id=?').get(p.game_id).phase))throw Error('Collegamento non autorizzato.');
+  if(gameCall(p.game_id))throw Error('C’è già una chiamata in corso.');
+  if(!links(p.game_id))throw Error('Compra prima un PATCH-LINK.');
+  const pair=[a.a,a.b].map(id=>db.prepare("SELECT id,name FROM players WHERE id=? AND game_id=? AND alive=1 AND is_admin=0 AND role<>'centralinista'").get(String(id),p.game_id));
+  if(a.a===a.b||pair.some(q=>!q||!findPeer(p.game_id,q.id)))throw Error('Scegli due giocatori diversi, vivi e online.');
+  const c={id:randomUUID(),game:p.game_id,host:pair[0].id,target:pair[1].id,accepted:false,patch:true,ready:new Set(),names:pair.map(q=>q.name)};calls.set(c.id,c);ringTimeout(c);
+  pair.forEach((q,i)=>send(findPeer(c.game,q.id),{type:'call_incoming',id:c.id,fromName:'Centralinista: collegamento con '+pair[1-i].name,patch:true}));
+  broadcast();return;
+ }
  if(a.type==='call_start'){
   if(db.prepare('SELECT phase FROM games WHERE id=?').get(p.game_id)?.phase==='LOBBY')throw Error('Le chiamate voce si sbloccano all’avvio del round.');
   const targetId=p.role==='centralinista'||p.is_admin?a.target:db.prepare("SELECT id FROM players WHERE game_id=? AND role='centralinista' AND is_admin=0").get(p.game_id)?.id;
   const target=findPeer(p.game_id,targetId);
-  if(!target||target===ws||callFor(p.game_id,p.id)||callFor(p.game_id,targetId))throw Error('Centralinista non disponibile per una chiamata.');
-  const id=randomUUID();const c={id,game:p.game_id,host:p.id,target:targetId,accepted:false};calls.set(id,c);
+  if(gameCall(p.game_id))throw Error('C’è già una chiamata in corso.');
+  if(!target||target===ws)throw Error('Il telefono da chiamare è offline: riapri la pagina di gioco su quel telefono.');
+  const id=randomUUID();const c={id,game:p.game_id,host:p.id,target:targetId,accepted:false};calls.set(id,c);ringTimeout(c);
   send(ws,{type:'call_ringing',id,target:targetId});send(target,{type:'call_incoming',id,from:p.id,fromName:p.name||'Giocatore'});return;
  }
  const c=calls.get(a.id);
- if(!c||c.game!==p.game_id||![c.host,c.target].includes(p.id))throw Error('Chiamata non valida');
+ if(!c||c.game!==p.game_id||(![c.host,c.target].includes(p.id)&&!(c.patch&&p.role==='centralinista'&&a.type==='call_end')))throw Error('Chiamata non valida');
  const other=findPeer(c.game,p.id===c.host?c.target:c.host);
  if(a.type==='call_end'){endCall(c.id,'Terminata');return}
- if(a.type==='call_accept'&&p.id===c.target&&!c.accepted){c.accepted=true;deliver(c.game,c.host,{type:'call_accepted',id:c.id});send(ws,{type:'call_connected',id:c.id});scheduleNaturalGlitch(c);return}
+  if(a.type==='call_accept'&&c.patch&&!c.accepted){
+  c.ready.add(p.id);if(c.ready.size<2)return;
+  if(!links(c.game)){endCall(c.id,'PATCH-LINK non disponibile');return}
+  db.prepare("UPDATE inventory SET quantity=quantity-1 WHERE rowid=(SELECT rowid FROM inventory WHERE game_id=? AND item='PATCH-LINK' AND quantity>0 LIMIT 1)").run(c.game);
+  c.accepted=true;deliver(c.game,c.host,{type:'call_accepted',id:c.id});deliver(c.game,c.target,{type:'call_connected',id:c.id});scheduleNaturalGlitch(c);broadcast();return;
+ }
+ if(a.type==='call_accept'&&!c.patch&&p.id===c.target&&!c.accepted){c.accepted=true;deliver(c.game,c.host,{type:'call_accepted',id:c.id});send(ws,{type:'call_connected',id:c.id});scheduleNaturalGlitch(c);return}
  if(a.type==='rtc'&&c.accepted&&a.data&&['offer','answer','ice'].includes(a.data.kind)){
   deliver(c.game,p.id===c.host?c.target:c.host,{type:'rtc',id:c.id,data:a.data});return;
  }

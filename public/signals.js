@@ -122,7 +122,7 @@ function peer(){
 async function recoverVoice(p){
  if(p!==pc||!call)return;
  if(p.connectionState==='connected')return;
- if((session?.me.role==='centralinista'||session?.me.is_admin)&&!restartAttempted&&socket?.readyState===WebSocket.OPEN){
+ if((session?.me.role==='centralinista'||session?.me.is_admin||call.patch&&call.offerer)&&!restartAttempted&&socket?.readyState===WebSocket.OPEN){
   restartAttempted=true;
   try{const offer=await p.createOffer({iceRestart:true});await p.setLocalDescription(offer);
    send({type:'rtc',id:call.id,data:{kind:'offer',description:p.localDescription}});
@@ -178,11 +178,24 @@ function renderGame(){
   }
  }
 }
+function drawPatch(info){
+ if(!$('patchPanel'))return;$('patchPanel').hidden=!info;if(!info)return;
+ const players=session.players.filter(p=>p.alive&&p.id!==session.me.id&&online.includes(p.id));
+ for(const id of ['patchA','patchB']){const sel=$(id),key=JSON.stringify(players.map(p=>[p.id,p.name]));
+  if(sel.dataset.key===key)continue;const old=sel.value;sel.dataset.key=key;
+  sel.replaceChildren(...players.map(p=>new Option(nameOf(p),p.id)));
+  if(players.some(p=>p.id===old))sel.value=old;else if(id==='patchB'&&players[1])sel.value=players[1].id;}
+ const c=info.call;
+ $('patchInfo').textContent=c?c.names.join(' ↔ ')+(c.live?' · in linea':' · squilla'):'PATCH-LINK disponibili: '+info.links+(info.busy?' · linea occupata':'');
+ $('patchStart').disabled=info.busy||!info.links||$('patchA').value===$('patchB').value;
+ $('patchEnd').hidden=!c;$('patchEnd').onclick=()=>send({type:'call_end',id:c.id});
+}
+if($('patchStart'))$('patchStart').onclick=()=>send({type:'call_patch',a:$('patchA').value,b:$('patchB').value});
 async function handle(m){
  if(m.type==='state'){
   const hostPage=location.pathname.startsWith('/central'),operator=m.state.me.role==='centralinista'||(m.state.me.is_admin&&m.state.game.phase==='LOBBY');
   if(hostPage!==operator){location.replace(operator?'/central':'/player');return}
-   session=m.state;online=m.online||[];if(m.iceServers)iceServers=m.iceServers;renderGame();drawRoster();refreshControls();$('operatorName')&&($('operatorName').textContent=nameOf(session.me));if($('operatorRole'))$('operatorRole').textContent=session.me.is_admin?'Host PC':'Centralinista';window.dispatchEvent(new CustomEvent('liberate:state',{detail:{state:session,online}}));return}
+   session=m.state;online=m.online||[];if(m.iceServers)iceServers=m.iceServers;renderGame();drawPatch(m.patch);drawRoster();refreshControls();$('operatorName')&&($('operatorName').textContent=nameOf(session.me));if($('operatorRole'))$('operatorRole').textContent=session.me.is_admin?'Host PC':'Centralinista';window.dispatchEvent(new CustomEvent('liberate:state',{detail:{state:session,online}}));return}
  if(m.type==='pong'){
   const ms=Math.max(0,Math.round(performance.now()-m.stamp));$('latency').textContent=ms+' ms';window.dispatchEvent(new CustomEvent('liberate:ping',{detail:{ms}}));samples.push(ms);if(samples.length>18)samples.shift();
   $('graph').replaceChildren(...samples.map(v=>{const b=document.createElement('i');b.style.height=Math.max(4,Math.min(28,v/4))+'px';return b}));return;
@@ -208,10 +221,10 @@ async function handle(m){
   return;
  }
  if(m.type==='call_ringing'){if(call){call.id=m.id;call.state='Squilla';refreshCall()}return}
- if(m.type==='call_incoming'){call={id:m.id,name:m.fromName||'Centralinista',state:'Chiamata in arrivo',incoming:true};log('Chiamata in arrivo');refreshCall();return}
+ if(m.type==='call_incoming'){call={id:m.id,name:m.fromName||'Centralinista',patch:!!m.patch,state:'Chiamata in arrivo',incoming:true};log('Chiamata in arrivo');refreshCall();return}
  if(m.type==='call_connected'){if(call){call.state='Connessione voce';refreshCall()}return}
  if(m.type==='call_accepted'){
-  if(!call||call.id!==m.id)return;call.state='Connessione voce';const p=peer();const offer=await p.createOffer();await p.setLocalDescription(offer);send({type:'rtc',id:m.id,data:{kind:'offer',description:p.localDescription}});refreshCall();return;
+  if(!call||call.id!==m.id)return;call.state='Connessione voce';call.offerer=true;const p=peer();const offer=await p.createOffer();await p.setLocalDescription(offer);send({type:'rtc',id:m.id,data:{kind:'offer',description:p.localDescription}});refreshCall();return;
  }
  if(m.type==='rtc'&&call?.id===m.id){await rtc(m.data);return}
  if(m.type==='call_end'){if(call?.id===m.id){cleanup();log(m.reason)}return}
@@ -224,7 +237,7 @@ function connectSession(token){
  s.onopen=()=>s.send(JSON.stringify({token}));
  s.onmessage=e=>{
   if(s!==socket)return;
-  const m=JSON.parse(e.data);
+  lastMessage=Date.now();const m=JSON.parse(e.data);
   if(m.type==='state'){
    if(!retryCount&&!session)log('Sessione connessa');
    if(retryCount)log('Connessione ripristinata');
@@ -244,6 +257,8 @@ function connectSession(token){
  };
  s.onerror=()=>{};
 }
+let lastMessage=0;
+document.addEventListener('visibilitychange',()=>{const t=sessionStorage.getItem('liberateToken');if(!document.hidden&&t&&socket&&Date.now()-lastMessage>5000)connectSession(t)});
 window.startSession=async token=>{
  try{
   const r=await fetch('/session',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
