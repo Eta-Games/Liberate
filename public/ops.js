@@ -105,7 +105,7 @@ function drawMap(){
  ctx.setTransform(d,0,0,d,0,0);ctx.fillStyle='#0d1718';ctx.fillRect(0,0,w,h);points=[];
  const u=unit(),step=10*u,[ox,oy]=screen(0,0);
  const g=state?.game,sat=satOn&&g?.origin_lat!=null;
- if(sat){drawStreet(ctx,{lat:g.origin_lat,lon:g.origin_lon,base_x:g.base_x,base_y:g.base_y},{w,h,toScreen:screen,toWorld:world,u});ctx.fillStyle='rgba(30,0,8,.12)';ctx.fillRect(0,0,w,h)}
+ if(sat){drawStreet(ctx,{lat:g.origin_lat,lon:g.origin_lon,base_x:g.base_x,base_y:g.base_y,radius:g.radius_m},{w,h,toScreen:screen,toWorld:world,u});ctx.fillStyle='rgba(30,0,8,.12)';ctx.fillRect(0,0,w,h)}
  if(!sat){ctx.strokeStyle='#24403d';ctx.lineWidth=1;
  ctx.beginPath();for(let x=((ox%step)+step)%step;x<w;x+=step){ctx.moveTo(x,0);ctx.lineTo(x,h)}
  for(let y=((oy%step)+step)%step;y<h;y+=step){ctx.moveTo(0,y);ctx.lineTo(w,y)}ctx.stroke();

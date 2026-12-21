@@ -21,7 +21,7 @@ function drawPlayerMap(s){
  const u=Math.min(w,h)/(z.radius*2.3),cx=z.base_x,cy=z.base_y;
  const screen=(x,y)=>[w/2+(x-cx)*u,h/2-(y-cy)*u];
  const [bx,by]=screen(cx,cy),radius=z.radius*u;
-  drawStreet(ctx,{lat:z.lat,lon:z.lon,base_x:cx,base_y:cy},{w,h,u,toScreen:screen,toWorld:(x,y)=>[(x-w/2)/u+cx,(h/2-y)/u+cy]});
+  drawStreet(ctx,{lat:z.lat,lon:z.lon,base_x:cx,base_y:cy,radius:z.radius},{w,h,u,toScreen:screen,toWorld:(x,y)=>[(x-w/2)/u+cx,(h/2-y)/u+cy]});
  ctx.strokeStyle='#5eab7b35';ctx.lineWidth=1;
  for(const fraction of [.25,.5,.75,1]){ctx.beginPath();ctx.arc(bx,by,radius*fraction,0,Math.PI*2);ctx.stroke()}
  ctx.beginPath();ctx.moveTo(bx,0);ctx.lineTo(bx,h);ctx.moveTo(0,by);ctx.lineTo(w,by);ctx.stroke();

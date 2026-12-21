@@ -25,20 +25,26 @@ function tile(z,x,y){
 }
 // o: {lat,lon,base_x,base_y}; toScreen(x,y)->[sx,sy]; toWorld(sx,sy)->[x,y]; u: pixel per metro.
 export function drawStreet(ctx,o,{w,h,toScreen,toWorld,u}){
+ // Solo il quadrato di lato 2*raggio attorno alla base: fuori non si scarica e non si disegna nulla.
+ const r=o.radius,bx=o.base_x||0,by=o.base_y||0;if(!(r>0))return;
  let z=Math.max(2,Math.min(19,Math.round(Math.log2(156543.03*Math.cos(o.lat*RAD)*u))));
- const [x0,y1]=toWorld(0,0),[x1,y0]=toWorld(w,h);// y0 = sud, y1 = nord
- const nw=toLatLon(o,Math.min(x0,x1),Math.max(y0,y1)),se=toLatLon(o,Math.max(x0,x1),Math.min(y0,y1));
+ const [vx0,vy1]=toWorld(0,0),[vx1,vy0]=toWorld(w,h);// vy0 = sud, vy1 = nord
+ const x0=Math.max(vx0,bx-r),x1=Math.min(vx1,bx+r),y0=Math.max(vy0,by-r),y1=Math.min(vy1,by+r);
+ if(x0>=x1||y0>=y1)return;
+ const nw=toLatLon(o,x0,y1),se=toLatLon(o,x1,y0),[cl,ct]=toScreen(x0,y1),[cr,cb]=toScreen(x1,y0);
  let a,b,c,d;
  for(;;){
   a=Math.floor(lonToTileX(nw.lon,z));b=Math.floor(lonToTileX(se.lon,z));c=Math.floor(latToTileY(nw.lat,z));d=Math.floor(latToTileY(se.lat,z));
   if((b-a+1)*(d-c+1)<=36||z<=2)break;z--;
  }
+ ctx.save();ctx.beginPath();ctx.rect(cl,ct,cr-cl,cb-ct);ctx.clip();
  for(let ty=c;ty<=d;ty++)for(let tx=a;tx<=b;tx++){
   const img=tile(z,tx,ty);if(!img.complete||!img.naturalWidth)continue;
   const p0=toLocal(o,tileYToLat(ty,z),tileXToLon(tx,z)),p1=toLocal(o,tileYToLat(ty+1,z),tileXToLon(tx+1,z));
   const [sx0,sy0]=toScreen(p0.x,p0.y),[sx1,sy1]=toScreen(p1.x,p1.y);
   ctx.drawImage(img,sx0,sy0,sx1-sx0+.6,sy1-sy0+.6);
  }
+ ctx.restore();
  ctx.font='10px system-ui';ctx.textAlign='right';ctx.fillStyle='rgba(0,0,0,.7)';ctx.fillRect(w-14-ctx.measureText(credit).width,h-20,ctx.measureText(credit).width+12,17);ctx.fillStyle='#fff';ctx.fillText(credit,w-8,h-8);ctx.textAlign='left';
 }
 // Oscura tutto fuori dalla zona e traccia il perimetro.
