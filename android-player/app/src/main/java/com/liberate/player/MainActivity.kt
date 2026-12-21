@@ -11,6 +11,11 @@ import android.view.MotionEvent
 import android.content.ContentValues
 import android.content.Intent
 import android.net.Uri
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Matrix
+import android.media.ExifInterface
+import android.webkit.RenderProcessGoneDetail
 import android.os.Build
 import android.provider.MediaStore
 import android.view.WindowManager
@@ -93,7 +98,15 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         window.statusBarColor = background
         window.navigationBarColor = background
-        showLogin()
+        // Se Android chiude l'app mentre è aperta la fotocamera, si rientra nella stessa partita.
+        val saved = getSharedPreferences("player", MODE_PRIVATE)
+        val savedToken = saved.getString("token", "") ?: ""
+        if (intent?.data == null && savedToken.isNotEmpty()) {
+            origin = saved.getString("origin", "") ?: ""
+            playerRole = saved.getString("role", "") ?: ""
+            token = savedToken
+            showPlayer()
+        } else showLogin()
     }
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
@@ -141,6 +154,7 @@ class MainActivity : Activity() {
         web = null
         radio.stop()
         token = ""
+        getSharedPreferences("player", MODE_PRIVATE).edit().remove("token").remove("origin").remove("role").apply()
         val scroll = ScrollView(this).apply { setBackgroundColor(this@MainActivity.background) }
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -218,7 +232,8 @@ class MainActivity : Activity() {
                     if (isFinishing || isDestroyed) return@runOnUiThread
                     button.isEnabled = true
                     result.onSuccess { (joinedToken, role) ->
-                        getSharedPreferences("player", MODE_PRIVATE).edit().putString("name", nameValue).apply()
+                        getSharedPreferences("player", MODE_PRIVATE).edit().putString("name", nameValue)
+                            .putString("token", joinedToken).putString("origin", base).putString("role", role).apply()
                         origin = base; token = joinedToken; playerRole = role; showPlayer()
                     }
                         .onFailure { error.text = it.message ?: "Connessione fallita." }
@@ -337,6 +352,17 @@ class MainActivity : Activity() {
                 val path = request.url.path ?: ""
                 return path != "/player" && path != "/central" && !path.startsWith("/central/")
             }
+            // Senza questo, se la pagina finisce la memoria (foto enormi) si chiude tutta l'app.
+            override fun onRenderProcessGone(v: WebView, detail: RenderProcessGoneDetail): Boolean {
+                pendingFile = null
+                if (web === v) {
+                    web = null
+                    (v.parent as? android.view.ViewGroup)?.removeView(v)
+                    v.destroy()
+                    showPlayer()
+                }
+                return true
+            }
             override fun onPageFinished(v: WebView, url: String) {
                 val path = runCatching { URI(url).path }.getOrNull()
                 if (trusted(url) && (path == "/player" || path == "/central" || path?.startsWith("/central/") == true) && token.isNotEmpty())
@@ -362,8 +388,12 @@ class MainActivity : Activity() {
             override fun onShowFileChooser(v: WebView, callback: ValueCallback<Array<Uri>>, params: FileChooserParams): Boolean {
                 pendingFile?.onReceiveValue(null)
                 pendingFile = callback
-                photoUri = if (Build.VERSION.SDK_INT >= 29)
-                    contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, ContentValues()) else null
+                photoUri = if (Build.VERSION.SDK_INT >= 29) runCatching {
+                    contentResolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, ContentValues().apply {
+                        put(MediaStore.Images.Media.DISPLAY_NAME, "liberate-${System.currentTimeMillis()}.jpg")
+                        put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg")
+                    })
+                }.getOrNull() else null
                 val intent = photoUri?.let { Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, it) }
                     ?: params.createIntent()
                 return runCatching { startActivityForResult(intent, 200); true }
@@ -417,9 +447,37 @@ class MainActivity : Activity() {
         super.onActivityResult(code, result, data)
         if (code != 200) return
         val uri = if (result == RESULT_OK) photoUri ?: data?.data else null
-        if (result != RESULT_OK) photoUri?.let { contentResolver.delete(it, null, null) }
-        pendingFile?.onReceiveValue(uri?.let { arrayOf(it) })
+        if (result != RESULT_OK) photoUri?.let { runCatching { contentResolver.delete(it, null, null) } }
+        val callback = pendingFile ?: return
         pendingFile = null
+        val own = photoUri
+        if (uri == null || uri != own) { callback.onReceiveValue(uri?.let { arrayOf(it) }); return }
+        val view = web
+        thread {
+            runCatching { shrinkPhoto(uri) }
+            runOnUiThread { if (web === view) callback.onReceiveValue(arrayOf(uri)) }
+        }
+    }
+
+    // Le fotocamere Samsung salvano anche 50-200 MP: si riduce prima di passare la foto alla pagina.
+    private fun shrinkPhoto(uri: Uri) {
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, bounds) }
+        var sample = 1
+        while (maxOf(bounds.outWidth, bounds.outHeight) / sample > 2000) sample *= 2
+        if (sample == 1) return
+        val rotation = contentResolver.openInputStream(uri)?.use {
+            when (ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)) {
+                ExifInterface.ORIENTATION_ROTATE_90 -> 90f
+                ExifInterface.ORIENTATION_ROTATE_180 -> 180f
+                ExifInterface.ORIENTATION_ROTATE_270 -> 270f
+                else -> 0f
+            }
+        } ?: 0f
+        val options = BitmapFactory.Options().apply { inSampleSize = sample }
+        val small = contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) } ?: return
+        val upright = Bitmap.createBitmap(small, 0, 0, small.width, small.height, Matrix().apply { postRotate(rotation) }, true)
+        contentResolver.openOutputStream(uri, "wt")?.use { upright.compress(Bitmap.CompressFormat.JPEG, 85, it) }
     }
 
     @Deprecated("Use system back navigation")

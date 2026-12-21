@@ -262,6 +262,7 @@ document.addEventListener('visibilitychange',()=>{const t=sessionStorage.getItem
 window.startSession=async token=>{
  try{
   const r=await fetch('/session',{headers:{Authorization:'Bearer '+token},cache:'no-store'});
+  if(r.status===401&&location.search.includes('native=1')){sessionStorage.removeItem('liberateToken');location.replace('/login');return}
   if(!r.ok)throw Error('Sessione non valida');
   const state=await r.json(),operator=state.me.role==='centralinista'||(state.me.is_admin&&state.game.phase==='LOBBY'),hostPage=location.pathname.startsWith('/central');
   if(hostPage!==operator){location.replace(operator?'/central':'/player');return}
