@@ -48,7 +48,7 @@ export function tick(db,now=Date.now()){
     db.prepare('DELETE FROM warnings WHERE game_id=? AND player=?').run(g.id,id);
    }
    for(const e of db.prepare('SELECT * FROM entities WHERE game_id=? AND next_tick<=?').all(g.id,now)){
-    const p=profiles.find(x=>x.id===e.id);
+    const p=profiles.find(x=>x.id===e.id);if(!p)continue;
     const candidates=db.prepare("SELECT * FROM players WHERE game_id=? AND alive=1 AND is_admin=0 AND role IN ('centralinista','explorer') AND (gps_at BETWEEN ? AND ? OR (role='centralinista' AND inside_base=1))").all(g.id,now-15000,now).filter(t=>!away.has(t.id));
     const dist=t=>Math.hypot(t.x-e.x,t.y-e.y);
     const exposed=candidates.filter(t=>!t.inside_base&&Number.isFinite(t.x));
