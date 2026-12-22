@@ -29,7 +29,7 @@ test('SCATTER spreads tokens, props and monsters within the radius',()=>{
  const {db,h}=setup();
  execute(db,h,'o','SET_ORIGIN',{lat:43.77,lon:11.25});
  const r=execute(db,h,'s','SCATTER',{radius:150,tokens:20,props:8});
- assert.deepEqual(r.scatter,{radius:150,tokens:20,props:8,entities:6});
+ assert.deepEqual(r.scatter,{radius:150,tokens:20,props:8,entities:1});
  const s=snapshot(db,h.game_id,h.id);
  assert.equal(s.game.radius_m,150);assert.equal(s.tokens.length,20);assert.equal(s.props.length,8);
  for(const q of [...s.tokens,...s.props,...s.entities])assert.ok(dist(q)<=150.1);

@@ -3,10 +3,9 @@ import { randomBytes, createHash, randomUUID, randomInt } from 'node:crypto';
 import { applyPhones, lobbyGps, reposition } from './gps.js';
 import { signs } from '../public/signs.js';
 import { checkHost, drawCentralinista, pickCentralinista, loginOnPc, movePc } from './roles.js';
+// Per ora l’unica entità in gioco è thisMen.
 export const profiles = [
- ['SUB-09',1,3,12,2,[0.7,0.2,0.1]],['KETER-V',5,5,18,3,[0.3,0.5,0.2]],
- ['VOX-0',2,4,14,2,[0.8,0.1,0.1]],['NULL-7',3,4,16,2,[0.1,0.7,0.2]],['ARCH-4',4,5,20,3,[0.2,0.2,0.6]]
-,['thisMen',2,3,18,2,[0.2,0.2,0.6]]
+ ['thisMen',2,3,18,2,[0.2,0.2,0.6]]
 ].map(([id,step_meters,tick_interval_sec,aggro_radius_m,kill_corridor_tolerance_m,w])=>({id,step_meters,tick_interval_sec,aggro_radius_m,kill_corridor_tolerance_m,signature_profile:{audio:w[0],telemetry:w[1],photo:w[2]}}));
 const hash=s=>createHash('sha256').update(s).digest('hex');
 export function openDB(path=':memory:'){

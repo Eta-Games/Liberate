@@ -31,7 +31,7 @@ test('the PC host is outside the phone draw and the Centralinista cannot see hid
 });
 
 test('the final vote ends with the team victory or the wrong-entity result',()=>{
- for(const correct of [true,false]){
+ for(const correct of profiles.length>1?[true,false]:[true]){
   const {db,phones,game}=lobby();
   const central=db.prepare("SELECT * FROM players WHERE game_id=? AND role='centralinista'").get(game);
   execute(db,central,'act2','ADVANCE',{},100001);execute(db,central,'act3','ADVANCE',{},100002);

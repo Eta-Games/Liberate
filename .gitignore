@@ -10,3 +10,6 @@ android-player/**/build/
 
 turn-credenziali.json
 tunnel-url.txt
+
+# foto di persone reali: solo in locale
+public/thisman.png

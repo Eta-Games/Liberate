@@ -11,11 +11,6 @@ export const signs=[
  {id:'marcata',label:'Foto molto marcata'}
 ];
 export const traits={
- 'SUB-09':['sagoma','rumore','passi'],
- 'VOX-0':['sagoma','rumore'],
- 'NULL-7':['sagoma','gps','veloce'],
- 'KETER-V':['sagoma','gps','veloce','lontano'],
- 'ARCH-4':['sagoma','veloce','lontano','marcata'],
  'thisMen':['nebbia','salto','lontano']
 };
 // present/absent: id degli indizi confermati o esclusi dal Centralinista.
