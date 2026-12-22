@@ -72,12 +72,12 @@ export function tick(db,now=Date.now()){
      const w=db.prepare('SELECT since FROM warnings WHERE game_id=? AND entity=? AND player=?').get(g.id,e.id,t.id);
      if(!w){db.prepare('INSERT INTO warnings VALUES(?,?,?,?)').run(g.id,e.id,t.id,now);log(g.id,'ENTITY_WARNING',{entity:e.id,target:t.id});continue}
      if(now-w.since>=p.tick_interval_sec*1000){
-      db.prepare('UPDATE players SET alive=0,inside_base=0 WHERE id=?').run(t.id);log(g.id,'ENTITY_ELIMINATION',{entity:e.id,target:t.id});
+      if(!g.dev_safe){db.prepare('UPDATE players SET alive=0,inside_base=0 WHERE id=?').run(t.id);log(g.id,'ENTITY_ELIMINATION',{entity:e.id,target:t.id});}
      }
     }
    }
    // Fuori dal cerchio: avviso, poi eliminazione. Spegnere il GPS non ferma il conto.
-   for(const t of db.prepare("SELECT * FROM players WHERE game_id=? AND alive=1 AND is_admin=0 AND role<>'centralinista'").all(g.id)){
+   for(const t of g.dev_safe?[]:db.prepare("SELECT * FROM players WHERE game_id=? AND alive=1 AND is_admin=0 AND role<>'centralinista'").all(g.id)){
     if(away.has(t.id))continue;
     const o=db.prepare('SELECT since FROM outside_area WHERE player=?').get(t.id);
     const fresh=t.gps_at&&now-t.gps_at<=15000&&Number.isFinite(t.x);

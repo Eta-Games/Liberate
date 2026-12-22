@@ -29,7 +29,7 @@ export function openDB(path=':memory:'){
  CREATE TABLE IF NOT EXISTS game_effects(id TEXT PRIMARY KEY, game_id TEXT NOT NULL REFERENCES games(id), item TEXT NOT NULL, expires INTEGER NOT NULL, created INTEGER NOT NULL);
  `);
  const columns=(table)=>db.prepare('PRAGMA table_info('+table+')').all().map(c=>c.name);
- for(const [table,column,definition] of [['players','name','TEXT'],['players','is_admin','INTEGER NOT NULL DEFAULT 0'],['players','online_at','INTEGER'],['players','banned','INTEGER NOT NULL DEFAULT 0'],['games','shadow_wallet','INTEGER NOT NULL DEFAULT 10'],['games','origin_lat','REAL'],['games','origin_lon','REAL'],['games','radius_m','REAL'],['games','origin_auto','INTEGER NOT NULL DEFAULT 1'],['games','token_count','INTEGER NOT NULL DEFAULT 12'],['games','prop_count','INTEGER NOT NULL DEFAULT 6'],['games','round_minutes','INTEGER NOT NULL DEFAULT 30'],['games','prop_respawn_seconds','INTEGER NOT NULL DEFAULT 120'],['games','coin_per_minute','INTEGER NOT NULL DEFAULT 1'],['games','coin_per_prop','INTEGER NOT NULL DEFAULT 2'],['games','coin_per_clue','INTEGER NOT NULL DEFAULT 1'],['games','coin_paid_minutes','INTEGER NOT NULL DEFAULT 0'],['games','host_change_deadline','INTEGER'],['games','host_change_requester','TEXT'],['games','host_change_accepted','INTEGER NOT NULL DEFAULT 0'],['games','host_change_target','TEXT'],['games','started_at','INTEGER'],['photos','kind',"TEXT NOT NULL DEFAULT 'proof'"],['entities','next_tp','INTEGER NOT NULL DEFAULT 0'],['evidence','kind',"TEXT NOT NULL DEFAULT 'report'"],['evidence','photo_id','TEXT'],['evidence','sign','TEXT'],['props','collected_by','TEXT'],['props','available_at','INTEGER NOT NULL DEFAULT 0'],['players','lat','REAL'],['players','lon','REAL'],['players','acc','REAL'],['players','device_hash','TEXT'],['players','offline_since','INTEGER'],['players','offline_ms','INTEGER NOT NULL DEFAULT 0']]){
+ for(const [table,column,definition] of [['games','dev_safe','INTEGER NOT NULL DEFAULT 0'],['players','name','TEXT'],['players','is_admin','INTEGER NOT NULL DEFAULT 0'],['players','online_at','INTEGER'],['players','banned','INTEGER NOT NULL DEFAULT 0'],['games','shadow_wallet','INTEGER NOT NULL DEFAULT 10'],['games','origin_lat','REAL'],['games','origin_lon','REAL'],['games','radius_m','REAL'],['games','origin_auto','INTEGER NOT NULL DEFAULT 1'],['games','token_count','INTEGER NOT NULL DEFAULT 12'],['games','prop_count','INTEGER NOT NULL DEFAULT 6'],['games','round_minutes','INTEGER NOT NULL DEFAULT 30'],['games','prop_respawn_seconds','INTEGER NOT NULL DEFAULT 120'],['games','coin_per_minute','INTEGER NOT NULL DEFAULT 1'],['games','coin_per_prop','INTEGER NOT NULL DEFAULT 2'],['games','coin_per_clue','INTEGER NOT NULL DEFAULT 1'],['games','coin_paid_minutes','INTEGER NOT NULL DEFAULT 0'],['games','host_change_deadline','INTEGER'],['games','host_change_requester','TEXT'],['games','host_change_accepted','INTEGER NOT NULL DEFAULT 0'],['games','host_change_target','TEXT'],['games','started_at','INTEGER'],['photos','kind',"TEXT NOT NULL DEFAULT 'proof'"],['entities','next_tp','INTEGER NOT NULL DEFAULT 0'],['evidence','kind',"TEXT NOT NULL DEFAULT 'report'"],['evidence','photo_id','TEXT'],['evidence','sign','TEXT'],['props','collected_by','TEXT'],['props','available_at','INTEGER NOT NULL DEFAULT 0'],['players','lat','REAL'],['players','lon','REAL'],['players','acc','REAL'],['players','device_hash','TEXT'],['players','offline_since','INTEGER'],['players','offline_ms','INTEGER NOT NULL DEFAULT 0']]){
   if(!columns(table).includes(column))db.exec('ALTER TABLE '+table+' ADD COLUMN '+column+' '+definition);
  }
  for(const g of db.prepare('SELECT id FROM games WHERE radius_m IS NULL').all())ensureProps(db,g.id);
@@ -112,27 +112,28 @@ function scatter(db,s,payload,now){
  db.prepare('UPDATE games SET radius_m=?,token_count=?,prop_count=? WHERE id=?').run(radius,nTokens,nProps,g);
  return {radius,tokens:nTokens,props:nProps,entities:ents.length};
 }
-export function startRound(db,g,now=Date.now(),chosen){
+export function startRound(db,g,now=Date.now(),chosen,dev){
  const s=game(db,g);
  if(s.phase!=='LOBBY')fail('La lobby è già stata avviata.');
  if(s.origin_lat==null||s.origin_lon==null)fail('Imposta il riferimento GPS prima di avviare il round.');
  const people=db.prepare('SELECT id FROM players WHERE game_id=? AND is_admin=0 AND alive=1 AND online_at>=?').all(g,now-35000);
- if(people.length<3)fail('Servono almeno tre telefoni collegati: Centralinista, impostore e un esploratore.');
+ if(people.length<(dev?1:3))fail('Servono almeno tre telefoni collegati: Centralinista, impostore e un esploratore.');
  const requested=people.find(p=>p.id===chosen);
  const centralinista=requested||people[randomInt(people.length)];
- const others=people.filter(p=>p.id!==centralinista.id),impostor=others[randomInt(others.length)];
- const entity=profiles[randomInt(profiles.length)].id;
+ const others=people.filter(p=>p.id!==centralinista.id),impostor=others.length&&!(dev&&others.length===1&&dev.second!=='impostor')?others[randomInt(others.length)]:null;
+ const entity=profiles.find(p=>p.id===dev?.entity)?.id||profiles[randomInt(profiles.length)].id;
+ db.prepare('UPDATE games SET dev_safe=? WHERE id=?').run(dev?.safe?1:0,g);
  db.prepare('DELETE FROM entities WHERE game_id=? AND id<>?').run(g,entity);
  db.prepare("UPDATE players SET alive=0,pending=0,inside_base=0 WHERE game_id=? AND is_admin=1").run(g);
  db.prepare("UPDATE players SET role='explorer',pending=0,inside_base=CASE WHEN alive=1 AND online_at>=? THEN 1 ELSE 0 END,alive=CASE WHEN alive=1 AND online_at>=? THEN 1 ELSE 0 END WHERE game_id=? AND is_admin=0").run(now-35000,now-35000,g);
  db.prepare("UPDATE players SET role='centralinista',alive=1,inside_base=1 WHERE id=?").run(centralinista.id);
- db.prepare("UPDATE players SET role='impostor' WHERE id=?").run(impostor.id);
+ db.prepare("UPDATE players SET role='impostor' WHERE id=?").run(impostor?.id??'');
  db.prepare('DELETE FROM game_effects WHERE game_id=?').run(g);
  db.prepare('UPDATE players SET offline_ms=0 WHERE game_id=?').run(g);
  const scatterResult=scatter(db,s,{radius:s.radius_m||100,tokens:s.token_count??12,props:s.prop_count??6},now);
  db.prepare("UPDATE games SET phase='ACT1',started_at=?,coin_paid_minutes=0,shadow_wallet=10,host_change_deadline=NULL,host_change_requester=NULL,host_change_accepted=0,host_change_target=NULL WHERE id=?").run(now,g);
  const relogin=loginOnPc(db,g,centralinista.id);
- return {...scatterResult,centralinista:centralinista.id,impostore:impostor.id,relogin};
+ return {...scatterResult,centralinista:centralinista.id,impostore:impostor?.id,relogin};
 }
 function validName(value){
  if(typeof value!=='string')throw new Error('Inserisci un nome.');
@@ -295,6 +296,9 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
     db.prepare('UPDATE games SET radius_m=?,token_count=?,prop_count=?,round_minutes=?,prop_respawn_seconds=?,coin_per_minute=?,coin_per_prop=?,coin_per_clue=? WHERE id=?').run(radius,tokens,props,roundMinutes,propRespawn,coinMinute,coinProp,coinClue,g);break;
    }
    case 'START_ROUND':{operator();Object.assign(extra,drawCentralinista(db,g,now));break;}
+   case 'FORCE_START':{
+    operator();const {relogin}=startRound(db,g,now,undefined,{entity:payload.entity,second:payload.second,safe:payload.safe!==false});extra.relogin=relogin;break;
+   }
    case 'PICK_CENTRALINISTA':{const {relogin,centralinista,impostore,...scattered}=pickCentralinista(db,p,payload.target,now);extra.scatter=scattered;extra.relogin=relogin;break;}
    case 'BAN_PLAYER':{
     operator();if(s.phase!=='LOBBY')fail('Puoi bannare giocatori solo dalla prelobby.');
