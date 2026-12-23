@@ -192,6 +192,7 @@ function drawPatch(info){
 }
 if($('patchStart'))$('patchStart').onclick=()=>send({type:'call_patch',a:$('patchA').value,b:$('patchB').value});
 async function handle(m){
+ if(m.type?.startsWith('tap_')){window.onTap?.(m);return}
  if(m.type==='state'){
   const hostPage=location.pathname.startsWith('/central'),operator=m.state.me.role==='centralinista'||(m.state.me.is_admin&&m.state.game.phase==='LOBBY');
   if(hostPage!==operator){location.replace(operator?'/central':'/player');return}
@@ -303,5 +304,6 @@ if($('requestBriefing'))$('requestBriefing').onclick=()=>{
 };
 
 window.liberateAction=gameAction;
+window.liberateSend=send;window.liberateStream=()=>stream;window.liberateIce=()=>iceServers;
 window.liberateCall=id=>{if(session?.me.role==='centralinista'||session?.me.is_admin)startCall(id)};
 if($('quickLogout'))$('quickLogout').onclick=()=>$('logout').click();

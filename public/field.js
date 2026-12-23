@@ -31,6 +31,7 @@ function drawPlayerMap(s){
  const diamond=(x,y,color,r)=>{const [sx,sy]=screen(x,y);ctx.fillStyle=color;ctx.strokeStyle='#0a1112';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(sx,sy-r);ctx.lineTo(sx+r,sy);ctx.lineTo(sx,sy+r);ctx.lineTo(sx-r,sy);ctx.closePath();ctx.fill();ctx.stroke()};
  dot(cx,cy,'#c7d9d3',6);
  for(const p of s.props_nearby||[])diamond(p.x,p.y,'#e4b46e',7);
+ for(const e of s.sensed||[])dot(e.x,e.y,'#b36bff',9);
  dot(me.x,me.y,'#78e3b2',7);
 }
 function tokenInfo(s){

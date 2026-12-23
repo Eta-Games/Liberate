@@ -1,3 +1,4 @@
+import {shield} from './powerups.js';
 import {graphFor,snap,route,walk} from './streets.js';
 import { profiles, segmentDistance } from './game.js';
 import { teleportPoint, teleportDelay } from './thismen.js';
@@ -77,7 +78,8 @@ export function tick(db,now=Date.now()){
      const w=db.prepare('SELECT since FROM warnings WHERE game_id=? AND entity=? AND player=?').get(g.id,e.id,t.id);
      if(!w){db.prepare('INSERT INTO warnings VALUES(?,?,?,?)').run(g.id,e.id,t.id,now);log(g.id,'ENTITY_WARNING',{entity:e.id,target:t.id});continue}
      if(now-w.since>=p.tick_interval_sec*1000){
-      if(!g.dev_safe){db.prepare('UPDATE players SET alive=0,inside_base=0 WHERE id=?').run(t.id);log(g.id,'ENTITY_ELIMINATION',{entity:e.id,target:t.id});}
+      if(shield(db,g.id,t.id,now)){db.prepare('UPDATE entities SET next_tick=? WHERE game_id=?').run(now+20000,g.id);db.prepare('DELETE FROM warnings WHERE game_id=? AND player=?').run(g.id,t.id)}
+      else if(!g.dev_safe){db.prepare('UPDATE players SET alive=0,inside_base=0 WHERE id=?').run(t.id);log(g.id,'ENTITY_ELIMINATION',{entity:e.id,target:t.id});}
      }
     }
    }

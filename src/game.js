@@ -1,3 +1,4 @@
+import {CATALOG,KILL_COOLDOWN_MS,initPowerups,buy,use,active,setFx,shield} from './powerups.js';
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, createHash, randomUUID, randomInt } from 'node:crypto';
 import { applyPhones, lobbyGps, reposition } from './gps.js';
@@ -32,6 +33,7 @@ export function openDB(path=':memory:'){
  for(const [table,column,definition] of [['games','dev_safe','INTEGER NOT NULL DEFAULT 0'],['players','name','TEXT'],['players','is_admin','INTEGER NOT NULL DEFAULT 0'],['players','online_at','INTEGER'],['players','banned','INTEGER NOT NULL DEFAULT 0'],['games','shadow_wallet','INTEGER NOT NULL DEFAULT 10'],['games','origin_lat','REAL'],['games','origin_lon','REAL'],['games','radius_m','REAL'],['games','origin_auto','INTEGER NOT NULL DEFAULT 1'],['games','token_count','INTEGER NOT NULL DEFAULT 12'],['games','prop_count','INTEGER NOT NULL DEFAULT 6'],['games','round_minutes','INTEGER NOT NULL DEFAULT 30'],['games','prop_respawn_seconds','INTEGER NOT NULL DEFAULT 120'],['games','coin_per_minute','INTEGER NOT NULL DEFAULT 1'],['games','coin_per_prop','INTEGER NOT NULL DEFAULT 2'],['games','coin_per_clue','INTEGER NOT NULL DEFAULT 1'],['games','coin_paid_minutes','INTEGER NOT NULL DEFAULT 0'],['games','host_change_deadline','INTEGER'],['games','host_change_requester','TEXT'],['games','host_change_accepted','INTEGER NOT NULL DEFAULT 0'],['games','host_change_target','TEXT'],['games','started_at','INTEGER'],['photos','kind',"TEXT NOT NULL DEFAULT 'proof'"],['entities','next_tp','INTEGER NOT NULL DEFAULT 0'],['evidence','kind',"TEXT NOT NULL DEFAULT 'report'"],['evidence','photo_id','TEXT'],['evidence','sign','TEXT'],['props','collected_by','TEXT'],['props','available_at','INTEGER NOT NULL DEFAULT 0'],['players','lat','REAL'],['players','lon','REAL'],['players','acc','REAL'],['players','device_hash','TEXT'],['players','offline_since','INTEGER'],['players','offline_ms','INTEGER NOT NULL DEFAULT 0']]){
   if(!columns(table).includes(column))db.exec('ALTER TABLE '+table+' ADD COLUMN '+column+' '+definition);
  }
+ initPowerups(db);
  // Partite salvate con entità non più in catalogo: passano a thisMen (una sola riga per partita).
  const known=profiles.map(p=>p.id),marks=known.map(()=>'?').join();
  db.prepare(`UPDATE OR IGNORE entities SET id=? WHERE id NOT IN (${marks})`).run(known[0],...known);
@@ -242,6 +244,9 @@ export function snapshot(db,g,actor){
  entities:host?db.prepare('SELECT * FROM entities WHERE game_id=?').all(g).map(e=>({...e,id:'ENTITÀ'})):undefined,
  props:host?db.prepare('SELECT id,x,y,collected_by,available_at FROM props WHERE game_id=? ORDER BY id').all(g):undefined,
  props_nearby:host?undefined:nearbyProps(db,g,me),
+ shop:me&&CATALOG[me.role]&&s.phase!=='LOBBY'?{credits:me.role==='impostor'?s.shadow_wallet:s.wallet,items:Object.entries(CATALOG[me.role]).map(([id,[cost,label]])=>({id,cost,label,owned:db.prepare('SELECT quantity q FROM inventory WHERE game_id=? AND player_id=? AND item=?').get(g,actor,id)?.q||0}))}:undefined,
+ notices:db.prepare("SELECT id,text FROM notices WHERE game_id=? AND player IN (?,'*') AND created>? ORDER BY id").all(g,actor,Date.now()-20000),
+ sensed:me&&active(db,g,actor,'SENSE',Date.now())?db.prepare('SELECT x,y FROM entities WHERE game_id=?').all(g):undefined,
  monster_near:!host&&!!me&&!!me.alive&&!me.inside_base&&db.prepare('SELECT x,y,id FROM entities WHERE game_id=?').all(g).some(e=>Math.hypot(e.x-me.x,e.y-me.y)<=(profiles.find(q=>q.id===e.id)?.aggro_radius_m||0))&&s.phase!=='LOBBY',
  prop_taken:host?db.prepare("SELECT e.rowid id,p.name FROM events e JOIN players p ON p.id=e.actor WHERE e.game_id=? AND e.type='COLLECT_PROP' ORDER BY e.rowid DESC LIMIT 1").get(g):undefined,
  tokens:host?db.prepare('SELECT id,x,y,collected_by,collected_at FROM tokens WHERE game_id=? ORDER BY id').all(g):undefined,
@@ -403,6 +408,9 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
     if(t.role==='explorer'&&(!t.gps_at||now-t.gps_at<0||now-t.gps_at>=15000||others.some(o=>!o.gps_at||now-o.gps_at<0||now-o.gps_at>=15000)))fail('fresh positions required');
     if(t.role==='explorer'&&others.some(o=>o.gps_at&&now-o.gps_at<15000&&t.gps_at&&now-t.gps_at<15000&&Math.hypot(o.x-t.x,o.y-t.y)<10))fail('target not isolated');
     if(payload.foreground!==true||!Number.isFinite(payload.rssi)||payload.rssi < -65||!Number.isFinite(seenAt)||now-seenAt<0||now-seenAt>5000)fail('invalid BLE evidence');
+    if(t.role==='explorer'&&active(db,g,p.id,'COOLDOWN',now))fail('Devi aspettare prima di uccidere di nuovo.');
+    setFx(db,g,p.id,'COOLDOWN',now+KILL_COOLDOWN_MS);
+    if(shield(db,g,t.id,now)){db.prepare('INSERT INTO notices(game_id,player,text,created) VALUES(?,?,?,?)').run(g,p.id,'👼 Uccisione respinta.',now);break;}
     if(t.role==='centralinista'){if(payload.arrived!==true)fail('arrival required');db.prepare("UPDATE games SET phase='GAME_OVER_IMPOSTOR' WHERE id=?").run(g);}
     db.prepare('UPDATE players SET alive=0,inside_base=0 WHERE id=?').run(t.id);break;
    }
@@ -421,8 +429,8 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
     const phase=choice===actual?'VICTORY_TEAM':'GAME_OVER_WRONG_ENTITY';
     db.prepare('UPDATE games SET phase=? WHERE id=?').run(phase,g);extra.vote=choice;extra.result=phase;break;
    }
-   case 'BUY':{operator();const costs={'PING-SCAN':3,SQUELCH:2,'LOCK-RELAY':4,'DEAD-DROP':3,'DARK-OPTIC':4,'PATCH-LINK':3};const cost=costs[payload.item];if(!cost||s.wallet<cost)fail('invalid purchase');
-    db.prepare('UPDATE games SET wallet=wallet-? WHERE id=?').run(cost,g);db.prepare('INSERT INTO inventory VALUES(?,?,?,1) ON CONFLICT(game_id,player_id,item) DO UPDATE SET quantity=quantity+1').run(g,p.id,payload.item);break;}
+   case 'BUY':buy(db,p,s,payload.item,payload.inCall===true);break;
+   case 'USE':use(db,p,s,payload,now);break;
    case 'SHADOW':{if(p.role!=='impostor')fail('impostor required');const costs={'GHOST-FRAME':2,'NOISE-BLEED':1,'DROP-CALL':2,DELAY:1,'BREACH-NUDGE':3};const cost=costs[payload.item];if(!cost||s.shadow_wallet<cost)fail('Budget ombra insufficiente.');db.prepare('UPDATE games SET shadow_wallet=shadow_wallet-? WHERE id=?').run(cost,g);extra.shadow_wallet=s.shadow_wallet-cost;
     if(payload.item==='GHOST-FRAME'||payload.item==='DELAY')db.prepare('INSERT INTO game_effects(id,game_id,item,expires,created) VALUES(?,?,?,?,?)').run(randomUUID(),g,payload.item,now+(payload.item==='GHOST-FRAME'?120000:30000),now);
     if(payload.item==='NOISE-BLEED')db.prepare('INSERT INTO events(game_id,actor,key,request_hash,type,payload,result,created) VALUES(?,?,?,?,?,?,?,?)').run(g,'system',randomUUID(),'system','NOISE_BLEED',JSON.stringify({intensity:45}),'{}',now);

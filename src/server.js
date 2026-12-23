@@ -1,3 +1,4 @@
+import {takePhotoRequest} from './powerups.js';
 import {loadStreets} from './streets.js';
 import http from 'node:http';
 import fs from 'node:fs';
@@ -14,7 +15,7 @@ db.prepare('UPDATE players SET offline_since=? WHERE online_at IS NOT NULL AND i
 if(!db.prepare('SELECT id FROM games LIMIT 1').get()){
  const demo=seed(db);fs.writeFileSync('demo-credentials.json',JSON.stringify(demo,null,2));console.log('Demo tokens saved to demo-credentials.json');
 }
-const assets={'/':'../public/index.html','/login':'../public/index.html','/central':'../public/central.html','/central/cameras':'../public/central.html','/central/evidence':'../public/central.html','/central/radar':'../public/central.html','/central/comms':'../public/central.html','/ops.js':'../public/ops.js','/ops.css':'../public/ops.css','/board.js':'../public/board.js','/signs.js':'../public/signs.js','/calls.js':'../public/calls.js','/field.js':'../public/field.js','/satmap.js':'../public/satmap.js','/theme.css':'../public/theme.css','/fx.js':'../public/fx.js','/gps-lobby.js':'../public/gps-lobby.js','/gps-pc.js':'../public/gps-pc.js','/parked.js':'../public/parked.js','/pick.js':'../public/pick.js','/player':'../public/player.html','/login.js':'../public/login.js','/signals.js':'../public/signals.js','/signals.css':'../public/signals.css','/horror-scene.svg':'../public/horror-scene.svg','/logo.png':'../public/logo.png','/banner.jpg':'../public/banner.jpg','/icon.png':'../public/icon.png','/dev.js':'../public/dev.js','/taccuino.js':'../public/taccuino.js','/go-to-sleep.wav':'../public/go-to-sleep.wav','/thisman.png':'../public/thisman.png'};
+const assets={'/':'../public/index.html','/login':'../public/index.html','/central':'../public/central.html','/central/cameras':'../public/central.html','/central/evidence':'../public/central.html','/central/radar':'../public/central.html','/central/comms':'../public/central.html','/ops.js':'../public/ops.js','/ops.css':'../public/ops.css','/board.js':'../public/board.js','/signs.js':'../public/signs.js','/calls.js':'../public/calls.js','/field.js':'../public/field.js','/satmap.js':'../public/satmap.js','/theme.css':'../public/theme.css','/fx.js':'../public/fx.js','/gps-lobby.js':'../public/gps-lobby.js','/gps-pc.js':'../public/gps-pc.js','/parked.js':'../public/parked.js','/pick.js':'../public/pick.js','/player':'../public/player.html','/login.js':'../public/login.js','/signals.js':'../public/signals.js','/signals.css':'../public/signals.css','/horror-scene.svg':'../public/horror-scene.svg','/logo.png':'../public/logo.png','/banner.jpg':'../public/banner.jpg','/icon.png':'../public/icon.png','/dev.js':'../public/dev.js','/powerups.js':'../public/powerups.js','/taccuino.js':'../public/taccuino.js','/go-to-sleep.wav':'../public/go-to-sleep.wav','/thisman.png':'../public/thisman.png'};
 function analogPhoto(mime,bytes,mist=false){
  const image='data:'+mime+';base64,'+bytes.toString('base64');
  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000"><defs><filter id="film"><feColorMatrix type="saturate" values=".58"/><feComponentTransfer><feFuncR type="linear" slope="1.22" intercept="-.06"/><feFuncG type="linear" slope="1.12" intercept="-.045"/><feFuncB type="linear" slope=".94" intercept="-.025"/></feComponentTransfer></filter><radialGradient id="shade"><stop offset=".48" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#050608" stop-opacity=".62"/></radialGradient><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="11"/><feColorMatrix values=".32 0 0 0 .22 .32 0 0 0 .17 .32 0 0 0 .1 0 0 0 .15 0"/></filter></defs><rect width="1000" height="1000" fill="#141514"/><image href="${image}" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid meet" filter="url(#film)"/>${mist?fog(1000,1000):''}<rect width="1000" height="1000" fill="url(#shade)"/><rect width="1000" height="1000" filter="url(#noise)" opacity=".26"/></svg>`);
@@ -61,7 +62,7 @@ const server=http.createServer(async(req,res)=>{
    const a=JSON.parse(body||'{}'),match=typeof a.data==='string'&&a.data.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
    if(!match||typeof a.key!=='string'||a.key.length<1||a.key.length>120)return send(400,{error:'Foto-prova non valida.'});
    const sourceMime=match[1],bytes=Buffer.from(match[2],'base64');if(bytes.length>1500000||!bytes.length)return send(413,{error:'Foto troppo grande (massimo 1,5 MB).'});
-   const digest=createHash('sha256').update(sourceMime).update(bytes).digest('hex'),processed=analogPhoto(sourceMime,bytes,fogNear(db,p)),mime='image/svg+xml',g=p.game_id;
+   const digest=createHash('sha256').update(sourceMime).update(bytes).digest('hex'),processed=analogPhoto(sourceMime,bytes,takePhotoRequest(db,p.game_id)||fogNear(db,p)),mime='image/svg+xml',g=p.game_id;
    db.exec('BEGIN IMMEDIATE');
    try{
     const old=db.prepare('SELECT request_hash,result FROM events WHERE game_id=? AND actor=? AND key=?').get(g,p.id,a.key);
@@ -118,6 +119,7 @@ function deliver(g,id,message){
 function endCall(id,reason){
  const c=calls.get(id);if(!c)return;
  clearTimeout(c.naturalTimer);clearTimeout(c.restoreTimer);
+ if(c.tap)for(const id of [c.host,c.target,c.tap])deliver(c.game,id,{type:'tap_end'});
  calls.delete(id);for(const p of [c.host,c.target]){
   pendingSignals.delete(peerKey(c.game,p));deliver(c.game,p,{type:'call_end',id,reason});
  }
@@ -146,6 +148,10 @@ function glitchCall(c){
 }
 function shadowDropCall(g){const call=[...calls.values()].find(c=>c.game===g&&c.accepted);if(call)glitchCall(call)}
 function handleSignal(ws,a){
+ if(a.type==='tap_signal'){const p=current(ws),c=calls.get(a.id);
+  if(p&&c?.tap&&c.game===p.game_id&&(([c.host,c.target].includes(p.id)&&a.to===c.tap)||(p.id===c.tap&&[c.host,c.target].includes(a.to))))deliver(c.game,a.to,{type:'tap_signal',id:c.id,from:p.id,data:a.data});
+  return;
+ }
  const p=current(ws);if(!p)return;
  if(a.type==='ping'){db.prepare('UPDATE players SET online_at=? WHERE id=?').run(Date.now(),p.id);send(ws,{type:'pong',stamp:a.stamp});return}
  if(p.is_admin&&['notice','call_start'].includes(a.type)&&db.prepare('SELECT phase FROM games WHERE id=?').get(p.game_id)?.phase!=='LOBBY')throw Error('L’host serve solo per le impostazioni.');
@@ -229,7 +235,11 @@ wss.on('connection',ws=>{
    for(const msg of pendingSignals.get(key)||[])send(ws,msg);pendingSignals.delete(key);
    broadcast();return;
   }
-  if(a.type==='action'){const actor=current(ws);assertLobbyOnline(actor,a.action,a.payload||{});const result=execute(db,actor,a.key,a.action,a.payload||{});send(ws,{type:'ack',key:a.key,result});closeFarPhones(actor.game_id,result.kicked);relogin(actor.game_id,result.relogin);if(a.action==='BAN_PLAYER')closeBannedPlayer(actor.game_id,a.payload?.target);if(a.action==='SHADOW'&&a.payload?.item==='DROP-CALL')shadowDropCall(actor.game_id);broadcast();return}
+  if(a.type==='action'){const actor=current(ws);assertLobbyOnline(actor,a.action,a.payload||{});const extra=a.payload||{};let tapped;
+   if(a.action==='BUY')extra.inCall=!!callFor(actor.game_id,actor.id);
+   if(a.action==='USE'&&extra.item==='LISTEN'){tapped=[...calls.values()].find(c=>c.game===actor.game_id&&c.accepted&&![c.host,c.target].includes(actor.id));if(!tapped)throw Error('Nessuna chiamata in corso da ascoltare.')}
+   const result=execute(db,actor,a.key,a.action,extra);
+   if(tapped){tapped.tap=actor.id;for(const id of [tapped.host,tapped.target])deliver(tapped.game,id,{type:'tap_start',id:tapped.id,to:actor.id})}send(ws,{type:'ack',key:a.key,result});closeFarPhones(actor.game_id,result.kicked);relogin(actor.game_id,result.relogin);if(a.action==='BAN_PLAYER')closeBannedPlayer(actor.game_id,a.payload?.target);if(a.action==='SHADOW'&&a.payload?.item==='DROP-CALL')shadowDropCall(actor.game_id);broadcast();return}
   handleSignal(ws,a);
  }catch(e){send(ws,{type:'error',error:e.message})}});
 });
