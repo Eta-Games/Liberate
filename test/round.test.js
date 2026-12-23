@@ -37,7 +37,7 @@ test('the final vote ends with the team victory or the wrong-entity result',()=>
   execute(db,central,'act2','ADVANCE',{},100001);execute(db,central,'act3','ADVANCE',{},100002);
   const actual=db.prepare('SELECT id FROM entities WHERE game_id=?').get(game).id;
   const choice=correct?actual:profiles.find(p=>p.id!==actual).id;
-  execute(db,central,'vote','VOTE',{entity:choice},100003);
+  execute(db,central,'vote','VOTE',{entity:choice,impostor:db.prepare("SELECT id FROM players WHERE game_id=? AND role='impostor'").get(game).id},100003);
   assert.equal(db.prepare('SELECT phase FROM games WHERE id=?').get(game).phase,correct?'VICTORY_TEAM':'GAME_OVER_WRONG_ENTITY');
   db.close();
  }

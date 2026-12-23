@@ -1,6 +1,6 @@
 // Catalogo ed effetti dei power-up. Prezzi e durate si regolano qui.
 import {randomUUID} from 'node:crypto';
-import {isStage} from './flow.js';
+import {isStage,addTime,flowOf} from './flow.js';
 export const KILL_COOLDOWN_MS=20000;
 export const CATALOG={
  explorer:{SENSE:[4,'Vedi il mostro per 15 s'],HALF:[4,'In quale metà è l’Impostore'],TIME:[3,'+1 minuto per i prop (a tutti)'],FREEZE:[10,'Blocca l’Entità per 20 s'],ANGEL:[14,'Angelo custode: respinge una uccisione']},
@@ -48,7 +48,7 @@ export function use(db,p,s,payload,now){
  if(item==='SENSE')setFx(db,g,p.id,'SENSE',now+15000);
  if(item==='ANGEL')setFx(db,g,p.id,'ANGEL',Number.MAX_SAFE_INTEGER);
  if(item==='NOCOOL')clearFx(db,g,p.id,'COOLDOWN');
- if(item==='TIME'){if(!s.round_minutes)fail('Questa partita non ha un limite di tempo.');db.prepare('UPDATE games SET round_minutes=round_minutes+1 WHERE id=?').run(g);say('*','⏱ È stato aggiunto 1 minuto al tempo.')}
+ if(item==='TIME'){if(!addTime(db,g,60000)){if(flowOf(db,g))fail('Si usa solo durante la ricerca.');if(!s.round_minutes)fail('Questa partita non ha un limite di tempo.');db.prepare('UPDATE games SET round_minutes=round_minutes+1 WHERE id=?').run(g)}say('*','⏱ È stato aggiunto 1 minuto al tempo.')}
  if(item==='FREEZE'){db.prepare('UPDATE entities SET next_tick=?,next_tp=MAX(next_tp,?) WHERE game_id=?').run(now+20000,now+20000,g);db.prepare('DELETE FROM warnings WHERE game_id=?').run(g);setFx(db,g,'*','FROZEN',now+20000)}
  if(item==='HALF'){
   const i=db.prepare("SELECT x,y,gps_at FROM players WHERE game_id=? AND role='impostor' AND alive=1 AND is_admin=0").get(g);

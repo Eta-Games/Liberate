@@ -95,4 +95,4 @@ La scansione BLE e la pubblicità dei token degli altri telefoni richiedono un�
 
 ## Flusso di gioco
 
-Atto I (raccolta di tutti i prop) → evento del mostro, 90 s → briefing, massimo 5 minuti → Atto II → evento → briefing → Atto III → briefing finale. Durante ogni evento il Centralinista riceve due dati sul mostro. Può votare in qualsiasi briefing. La durata del round conta solo il tempo di ricerca.
+Per ognuno dei tre atti: ricerca dei prop (10 minuti, o finché sono tutti raccolti) → il Centralinista sceglie il briefing, in sede (5 minuti) o a distanza con chiamata di gruppo (3 minuti) → decisione: votare o continuare. Gli eventi del mostro avvengono durante il briefing, soprattutto all’inizio; se mancano dei prop sono di meno. Si può votare anche durante il briefing. Il voto finale richiede entità e Impostore. Tutti i tempi si cambiano da «Tempi della partita».

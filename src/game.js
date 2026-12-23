@@ -1,4 +1,4 @@
-import {initFlow,startFlow,enterStage,nextStage,isStage,flowView} from './flow.js';
+import {initFlow,startFlow,startSearch,startBriefing,nextStage,isStage,flowOf,flowView,settingsOf,saveSettings} from './flow.js';
 import {CATALOG,KILL_COOLDOWN_MS,initPowerups,buy,use,shop as shopFor,active,setFx,shield} from './powerups.js';
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, createHash, randomUUID, randomInt } from 'node:crypto';
@@ -241,7 +241,7 @@ export function snapshot(db,g,actor){
  const publicDisplay=p=>{const out=display(p);delete out.role;return out};
  const lobbyAdmin=s.phase==='LOBBY'?all.find(p=>p.is_admin):undefined;
  const activity=host?db.prepare("SELECT seq,type,payload,created FROM events WHERE game_id=? AND actor='system' ORDER BY seq DESC LIMIT 50").all(g).map(e=>{const payload=JSON.parse(e.payload);if(typeof payload.entity==='string'&&e.type.startsWith('ENTITY_'))payload.entity='Entità';delete payload.altered;if(e.type==='NOISE_BLEED')e.type='NOISE';return {...e,payload}}):undefined;
- return {flow:flowView(db,g,me?.role==='centralinista'),game:{...safeGame,origin_set:origin_lat!=null,entity_catalog:profiles.map(p=>p.id),...(host?{origin_lat,origin_lon,radius_m,origin_auto,wallet}:me?.role==='impostor'?{shadow_wallet}:{}),...(host?{}:radius_m&&origin_lat!=null?{zone:{lat:origin_lat,lon:origin_lon,radius:radius_m,base_x:s.base_x,base_y:s.base_y}}:{})},me:me?{...display(me),role:me.is_admin?'lobby_host':me.role,is_admin:!!me.is_admin,warning:!!db.prepare('SELECT 1 FROM warnings WHERE game_id=? AND player=?').get(g,actor),ble_token:bleToken(db.prepare('SELECT * FROM players WHERE id=?').get(actor))}:null,
+ return {flow:flowView(db,g,me?.role==='centralinista'),flow_settings:host?settingsOf(db,g):undefined,game:{...safeGame,origin_set:origin_lat!=null,entity_catalog:profiles.map(p=>p.id),...(host?{origin_lat,origin_lon,radius_m,origin_auto,wallet}:me?.role==='impostor'?{shadow_wallet}:{}),...(host?{}:radius_m&&origin_lat!=null?{zone:{lat:origin_lat,lon:origin_lon,radius:radius_m,base_x:s.base_x,base_y:s.base_y}}:{})},me:me?{...display(me),role:me.is_admin?'lobby_host':me.role,is_admin:!!me.is_admin,warning:!!db.prepare('SELECT 1 FROM warnings WHERE game_id=? AND player=?').get(g,actor),ble_token:bleToken(db.prepare('SELECT * FROM players WHERE id=?').get(actor))}:null,
  lobby_host:lobbyAdmin?{id:lobbyAdmin.id,name:'Host PC'}:undefined,
  players:host?ps.map(publicDisplay):ps.map(p=>({id:p.id,name:display(p).name,alive:p.alive,inside_base:p.inside_base,...(p.id===actor?display(p):{})})),
  entities:host?db.prepare('SELECT * FROM entities WHERE game_id=?').all(g).map(e=>({...e,id:'ENTITÀ'})):undefined,
@@ -423,15 +423,19 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
     if(!p.gps_at||now-p.gps_at>15000||Math.hypot(p.x-s.base_x,p.y-s.base_y)>BASE_M)fail('Non sei ancora alla base.');
     db.prepare("UPDATE games SET phase='GAME_OVER_IMPOSTOR' WHERE id=?").run(g);break;
    }
-   case 'ADVANCE':{operator();const next={ACT1:'ACT2',ACT2:'ACT3'}[s.phase];if(!next)fail('invalid phase');db.prepare('UPDATE games SET phase=? WHERE id=?').run(next,g);enterStage(db,g,'SEARCH',now);break;}
-   case 'NEXT_STAGE':{operator();if(!isStage(db,g,'BRIEFING'))fail('Non c’è un briefing in corso.');if(s.phase==='ACT3')fail('Questo è il briefing finale: votate.');nextStage(db,g,now);break;}
+   case 'ADVANCE':{operator();const next={ACT1:'ACT2',ACT2:'ACT3'}[s.phase];if(!next)fail('invalid phase');db.prepare('UPDATE games SET phase=? WHERE id=?').run(next,g);startSearch(db,g,now);break;}
+   case 'NEXT_STAGE':{operator();if(!isStage(db,g,'BRIEFING','DECIDE'))fail('Non c’è un briefing in corso.');if(s.phase==='ACT3'&&isStage(db,g,'DECIDE'))fail('È l’ultima decisione: votate.');nextStage(db,g,now);break;}
+   case 'BRIEFING':operator();startBriefing(db,g,payload.mode,now);break;
+   case 'FLOW_SETTINGS':operator();saveSettings(db,g,payload);break;
    case 'VOTE':{
-    operator();if(!['ACT3','LAST_MAN_STANDING'].includes(s.phase)&&!isStage(db,g,'BRIEFING'))fail('Si vota durante un briefing, nell’Atto III o in Last Man Standing.');
+    operator();if(!['ACT3','LAST_MAN_STANDING'].includes(s.phase)&&!isStage(db,g,'BRIEFING','DECIDE'))fail('Si vota durante un briefing, nell’Atto III o in Last Man Standing.');
     if(s.phase==='LAST_MAN_STANDING'&&now>=s.vote_deadline)fail('Tempo per il voto scaduto.');
     if(p.role!=='centralinista'&&!p.is_admin)fail('Solo il Centralinista può votare.');
     const choice=String(payload.entity||'');if(!profiles.some(q=>q.id===choice))fail('Scegli un’entità valida.');
     const actual=db.prepare('SELECT id FROM entities WHERE game_id=? LIMIT 1').get(g)?.id;if(!actual)fail('Entità attiva non trovata.');
-    const phase=choice===actual?'VICTORY_TEAM':'GAME_OVER_WRONG_ENTITY';
+    const impostor=flowOf(db,g)&&db.prepare("SELECT id FROM players WHERE game_id=? AND role='impostor' AND is_admin=0").get(g)?.id;
+    if(impostor&&!payload.impostor)fail('Indica anche l’Impostore.');
+    const phase=choice!==actual?'GAME_OVER_WRONG_ENTITY':impostor&&payload.impostor!==impostor?'GAME_OVER_WRONG_IMPOSTOR':'VICTORY_TEAM';
     db.prepare('UPDATE games SET phase=? WHERE id=?').run(phase,g);extra.vote=choice;extra.result=phase;break;
    }
    case 'BUY':buy(db,p,s,payload.item,payload.inCall===true,payload.target,now);break;

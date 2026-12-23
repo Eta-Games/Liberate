@@ -1,22 +1,72 @@
-const box=document.createElement('div'),text=document.createElement('div'),close=document.createElement('button');
-box.style.cssText='position:sticky;top:0;z-index:50;padding:12px 16px;background:#19171b;border-bottom:3px solid #9d262e;color:#eee;text-align:center;white-space:pre-line';
-close.textContent='Chiudi briefing';
-close.onclick=()=>window.liberateAction('NEXT_STAGE',{});
-box.append(text,close);
+import {groupControls} from './conference.js';
 
-const names={SEARCH:'Ricerca',EVENT:'Evento del mostro',BRIEFING:'Briefing'};
+const $=id=>document.getElementById(id);
+const make=(tag,props={})=>Object.assign(document.createElement(tag),props);
+const act=(type,payload={})=>window.liberateAction(type,payload);
+const box=make('div'),text=make('div'),buttons=make('div'),vote=make('div'),call=make('div'),settings=make('details');
+box.style.cssText='position:sticky;top:0;z-index:50;max-height:80vh;overflow:auto;padding:12px 16px;background:#19171b;border-bottom:3px solid #9d262e;color:#eee;text-align:center';
+text.style.whiteSpace='pre-line';
+
+const base=make('button',{onclick:()=>act('BRIEFING',{mode:'base'})}),remote=make('button',{onclick:()=>act('BRIEFING',{mode:'remote'})});
+const next=make('button',{onclick:()=>act('NEXT_STAGE')});
+buttons.append(base,remote,next);
+
+const entity=make('select'),suspect=make('select');
+const confirmVote=make('button',{textContent:'Vota',onclick:()=>{
+ if(entity.value&&suspect.value&&confirm('Il voto chiude la partita. Confermare?'))act('VOTE',{entity:entity.value,impostor:suspect.value});
+}});
+vote.append(entity,suspect,confirmVote);
+
+const fields={act:'Minuti per atto',base:'Minuti briefing in sede',remote:'Minuti briefing a distanza',events:'Eventi per briefing',decide:'Secondi per decidere'};
+const inputs={};
+settings.append(make('summary',{textContent:'Tempi della partita'}));
+for(const [key,label] of Object.entries(fields)){
+ inputs[key]=make('input',{type:'number'});
+ inputs[key].onchange=()=>act('FLOW_SETTINGS',{[key]:Number(inputs[key].value)});
+ const row=make('label',{textContent:label+' '});
+ row.append(inputs[key]);
+ settings.append(row);
+}
+box.append(text,buttons,vote,call,settings);
+
+let choices='';
+function fill(state){
+ const people=state.players.filter(p=>p.id!==state.me.id),key=JSON.stringify(people.map(p=>[p.id,p.name]));
+ if(key===choices)return;
+ choices=key;
+ entity.replaceChildren(new Option('Entità sospettata',''),...state.game.entity_catalog.map(id=>new Option(id,id)));
+ suspect.replaceChildren(new Option('Impostore sospettato',''),...people.map(p=>new Option(p.name,p.id)));
+}
+function hideOld(hidden){
+ for(const el of [document.querySelector('[data-game="ADVANCE"]'),document.querySelector('[data-game="VOTE"]'),$('entityVote'),document.querySelector('label[for="entityVote"]')])if(el)el.hidden=hidden;
+}
 
 window.addEventListener('liberate:state',e=>{
- const {flow,me}=e.detail.state;
- if(!flow){box.remove();return}
- const central=me.role==='centralinista',last=flow.stage==='BRIEFING'&&flow.act===3;
- const time=flow.left==null?'prop '+flow.props.done+'/'+flow.props.total:Math.floor(flow.left/60)+':'+String(flow.left%60).padStart(2,'0');
- const lines=['Atto '+flow.act+' · '+(last?'Briefing finale':names[flow.stage])+' · '+time];
- if(flow.stage==='BRIEFING')lines.push(central?(last?'Votate ora l’entità.':'Se siete certi, votate subito.'):'Torna alla base.');
+ const state=e.detail.state,{flow,me,flow_settings}=state;
+ const round=$('lobbyDuration')?.closest('label');
+ if(round)round.hidden=true;
+ hideOld(!!flow);
+ groupControls(call,flow?.stage==='BRIEFING'&&flow.mode==='remote'&&!!me.alive&&!me.is_admin);
+ if(!flow&&!flow_settings){box.remove();return}
+ if(!box.isConnected)document.body.prepend(box);
+ settings.hidden=!flow_settings;
+ for(const key in inputs)if(flow_settings&&document.activeElement!==inputs[key])inputs[key].value=flow_settings[key];
+ const central=me.role==='centralinista'&&!!flow;
+ buttons.hidden=vote.hidden=!central;
+ if(!flow){text.textContent='';return}
+ const names={SEARCH:'Ricerca',CHOOSE:'Scelta del briefing',BRIEFING:flow.mode==='base'?'Briefing in sede':'Briefing a distanza',DECIDE:'Decisione'};
+ const lines=['Atto '+flow.act+' · '+names[flow.stage]+' · '+Math.floor(flow.left/60)+':'+String(flow.left%60).padStart(2,'0')];
+ if(flow.stage==='SEARCH')lines.push('Prop '+flow.props.done+'/'+flow.props.total);
+ if(flow.stage==='BRIEFING'&&flow.mode==='base')lines.push('Tornate alla base.');
+ if(flow.stage==='DECIDE')lines.push(flow.act===3?'Ultima possibilità: votate.':'Il Centralinista decide: votare o continuare.');
  if(flow.clues?.length)lines.push('Dati sul mostro: '+flow.clues.join(', '));
  text.textContent=lines.join('\n');
- close.hidden=!(central&&flow.stage==='BRIEFING'&&!last);
- const advance=document.querySelector('[data-game="ADVANCE"]');
- if(advance)advance.hidden=true;
- if(!box.isConnected)document.body.prepend(box);
+ if(!central)return;
+ base.hidden=remote.hidden=flow.stage!=='CHOOSE';
+ base.textContent='Briefing in sede ('+flow_settings.base+' min)';
+ remote.textContent='A distanza ('+flow_settings.remote+' min)';
+ next.hidden=!(flow.stage==='BRIEFING'||(flow.stage==='DECIDE'&&flow.act<3));
+ next.textContent=flow.stage==='BRIEFING'?'Chiudi briefing':'Continua';
+ vote.hidden=!['BRIEFING','DECIDE'].includes(flow.stage);
+ fill(state);
 });

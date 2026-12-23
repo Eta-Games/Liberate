@@ -1,5 +1,5 @@
 import {shield} from './powerups.js';
-import {flowOf,isStage} from './flow.js';
+import {flowOf,isPaused} from './flow.js';
 import {graphFor,snap,route,walk} from './streets.js';
 import { profiles, segmentDistance } from './game.js';
 import { teleportPoint, teleportDelay } from './thismen.js';
@@ -23,7 +23,7 @@ export function tick(db,now=Date.now()){
     continue;
    }
    const elapsedMinutes=g.started_at?Math.floor((now-g.started_at)/60000):0;
-   const paidMinutes=g.round_minutes?Math.min(elapsedMinutes,g.round_minutes):elapsedMinutes;
+   const paidMinutes=g.round_minutes&&!flowOf(db,g.id)?Math.min(elapsedMinutes,g.round_minutes):elapsedMinutes;
    if(paidMinutes>(g.coin_paid_minutes||0)){
     const earned=(paidMinutes-(g.coin_paid_minutes||0))*g.coin_per_minute;
     db.prepare('UPDATE games SET wallet=wallet+?,coin_paid_minutes=? WHERE id=?').run(earned,paidMinutes,g.id);
@@ -40,7 +40,7 @@ export function tick(db,now=Date.now()){
     }
    }
    db.prepare('DELETE FROM game_effects WHERE game_id=? AND expires<=?').run(g.id,now);
-   if(g.started_at&&g.round_minutes&&now>=g.started_at+g.round_minutes*60000&&(flowOf(db,g.id)?.stage||'SEARCH')==='SEARCH'){
+   if(g.started_at&&g.round_minutes&&now>=g.started_at+g.round_minutes*60000&&!flowOf(db,g.id)){
     db.prepare("UPDATE games SET phase='GAME_OVER_TIME' WHERE id=?").run(g.id);log(g.id,'ROUND_TIMEOUT',{minutes:g.round_minutes});continue;
    }
    if(g.phase==='LAST_MAN_STANDING'&&now>=g.vote_deadline){db.prepare("UPDATE games SET phase='GAME_OVER_VOTE' WHERE id=?").run(g.id);log(g.id,'VOTE_TIMEOUT',{});continue}
@@ -50,7 +50,7 @@ export function tick(db,now=Date.now()){
     db.prepare('DELETE FROM outside_area WHERE player=?').run(id);
     db.prepare('DELETE FROM warnings WHERE game_id=? AND player=?').run(g.id,id);
    }
-   for(const e of isStage(db,g.id,'BRIEFING')?[]:db.prepare('SELECT * FROM entities WHERE game_id=? AND next_tick<=?').all(g.id,now)){
+   for(const e of isPaused(db,g.id)?[]:db.prepare('SELECT * FROM entities WHERE game_id=? AND next_tick<=?').all(g.id,now)){
     const p=profiles.find(x=>x.id===e.id);if(!p)continue;
     const candidates=db.prepare("SELECT * FROM players WHERE game_id=? AND alive=1 AND is_admin=0 AND role IN ('centralinista','explorer') AND (gps_at BETWEEN ? AND ? OR (role='centralinista' AND inside_base=1))").all(g.id,now-15000,now).filter(t=>!away.has(t.id));
     const dist=t=>Math.hypot(t.x-e.x,t.y-e.y);

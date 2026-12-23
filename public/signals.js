@@ -25,6 +25,7 @@ loadInvite();
 const nameOf=p=>p?.is_admin||p?.role==='lobby_host'?'Host PC':p?.name||p?.id?.split('-').at(-1)?.toUpperCase()||'Giocatore';
 function log(text){const row=document.createElement('div');row.className='entry';const t=document.createElement('time');t.textContent=new Date().toLocaleTimeString('it-IT');const s=document.createElement('span');s.textContent=text;row.append(t,s);$('events').prepend(row);while($('events').children.length>100)$('events').lastChild.remove()}
 function send(data){if(socket?.readyState===WebSocket.OPEN){socket.send(JSON.stringify(data));return true}return false}
+window.liberateSend=send;window.liberateIce=()=>iceServers;
 function connection(on){$('dot').classList.toggle('on',on);$('status').textContent=on?'Connesso':'Disconnesso';$('disconnect').hidden=!on;$('token').disabled=on;$('login').querySelector('button').hidden=on;refreshControls()}
 function refreshControls(){
  const ready=socket?.readyState===WebSocket.OPEN&&!!session;
@@ -32,7 +33,7 @@ function refreshControls(){
  document.querySelectorAll('[data-game]').forEach(b=>{
   b.disabled=!ready||!canOperate;
   if(ready&&b.dataset.game==='ADVANCE')b.disabled=!canOperate||!['ACT1','ACT2'].includes(session.game.phase);
-  if(ready&&b.dataset.game==='VOTE')b.disabled=!canOperate||(!['ACT3','LAST_MAN_STANDING'].includes(session.game.phase)&&session.flow?.stage!=='BRIEFING')||!$('entityVote')?.value;
+  if(ready&&b.dataset.game==='VOTE')b.disabled=!canOperate||!['ACT3','LAST_MAN_STANDING'].includes(session.game.phase)||!$('entityVote')?.value;
   if(ready&&b.dataset.game==='REQUEST_CHECKIN')b.disabled=!session.me.alive||session.me.inside_base===1||session.me.pending===1;
   if(ready&&b.dataset.game==='LEAVE_BASE')b.disabled=!session.me.alive||session.me.inside_base!==1;
  });
@@ -193,6 +194,7 @@ function drawPatch(info){
 if($('patchStart'))$('patchStart').onclick=()=>send({type:'call_patch',a:$('patchA').value,b:$('patchB').value});
 async function handle(m){
  if(m.type?.startsWith('tap_')){window.onTap?.(m);return}
+ if(m.type?.startsWith('group_')){await window.onGroup?.(m);return}
  if(m.type==='state'){
   const hostPage=location.pathname.startsWith('/central'),operator=m.state.me.role==='centralinista'||(m.state.me.is_admin&&m.state.game.phase==='LOBBY');
   if(hostPage!==operator){location.replace(operator?'/central':'/player');return}
