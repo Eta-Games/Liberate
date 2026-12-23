@@ -1,4 +1,4 @@
-import {signs,deduce} from '/signs.js';
+import {signs,deduce,names} from '/signs.js';
 const $=id=>document.getElementById(id);
 const act=(type,payload={})=>window.liberateAction?.(type,payload);
 const svgEl=name=>document.createElementNS('http://www.w3.org/2000/svg',name);
@@ -103,7 +103,7 @@ function suspects(){
  for(const [sign,v] of bySign)if(v.size>1)list.append(el('li','Contraddizione: '+signs.find(s=>s.id===sign)?.label,'clash'));
  const result=deduce(pick('yes'),pick('no'));
  if(!result.some(r=>r.possible))list.append(el('li','Nessuna entità combacia: controlla i fili.','clash'));
- for(const r of result)list.append(el('li',r.id+(r.matched?' · '+r.matched+' indizi':''),r.possible?'':'out'));
+ for(const r of result)list.append(el('li',(names[r.id]||r.id)+(r.matched?' · '+r.matched+' indizi':''),r.possible?'':'out'));
 }
 function side(){
  const pending=state.evidence.filter(e=>!e.pinned);$('pendingCount').textContent=pending.length;

@@ -53,5 +53,5 @@ test('board: signs, links, photos and permissions',()=>{
 test('deduction table covers every entity and narrows to thisMen',()=>{
  assert.deepEqual(Object.keys(traits).sort(),profiles.map(p=>p.id).sort());
  for(const t of Object.values(traits))for(const s of t)assert.ok(signs.some(q=>q.id===s));
- assert.deepEqual(deduce(['nebbia'],[]).filter(r=>r.possible).map(r=>r.id),['thisMen']);
+ assert.deepEqual(deduce(['nebbia','salto'],[]).filter(r=>r.possible).map(r=>r.id),['thisMen']);
 });

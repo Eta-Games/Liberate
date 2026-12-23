@@ -5,9 +5,9 @@ import { randomBytes, createHash, randomUUID, randomInt } from 'node:crypto';
 import { applyPhones, lobbyGps, reposition } from './gps.js';
 import { signs } from '../public/signs.js';
 import { checkHost, drawCentralinista, pickCentralinista, loginOnPc, movePc } from './roles.js';
-// Per ora l’unica entità in gioco è thisMen.
 export const profiles = [
- ['thisMen',2,3,20,2,[0.2,0.2,0.6]]
+ ['thisMen',2,3,20,2,[0.2,0.2,0.6]],
+ ['ciochins',6,3,20,2,[0.7,0.4,0.5]]
 ].map(([id,step_meters,tick_interval_sec,aggro_radius_m,kill_corridor_tolerance_m,w])=>({id,step_meters,tick_interval_sec,aggro_radius_m,kill_corridor_tolerance_m,signature_profile:{audio:w[0],telemetry:w[1],photo:w[2]}}));
 const hash=s=>createHash('sha256').update(s).digest('hex');
 export function openDB(path=':memory:'){
@@ -131,6 +131,7 @@ export function startRound(db,g,now=Date.now(),chosen,dev){
  const others=people.filter(p=>p.id!==centralinista.id),impostor=others.length&&!(dev&&others.length===1&&dev.second!=='impostor')?others[randomInt(others.length)]:null;
  const entity=profiles.find(p=>p.id===dev?.entity)?.id||profiles[randomInt(profiles.length)].id;
  db.prepare('UPDATE games SET dev_safe=? WHERE id=?').run(dev?.safe?1:0,g);
+ db.prepare('INSERT OR IGNORE INTO entities(game_id,id,x,y,next_tick) VALUES(?,?,0,0,?)').run(g,entity,now);
  db.prepare('DELETE FROM entities WHERE game_id=? AND id<>?').run(g,entity);
  db.prepare("UPDATE players SET alive=0,pending=0,inside_base=0 WHERE game_id=? AND is_admin=1").run(g);
  db.prepare("UPDATE players SET role='explorer',pending=0,inside_base=CASE WHEN alive=1 AND online_at>=? THEN 1 ELSE 0 END,alive=CASE WHEN alive=1 AND online_at>=? THEN 1 ELSE 0 END WHERE game_id=? AND is_admin=0").run(now-35000,now-35000,g);
@@ -164,7 +165,7 @@ export function seed(db){
  }
  tokens.host=tokens.centralinista; // Compatibilità con i vecchi token demo.
  ensureProps(db,id);
- for(const [i,p] of profiles.entries()) db.prepare('INSERT INTO entities(game_id,id,x,y,next_tick) VALUES(?,?,?,?,?)').run(id,p.id,100+i*18,100+(i%3)*22,Date.now()+10000);
+ for(const [i,p] of profiles.slice(0,1).entries()) db.prepare('INSERT INTO entities(game_id,id,x,y,next_tick) VALUES(?,?,?,?,?)').run(id,p.id,100+i*18,100+(i%3)*22,Date.now()+10000);
  return {id,tokens};
 }
 export function createRoom(db){

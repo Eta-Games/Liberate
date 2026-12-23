@@ -1,4 +1,4 @@
-// Nebbia bianca di thisMen, da sovrapporre a una foto SVG.
+// Nebbia bianca dell’entità, da sovrapporre a una foto SVG.
 export const PHOTO_FOG_RANGE_M=35;
 export function fog(w,h,rng=Math.random){
  const cx=w*(.3+rng()*.4),cy=h*(.35+rng()*.3);
@@ -7,6 +7,6 @@ export function fog(w,h,rng=Math.random){
 }
 export function fogNear(db,player,now=Date.now()){
  if(!player.gps_at||now-player.gps_at>15000||!Number.isFinite(player.x))return false;
- const e=db.prepare("SELECT x,y FROM entities WHERE game_id=? AND id='thisMen'").get(player.game_id);
+ const e=db.prepare("SELECT x,y FROM entities WHERE game_id=?").get(player.game_id);
  return !!e&&Math.hypot(e.x-player.x,e.y-player.y)<=PHOTO_FOG_RANGE_M;
 }

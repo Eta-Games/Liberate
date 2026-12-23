@@ -11,17 +11,18 @@ import {WebSocketServer,WebSocket} from 'ws';
 import {openDB,seed,createRoom,joinRoom,authenticate,execute,snapshot} from './game.js';
 import {initWorker,tick} from './worker.js';
 import {createIce} from './ice.js';
-import {fog,fogNear} from './fog.js';
+import {fogNear} from './fog.js';
+import {apparition,lookOf} from './entities.js';
 const db=openDB(process.env.DB_PATH||'game.sqlite');initWorker(db);
 // Dopo un riavvio del server nessuno è collegato finché non si riconnette.
 db.prepare('UPDATE players SET offline_since=? WHERE online_at IS NOT NULL AND is_admin=0').run(Date.now());
 if(!db.prepare('SELECT id FROM games LIMIT 1').get()){
  const demo=seed(db);fs.writeFileSync('demo-credentials.json',JSON.stringify(demo,null,2));console.log('Demo tokens saved to demo-credentials.json');
 }
-const assets={'/':'../public/index.html','/login':'../public/index.html','/central':'../public/central.html','/central/cameras':'../public/central.html','/central/evidence':'../public/central.html','/central/radar':'../public/central.html','/central/comms':'../public/central.html','/ops.js':'../public/ops.js','/ops.css':'../public/ops.css','/board.js':'../public/board.js','/signs.js':'../public/signs.js','/calls.js':'../public/calls.js','/field.js':'../public/field.js','/satmap.js':'../public/satmap.js','/theme.css':'../public/theme.css','/fx.js':'../public/fx.js','/flow.js':'../public/flow.js','/conference.js':'../public/conference.js','/gps-lobby.js':'../public/gps-lobby.js','/gps-pc.js':'../public/gps-pc.js','/parked.js':'../public/parked.js','/pick.js':'../public/pick.js','/player':'../public/player.html','/login.js':'../public/login.js','/signals.js':'../public/signals.js','/signals.css':'../public/signals.css','/horror-scene.svg':'../public/horror-scene.svg','/logo.png':'../public/logo.png','/banner.jpg':'../public/banner.jpg','/icon.png':'../public/icon.png','/dev.js':'../public/dev.js','/powerups.js':'../public/powerups.js','/taccuino.js':'../public/taccuino.js','/go-to-sleep.wav':'../public/go-to-sleep.wav','/thisman.png':'../public/thisman.png'};
-function analogPhoto(mime,bytes,mist=false){
+const assets={'/':'../public/index.html','/login':'../public/index.html','/central':'../public/central.html','/central/cameras':'../public/central.html','/central/evidence':'../public/central.html','/central/radar':'../public/central.html','/central/comms':'../public/central.html','/ops.js':'../public/ops.js','/ops.css':'../public/ops.css','/board.js':'../public/board.js','/signs.js':'../public/signs.js','/calls.js':'../public/calls.js','/field.js':'../public/field.js','/satmap.js':'../public/satmap.js','/theme.css':'../public/theme.css','/fx.js':'../public/fx.js','/flow.js':'../public/flow.js','/conference.js':'../public/conference.js','/gps-lobby.js':'../public/gps-lobby.js','/gps-pc.js':'../public/gps-pc.js','/parked.js':'../public/parked.js','/pick.js':'../public/pick.js','/player':'../public/player.html','/login.js':'../public/login.js','/signals.js':'../public/signals.js','/signals.css':'../public/signals.css','/horror-scene.svg':'../public/horror-scene.svg','/logo.png':'../public/logo.png','/banner.jpg':'../public/banner.jpg','/icon.png':'../public/icon.png','/dev.js':'../public/dev.js','/powerups.js':'../public/powerups.js','/taccuino.js':'../public/taccuino.js','/go-to-sleep.wav':'../public/go-to-sleep.wav','/thisman.png':'../public/thisman.png','/ciochins.jpg':'../public/ciochins.jpg','/sword.wav':'../public/sword.wav'};
+function analogPhoto(mime,bytes,extra=''){
  const image='data:'+mime+';base64,'+bytes.toString('base64');
- return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000"><defs><filter id="film"><feColorMatrix type="saturate" values=".58"/><feComponentTransfer><feFuncR type="linear" slope="1.22" intercept="-.06"/><feFuncG type="linear" slope="1.12" intercept="-.045"/><feFuncB type="linear" slope=".94" intercept="-.025"/></feComponentTransfer></filter><radialGradient id="shade"><stop offset=".48" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#050608" stop-opacity=".62"/></radialGradient><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="11"/><feColorMatrix values=".32 0 0 0 .22 .32 0 0 0 .17 .32 0 0 0 .1 0 0 0 .15 0"/></filter></defs><rect width="1000" height="1000" fill="#141514"/><image href="${image}" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid meet" filter="url(#film)"/>${mist?fog(1000,1000):''}<rect width="1000" height="1000" fill="url(#shade)"/><rect width="1000" height="1000" filter="url(#noise)" opacity=".26"/></svg>`);
+ return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000"><defs><filter id="film"><feColorMatrix type="saturate" values=".58"/><feComponentTransfer><feFuncR type="linear" slope="1.22" intercept="-.06"/><feFuncG type="linear" slope="1.12" intercept="-.045"/><feFuncB type="linear" slope=".94" intercept="-.025"/></feComponentTransfer></filter><radialGradient id="shade"><stop offset=".48" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#050608" stop-opacity=".62"/></radialGradient><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="11"/><feColorMatrix values=".32 0 0 0 .22 .32 0 0 0 .17 .32 0 0 0 .1 0 0 0 .15 0"/></filter></defs><rect width="1000" height="1000" fill="#141514"/><image href="${image}" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid meet" filter="url(#film)"/>${extra}<rect width="1000" height="1000" fill="url(#shade)"/><rect width="1000" height="1000" filter="url(#noise)" opacity=".26"/></svg>`);
 }
 const server=http.createServer(async(req,res)=>{
  const send=(code,obj)=>{res.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});res.end(JSON.stringify(obj))};
@@ -65,7 +66,7 @@ const server=http.createServer(async(req,res)=>{
    const a=JSON.parse(body||'{}'),match=typeof a.data==='string'&&a.data.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
    if(!match||typeof a.key!=='string'||a.key.length<1||a.key.length>120)return send(400,{error:'Foto-prova non valida.'});
    const sourceMime=match[1],bytes=Buffer.from(match[2],'base64');if(bytes.length>1500000||!bytes.length)return send(413,{error:'Foto troppo grande (massimo 1,5 MB).'});
-   const digest=createHash('sha256').update(sourceMime).update(bytes).digest('hex'),processed=analogPhoto(sourceMime,bytes,takePhotoRequest(db,p.game_id)||fogNear(db,p)),mime='image/svg+xml',g=p.game_id;
+   const digest=createHash('sha256').update(sourceMime).update(bytes).digest('hex'),processed=analogPhoto(sourceMime,bytes,takePhotoRequest(db,p.game_id)||fogNear(db,p)?apparition(db,p.game_id,1000,1000):''),mime='image/svg+xml',g=p.game_id;
    db.exec('BEGIN IMMEDIATE');
    try{
     const old=db.prepare('SELECT request_hash,result FROM events WHERE game_id=? AND actor=? AND key=?').get(g,p.id,a.key);
@@ -132,12 +133,13 @@ const gameCall=g=>[...calls.values()].find(c=>c.game===g);
 const links=g=>db.prepare("SELECT COALESCE(SUM(quantity),0) n FROM inventory WHERE game_id=? AND item='PATCH-LINK'").get(g).n;
 function ringTimeout(c){setTimeout(()=>{if(calls.has(c.id)&&!c.accepted)endCall(c.id,'Nessuna risposta')},30000).unref()}
 function sendCall(c,message){for(const id of [c.host,c.target])deliver(c.game,id,message)}
-// La frase di This Man: si sente solo se l’entità della partita è lui.
+// Il suono dell’entità della partita.
 function scheduleWhisper(c){
  if(c.whispered)return;c.whispered=true;
  const game=db.prepare('SELECT dev_safe FROM games WHERE id=?').get(c.game);
- if(!db.prepare("SELECT 1 FROM entities WHERE game_id=? AND id='thisMen'").get(c.game)||(!game.dev_safe&&Math.random()>.6))return;
- setTimeout(()=>{if(calls.has(c.id))sendCall(c,{type:'call_whisper',id:c.id})},game.dev_safe?5000:8000+Math.random()*22000).unref();
+ const look=lookOf(db,c.game);
+ if(!look||(!game.dev_safe&&Math.random()>.6))return;
+ setTimeout(()=>{if(calls.has(c.id))sendCall(c,{type:'call_whisper',id:c.id,sound:look.sound})},game.dev_safe?5000:8000+Math.random()*22000).unref();
 }
 function scheduleNaturalGlitch(c){
  if(!calls.has(c.id)||!c.accepted)return;scheduleWhisper(c);

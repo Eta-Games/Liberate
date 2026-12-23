@@ -1,4 +1,5 @@
 import {scatterPoints} from './game.js';
+import {lookOf} from './entities.js';
 import {notify,shield,setFx,active} from './powerups.js';
 import {signs,traits} from '../public/signs.js';
 
@@ -164,5 +165,5 @@ export function tickFlow(db,now=Date.now()){
 export function flowView(db,g,central,now=Date.now()){
  const f=flowOf(db,g);
  if(!f)return;
- return {stage:f.stage,mode:f.mode,act:Number(f.phase.slice(3)),left:Math.max(0,Math.ceil((f.until-now)/1000)),props:propsOf(db,g),caught:active(db,g,'*','CAUGHT',now),scare:db.prepare("SELECT player target,until id FROM powerfx WHERE game_id=? AND kind='SCARE' AND until>?").get(g,now),clues:central?JSON.parse(f.clues).map(id=>signs.find(s=>s.id===id).label):undefined};
+ return {stage:f.stage,mode:f.mode,act:Number(f.phase.slice(3)),left:Math.max(0,Math.ceil((f.until-now)/1000)),props:propsOf(db,g),look:lookOf(db,g),given:f.given,caught:active(db,g,'*','CAUGHT',now),scare:db.prepare("SELECT player target,until id FROM powerfx WHERE game_id=? AND kind='SCARE' AND until>?").get(g,now),clues:central?JSON.parse(f.clues).map(id=>signs.find(s=>s.id===id).label):undefined};
 }

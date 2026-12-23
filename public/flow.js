@@ -1,4 +1,5 @@
 import {groupControls} from './conference.js';
+import {names} from './signs.js';
 
 const $=id=>document.getElementById(id);
 const make=(tag,props={})=>Object.assign(document.createElement(tag),props);
@@ -30,18 +31,25 @@ for(const [key,label] of Object.entries(fields)){
 }
 box.append(text,buttons,vote,call,settings);
 
-let choices='',seen=0;
+let choices='',seen=0,heard='';
+function listen(flow){
+ if(flow?.stage!=='BRIEFING'||flow.mode!=='remote'||!flow.given)return;
+ const key=flow.act+':'+flow.given;
+ if(key===heard)return;
+ heard=key;
+ new Audio(flow.look.sound).play().catch(()=>{});
+}
 function scare(state){
  const {flow,me}=state;
  if(!flow?.scare||flow.scare.id===seen)return;
  seen=flow.scare.id;
  const mine=flow.scare.target===me.id||flow.scare.target==='*';
- const screen=make('div'),face=make('img',{src:'/thisman.png'}),words=make('b',{textContent:mine?'È QUI PER TE':'È QUI'});
+ const screen=make('div'),face=make('img',{src:flow.look.image}),words=make('b',{textContent:mine?'È QUI PER TE':'È QUI'});
  screen.style.cssText='position:fixed;inset:0;z-index:2000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ff2b4e;font:700 32px monospace';
  face.style.cssText='max-width:90vw;max-height:70vh';
  screen.append(face,words);
  document.body.append(screen);
- new Audio('/go-to-sleep.wav').play().catch(()=>{});
+ new Audio(flow.look.sound).play().catch(()=>{});
  navigator.vibrate?.([800,200,800,200,800]);
  setTimeout(()=>screen.remove(),mine?5000:2500);
 }
@@ -49,7 +57,7 @@ function fill(state){
  const people=state.players.filter(p=>p.id!==state.me.id&&p.alive),key=JSON.stringify(people.map(p=>[p.id,p.name]));
  if(key===choices)return;
  choices=key;
- entity.replaceChildren(new Option('Entità sospettata',''),...state.game.entity_catalog.map(id=>new Option(id,id)));
+ entity.replaceChildren(new Option('Entità sospettata',''),...state.game.entity_catalog.map(id=>new Option(names[id]||id,id)));
  suspect.replaceChildren(new Option('Impostore sospettato',''),...people.map(p=>new Option(p.name,p.id)));
 }
 function hideOld(hidden){
@@ -59,6 +67,7 @@ function hideOld(hidden){
 window.addEventListener('liberate:state',e=>{
  const state=e.detail.state,{flow,me,flow_settings}=state;
  scare(state);
+ listen(flow);
  const round=$('lobbyDuration')?.closest('label');
  if(round)round.hidden=true;
  hideOld(!!flow);

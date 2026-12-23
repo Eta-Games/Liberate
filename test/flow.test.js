@@ -21,7 +21,8 @@ function start(){
  const run=now=>{tickFlow(db,now);const s=snapshot(db,g,central.id);return s.game.phase+' '+s.flow?.stage};
  const impostor=db.prepare("SELECT id FROM players WHERE game_id=? AND role='impostor'").get(g).id;
  const phase=()=>db.prepare('SELECT phase FROM games WHERE id=?').get(g).phase;
- return {db,g,central,collect,run,impostor,phase};
+ const entity=db.prepare('SELECT id FROM entities WHERE game_id=?').get(g).id;
+ return {db,g,central,collect,run,impostor,phase,entity};
 }
 
 test('tre atti: ricerca, briefing, decisione fino al voto scaduto',()=>{
@@ -57,23 +58,23 @@ test('tempo scaduto: spavento, uccisione o tutti presi secondo i prop',()=>{
 });
 
 test('accusare solo l’Impostore lo caccia e la partita continua',()=>{
- const {db,central,collect,run,impostor,phase}=start();
+ const {db,central,collect,run,impostor,phase,entity}=start();
  collect(101000);run(101000);
  execute(db,central,'b','BRIEFING',{mode:'remote'},101000);
  execute(db,central,'i','VOTE',{impostor},102000);
  assert.equal(phase(),'ACT1');
  assert.equal(db.prepare('SELECT alive FROM players WHERE id=?').get(impostor).alive,0);
  assert.throws(()=>execute(db,central,'j','VOTE',{impostor},102000));
- execute(db,central,'e','VOTE',{entity:'thisMen'},103000);
+ execute(db,central,'e','VOTE',{entity},103000);
  assert.equal(phase(),'VICTORY_TEAM');
 });
 
 test('entità giusta: piena con l’Impostore, a metà senza',()=>{
  for(const both of [true,false]){
-  const {db,central,collect,run,impostor,phase}=start();
+  const {db,central,collect,run,impostor,phase,entity}=start();
   collect(101000);run(101000);
   execute(db,central,'b','BRIEFING',{mode:'remote'},101000);
-  execute(db,central,'v','VOTE',{entity:'thisMen',impostor:both?impostor:''},102000);
+  execute(db,central,'v','VOTE',{entity,impostor:both?impostor:''},102000);
   assert.equal(phase(),both?'VICTORY_TEAM':'GAME_OVER_PARTIAL');
  }
 });
@@ -90,4 +91,15 @@ test('tempi modificabili e nuovo atto con prop nuovi',()=>{
  execute(db,central,'n2','NEXT_STAGE',{},103000);
  assert.equal(run(103000),'ACT2 SEARCH');
  assert.equal(db.prepare('SELECT COUNT(collected_by) n FROM props WHERE game_id=?').get(g).n,0);
+});
+
+test('Ciochins si può avviare ed è l’unica entità della partita',()=>{
+ const db=openDB();initWorker(db);const room=createRoom(db),admin=authenticate(db,room.token);
+ for(const n of ['Ada','Berto','Cora'])joinRoom(db,room.invite,n);
+ db.prepare('UPDATE players SET online_at=?').run(100000);
+ execute(db,admin,'o','SET_ORIGIN',{lat:43.77,lon:11.25},100000);
+ execute(db,admin,'f','FORCE_START',{entity:'ciochins'},100000);
+ assert.deepEqual(db.prepare('SELECT id FROM entities WHERE game_id=?').all(admin.game_id).map(e=>e.id),['ciochins']);
+ for(let t=101000;t<200000;t+=3000)tick(db,t);
+ assert.match(String(Buffer.from(db.prepare("SELECT data FROM photos WHERE kind='leak'").get().data)),/url\(#speed\)/);
 });
