@@ -1,3 +1,4 @@
+import {loadStreets} from './streets.js';
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -236,3 +237,5 @@ wss.on('connection',ws=>{
 setInterval(()=>{for(const w of wss.clients){if(!w.isAlive){w.terminate();continue}w.isAlive=false;w.ping()}},15000).unref();
 setInterval(()=>{try{tick(db);broadcast()}catch(e){console.error(e)}},1000).unref();
 server.listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log('Console http://0.0.0.0:'+(process.env.PORT||3000)));
+
+setInterval(()=>loadStreets(db).catch(e=>console.error(e)),5000).unref();

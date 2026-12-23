@@ -5,7 +5,7 @@ import { signs } from '../public/signs.js';
 import { checkHost, drawCentralinista, pickCentralinista, loginOnPc, movePc } from './roles.js';
 // Per ora l’unica entità in gioco è thisMen.
 export const profiles = [
- ['thisMen',2,3,18,2,[0.2,0.2,0.6]]
+ ['thisMen',2,3,20,2,[0.2,0.2,0.6]]
 ].map(([id,step_meters,tick_interval_sec,aggro_radius_m,kill_corridor_tolerance_m,w])=>({id,step_meters,tick_interval_sec,aggro_radius_m,kill_corridor_tolerance_m,signature_profile:{audio:w[0],telemetry:w[1],photo:w[2]}}));
 const hash=s=>createHash('sha256').update(s).digest('hex');
 export function openDB(path=':memory:'){
@@ -22,6 +22,7 @@ export function openDB(path=':memory:'){
  CREATE TABLE IF NOT EXISTS evidence_links(id TEXT PRIMARY KEY, game_id TEXT NOT NULL REFERENCES games(id), a TEXT NOT NULL, b TEXT NOT NULL, relation TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS props(game_id TEXT NOT NULL REFERENCES games(id), id TEXT NOT NULL, x REAL NOT NULL, y REAL NOT NULL, PRIMARY KEY(game_id,id));
  CREATE TABLE IF NOT EXISTS tokens(game_id TEXT NOT NULL REFERENCES games(id), id TEXT NOT NULL, x REAL NOT NULL, y REAL NOT NULL, collected_by TEXT, collected_at INTEGER, PRIMARY KEY(game_id,id));
+  CREATE TABLE IF NOT EXISTS streets(game_id TEXT PRIMARY KEY, origin TEXT NOT NULL, data TEXT NOT NULL);
   CREATE TABLE IF NOT EXISTS warnings(game_id TEXT, entity TEXT, player TEXT, since INTEGER, PRIMARY KEY(game_id,entity,player));
   CREATE TABLE IF NOT EXISTS room_codes(code TEXT PRIMARY KEY, game_id TEXT NOT NULL UNIQUE REFERENCES games(id), joined INTEGER NOT NULL DEFAULT 0);
  CREATE TABLE IF NOT EXISTS room_invites(invite TEXT PRIMARY KEY, game_id TEXT NOT NULL UNIQUE REFERENCES games(id), joined INTEGER NOT NULL DEFAULT 0);
@@ -241,6 +242,8 @@ export function snapshot(db,g,actor){
  entities:host?db.prepare('SELECT * FROM entities WHERE game_id=?').all(g).map(e=>({...e,id:'ENTITÀ'})):undefined,
  props:host?db.prepare('SELECT id,x,y,collected_by,available_at FROM props WHERE game_id=? ORDER BY id').all(g):undefined,
  props_nearby:host?undefined:nearbyProps(db,g,me),
+ monster_near:!host&&!!me&&!!me.alive&&!me.inside_base&&db.prepare('SELECT x,y,id FROM entities WHERE game_id=?').all(g).some(e=>Math.hypot(e.x-me.x,e.y-me.y)<=(profiles.find(q=>q.id===e.id)?.aggro_radius_m||0))&&s.phase!=='LOBBY',
+ prop_taken:host?db.prepare("SELECT e.rowid id,p.name FROM events e JOIN players p ON p.id=e.actor WHERE e.game_id=? AND e.type='COLLECT_PROP' ORDER BY e.rowid DESC LIMIT 1").get(g):undefined,
  tokens:host?db.prepare('SELECT id,x,y,collected_by,collected_at FROM tokens WHERE game_id=? ORDER BY id').all(g):undefined,
  tokens_nearby:host?undefined:nearbyTokens(db,g,me),
  token_progress:db.prepare('SELECT COUNT(*) total,COUNT(collected_by) collected FROM tokens WHERE game_id=?').get(g),

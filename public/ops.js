@@ -203,3 +203,9 @@ if($('startRound'))$('startRound').onclick=()=>{
  if(!confirm('Avviare il round? I ruoli verranno assegnati e gli oggetti distribuiti nel raggio scelto.'))return;
  if(action('START_ROUND'))$('lobbyStatus').textContent='Avvio round…';
 };
+
+// Avvisa il Centralinista quando qualcuno raccoglie un prop.
+let lastProp;
+window.addEventListener('liberate:state',e=>{const t=e.detail.state.prop_taken,id=t?.id??0;
+ if(lastProp!==undefined&&id>lastProp){const n=document.createElement('div');n.setAttribute('role','status');n.textContent='📦 '+(t.name||'Qualcuno')+' ha raccolto un prop';n.style.cssText='position:fixed;right:16px;top:16px;z-index:999;padding:14px 18px;background:#8a5a12;color:#fff;border-radius:8px';document.body.append(n);setTimeout(()=>n.remove(),8000)}
+ lastProp=id});

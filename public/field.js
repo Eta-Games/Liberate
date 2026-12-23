@@ -121,3 +121,14 @@ if($('shadowPanel')){
   window.LiberateNative?.ble?.(me.alive&&game.phase!=='LOBBY'?me.ble_token:'',imp);
  });
 }
+
+// Avvisi sul telefono: mostro vicino e prop vicino.
+const alertBar=(color,bottom)=>{const b=document.createElement('div');b.setAttribute('role','alert');b.hidden=true;b.style.cssText=`position:fixed;left:8px;right:8px;bottom:${bottom}px;z-index:95;padding:14px;text-align:center;font-weight:700;border-radius:8px;color:#fff;background:${color}`;document.body.append(b);return b};
+const monsterBar=alertBar('#b3121f',70),propBar=alertBar('#8a5a12',128);let monsterTimer=null;
+window.addEventListener('liberate:state',e=>{const s=e.detail.state,me=s.me;
+ monsterBar.hidden=!s.monster_near;monsterBar.textContent='⚠ MOSTRO VICINO ⚠ MOSTRO VICINO';
+ if(s.monster_near&&!monsterTimer){const buzz=()=>navigator.vibrate?.([300,100,300,100,300]);buzz();monsterTimer=setInterval(buzz,2000)}
+ if(!s.monster_near){clearInterval(monsterTimer);monsterTimer=null}
+ const d=me.alive&&Math.min(...(s.props_nearby||[]).map(p=>Math.hypot(p.x-me.x,p.y-me.y)));
+ propBar.hidden=!(d<=30);if(d<=30)propBar.textContent='📡 PROP VICINO · '+Math.round(d)+' m'+(d<=8?' · premi «Raccogli prop»':'');
+});

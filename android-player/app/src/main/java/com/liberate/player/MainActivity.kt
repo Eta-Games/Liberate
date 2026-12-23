@@ -20,6 +20,7 @@ import android.os.Build
 import android.provider.MediaStore
 import android.view.WindowManager
 import android.webkit.ValueCallback
+import android.webkit.WebResourceError
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
@@ -333,6 +334,18 @@ class MainActivity : Activity() {
     } catch (_: Exception) { false }
 
     @SuppressLint("SetJavaScriptEnabled")
+    private fun showOffline() {
+        web?.destroy(); web = null; radio.stop()
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+            setBackgroundColor(this@MainActivity.background); setPadding(dp(28), dp(28), dp(28), dp(28))
+        }
+        column.addView(TextView(this).apply { text = "Server non raggiungibile.\nAccendilo sul PC e riprova."; textSize = 20f; setTextColor(Color.WHITE); gravity = Gravity.CENTER })
+        column.addView(Button(this).apply { text = "Riprova"; styleButton(this, true); setOnClickListener { showPlayer() } })
+        column.addView(Button(this).apply { text = "Esci e cambia server"; styleButton(this); setOnClickListener { showLogin() } })
+        setContentView(column)
+    }
+
     private fun showPlayer() {
         val view = WebView(this)
         web = view
@@ -344,7 +357,7 @@ class MainActivity : Activity() {
             allowFileAccess = false
             allowContentAccess = false
             mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
-            mediaPlaybackRequiresUserGesture = true
+            mediaPlaybackRequiresUserGesture = false
             setSupportMultipleWindows(false)
         }
         view.webViewClient = object : WebViewClient() {
@@ -367,6 +380,10 @@ class MainActivity : Activity() {
                     showPlayer()
                 }
                 return true
+            }
+            // Server spento: schermata nativa, senza perdere la sessione.
+            override fun onReceivedError(v: WebView, request: WebResourceRequest, error: WebResourceError) {
+                if (request.isForMainFrame) v.post { showOffline() }
             }
             override fun onPageFinished(v: WebView, url: String) {
                 val path = runCatching { URI(url).path }.getOrNull()

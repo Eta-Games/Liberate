@@ -1,3 +1,4 @@
+import {graphFor,snap,route,walk} from './streets.js';
 import { profiles, segmentDistance } from './game.js';
 import { teleportPoint, teleportDelay } from './thismen.js';
 import { fog } from './fog.js';
@@ -55,7 +56,8 @@ export function tick(db,now=Date.now()){
     const mist=e.id==='thisMen';
     // Teletrasporto solo quando non sta già braccando qualcuno.
     if(mist&&now>=e.next_tp&&!exposed.some(t=>dist(t)<=p.aggro_radius_m)){
-     const q=e.next_tp?teleportPoint({players:exposed,terror:p.aggro_radius_m,radius:g.radius_m||100,cx:g.base_x,cy:g.base_y}):null;
+     let q=e.next_tp?teleportPoint({players:exposed,terror:p.aggro_radius_m,radius:g.radius_m||100,cx:g.base_x,cy:g.base_y}):null;
+     const roads=q&&graphFor(db,g);if(roads){const r=snap(roads,q);q=exposed.every(t=>Math.hypot(t.x-r.x,t.y-r.y)>p.aggro_radius_m)?{x:r.x,y:r.y}:null}
      db.prepare('UPDATE entities SET x=?,y=?,next_tick=?,next_tp=? WHERE game_id=? AND id=?').run(q?.x??e.x,q?.y??e.y,now+p.tick_interval_sec*1000,now+teleportDelay(),g.id,e.id);
      db.prepare('DELETE FROM warnings WHERE game_id=? AND entity=?').run(g.id,e.id);
      continue;
@@ -63,11 +65,14 @@ export function tick(db,now=Date.now()){
     const nearest=exposed.filter(t=>mist||dist(t)<=p.aggro_radius_m).sort((a,b)=>dist(a)-dist(b))[0];
     const dest=nearest||{x:g.base_x,y:g.base_y};const d=Math.hypot(dest.x-e.x,dest.y-e.y);
     const ratio=d?Math.min(p.step_meters,d)/d:0;
-    const x=e.x+(dest.x-e.x)*ratio,y=e.y+(dest.y-e.y)*ratio;
+    const roads=graphFor(db,g),move=roads?walk(route(roads,e,dest),p.step_meters):{points:[e,{x:e.x+(dest.x-e.x)*ratio,y:e.y+(dest.y-e.y)*ratio}]};
+    const {x,y}=move.points.at(-1);
+    // Dalla strada ti prende se è arrivata al punto più vicino a te e sei a portata.
+    const caught=(px,py)=>move.points.some((b,i)=>i&&segmentDistance(move.points[i-1].x,move.points[i-1].y,b.x,b.y,px,py)<=p.kill_corridor_tolerance_m)||(move.arrived&&Math.hypot(x-px,y-py)<=10);
     db.prepare('UPDATE entities SET x=?,y=?,next_tick=? WHERE game_id=? AND id=?').run(x,y,now+p.tick_interval_sec*1000,g.id,e.id);
     for(const t of candidates){
-     const breach=t.inside_base&&t.role==='centralinista'&&segmentDistance(e.x,e.y,x,y,g.base_x,g.base_y)<=p.kill_corridor_tolerance_m;
-     const hit=!t.inside_base&&segmentDistance(e.x,e.y,x,y,t.x,t.y)<=p.kill_corridor_tolerance_m;
+     const breach=t.inside_base&&t.role==='centralinista'&&caught(g.base_x,g.base_y);
+     const hit=!t.inside_base&&caught(t.x,t.y);
      if(!hit&&!breach){db.prepare('DELETE FROM warnings WHERE game_id=? AND entity=? AND player=?').run(g.id,e.id,t.id);continue}
      const w=db.prepare('SELECT since FROM warnings WHERE game_id=? AND entity=? AND player=?').get(g.id,e.id,t.id);
      if(!w){db.prepare('INSERT INTO warnings VALUES(?,?,?,?)').run(g.id,e.id,t.id,now);log(g.id,'ENTITY_WARNING',{entity:e.id,target:t.id});continue}
