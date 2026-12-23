@@ -274,6 +274,7 @@ class MainActivity : Activity() {
                 ObjectAnimator.ofFloat(column, View.TRANSLATION_X, 0f, -24f, 24f, -16f, 16f, 0f).setDuration(400).start()
             }
         })
+        decorateLogin(scroll, column)
         setContentView(scroll)
     }
 
