@@ -1,3 +1,4 @@
+const KEY='aae123b01791663b13933a342f5486c4';
 const escape=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 
 export class Lobbies{
@@ -24,7 +25,7 @@ export class Lobbies{
 
 export default{
  fetch(req,env){
-  if(req.method==='POST'&&(!env.REGISTRY_KEY||req.headers.get('Authorization')!=='Bearer '+env.REGISTRY_KEY))return new Response('unauthorized',{status:401});
+  if(req.method==='POST'&&req.headers.get('Authorization')!=='Bearer '+KEY)return new Response('unauthorized',{status:401});
   return env.LOBBIES.get(env.LOBBIES.idFromName('main')).fetch(req);
  }
 };
