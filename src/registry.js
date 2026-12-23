@@ -1,6 +1,6 @@
 import os from 'node:os';
 
-const URL_LISTA='',KEY='aae123b01791663b13933a342f5486c4';
+const URL_LISTA='https://liberate-lobby.eta-games-liberate.workers.dev',KEY='aae123b01791663b13933a342f5486c4';
 
 export function startRegistry(db,hostOnline){
  const base=process.env.PUBLIC_BASE_URL||process.env.PUBLIC_URL;

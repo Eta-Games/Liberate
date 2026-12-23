@@ -10,7 +10,7 @@ import org.json.JSONArray
 import java.net.URL
 import kotlin.concurrent.thread
 
-private const val REGISTRY_URL = ""
+private const val REGISTRY_URL = "https://liberate-lobby.eta-games-liberate.workers.dev"
 
 fun Activity.addServerList(column: LinearLayout, link: EditText, join: Button, style: (Button) -> Unit) {
     val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
