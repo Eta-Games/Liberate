@@ -1,3 +1,4 @@
+import {startRegistry} from './registry.js';
 import {takePhotoRequest} from './powerups.js';
 import {loadStreets} from './streets.js';
 import http from 'node:http';
@@ -249,3 +250,5 @@ setInterval(()=>{try{tick(db);broadcast()}catch(e){console.error(e)}},1000).unre
 server.listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log('Console http://0.0.0.0:'+(process.env.PORT||3000)));
 
 setInterval(()=>loadStreets(db).catch(e=>console.error(e)),5000).unref();
+
+startRegistry(db,g=>peers(g).some(w=>current(w)?.is_admin));

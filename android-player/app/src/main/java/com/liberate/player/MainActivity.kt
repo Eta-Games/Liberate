@@ -203,6 +203,7 @@ class MainActivity : Activity() {
         val button = Button(this).apply { text = "Entra nella stanza" }
         styleButton(button, true)
         column.addView(button)
+        addServerList(column, secret, button) { styleButton(it) }
         val error = text("", 14f, Color.rgb(255, 170, 160))
         button.setOnClickListener {
             val value = secret.text.toString().trim()
