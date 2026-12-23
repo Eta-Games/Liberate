@@ -13,7 +13,8 @@ buttons.append(base,remote,next);
 
 const entity=make('select'),suspect=make('select');
 const confirmVote=make('button',{textContent:'Vota',onclick:()=>{
- if(entity.value&&suspect.value&&confirm('Il voto chiude la partita. Confermare?'))act('VOTE',{entity:entity.value,impostor:suspect.value});
+ const message=entity.value?'Votare l’entità chiude la partita. Confermare?':'Cacciare '+suspect.selectedOptions[0].text+'?';
+ if((entity.value||suspect.value)&&confirm(message))act('VOTE',{entity:entity.value,impostor:suspect.value});
 }});
 vote.append(entity,suspect,confirmVote);
 
@@ -29,9 +30,23 @@ for(const [key,label] of Object.entries(fields)){
 }
 box.append(text,buttons,vote,call,settings);
 
-let choices='';
+let choices='',seen=0;
+function scare(state){
+ const {flow,me}=state;
+ if(!flow?.scare||flow.scare.id===seen)return;
+ seen=flow.scare.id;
+ const mine=flow.scare.target===me.id||flow.scare.target==='*';
+ const screen=make('div'),face=make('img',{src:'/thisman.png'}),words=make('b',{textContent:mine?'È QUI PER TE':'È QUI'});
+ screen.style.cssText='position:fixed;inset:0;z-index:2000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#ff2b4e;font:700 32px monospace';
+ face.style.cssText='max-width:90vw;max-height:70vh';
+ screen.append(face,words);
+ document.body.append(screen);
+ new Audio('/go-to-sleep.wav').play().catch(()=>{});
+ navigator.vibrate?.([800,200,800,200,800]);
+ setTimeout(()=>screen.remove(),mine?5000:2500);
+}
 function fill(state){
- const people=state.players.filter(p=>p.id!==state.me.id),key=JSON.stringify(people.map(p=>[p.id,p.name]));
+ const people=state.players.filter(p=>p.id!==state.me.id&&p.alive),key=JSON.stringify(people.map(p=>[p.id,p.name]));
  if(key===choices)return;
  choices=key;
  entity.replaceChildren(new Option('Entità sospettata',''),...state.game.entity_catalog.map(id=>new Option(id,id)));
@@ -43,6 +58,7 @@ function hideOld(hidden){
 
 window.addEventListener('liberate:state',e=>{
  const state=e.detail.state,{flow,me,flow_settings}=state;
+ scare(state);
  const round=$('lobbyDuration')?.closest('label');
  if(round)round.hidden=true;
  hideOld(!!flow);
@@ -69,4 +85,6 @@ window.addEventListener('liberate:state',e=>{
  next.textContent=flow.stage==='BRIEFING'?'Chiudi briefing':'Continua';
  vote.hidden=!['BRIEFING','DECIDE'].includes(flow.stage);
  fill(state);
+ suspect.hidden=flow.caught;
+ if(flow.caught)suspect.value='';
 });

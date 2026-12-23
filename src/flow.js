@@ -1,5 +1,5 @@
 import {scatterPoints} from './game.js';
-import {notify} from './powerups.js';
+import {notify,shield,setFx,active} from './powerups.js';
 import {signs,traits} from '../public/signs.js';
 
 const LIMITS={act:[10,1,120],base:[5,1,60],remote:[3,1,60],events:[3,0,10],decide:[60,10,600]};
@@ -59,16 +59,69 @@ export function startFlow(db,g,now){
 export function startBriefing(db,g,mode,now){
  if(!isStage(db,g,'CHOOSE'))throw Error('Non si può avviare un briefing adesso.');
  if(!['base','remote'].includes(mode))throw Error('Tipo di briefing non valido.');
- const s=settingsOf(db,g),p=propsOf(db,g);
- setStage(db,g,'BRIEFING',now,s[mode]*60000,mode,Math.floor(s.events*(p.total?p.done/p.total:1)));
+ const s=settingsOf(db,g);
+ setStage(db,g,'BRIEFING',now,s[mode]*60000,mode,s.events);
  notify(db,g,'*',mode==='base'?'📻 Briefing in sede: tornate alla base.':'📻 Briefing a distanza: entrate nella chiamata.',now);
+}
+
+function monsterHunt(db,g,now){
+ const p=propsOf(db,g);
+ if(p.done>=p.total)return false;
+ const e=db.prepare('SELECT x,y FROM entities WHERE game_id=?').get(g);
+ const prey=db.prepare("SELECT id,name,x,y,inside_base FROM players WHERE game_id=? AND role='explorer' AND alive=1 AND is_admin=0").all(g);
+ if(!e||!prey.length)return false;
+ const far=q=>q.x==null?Infinity:Math.hypot(q.x-e.x,q.y-e.y);
+ prey.sort((a,b)=>a.inside_base-b.inside_base||far(a)-far(b));
+ const nearest=prey[0],all=p.done===0,kill=p.done<p.total/2;
+ if(nearest.x!=null)db.prepare('UPDATE entities SET x=?,y=? WHERE game_id=?').run(nearest.x+4,nearest.y+4,g);
+ setFx(db,g,all?'*':nearest.id,'SCARE',now+7000);
+ if(!kill){
+  notify(db,g,'*','👁 Il mostro è addosso a '+nearest.name+'… e si ferma.',now);
+  return false;
+ }
+ if(db.prepare('SELECT dev_safe FROM games WHERE id=?').get(g).dev_safe)return false;
+ for(const q of all?prey:[nearest]){
+  if(shield(db,g,q.id,now))continue;
+  db.prepare('UPDATE players SET alive=0,inside_base=0 WHERE id=?').run(q.id);
+  notify(db,g,'*','💀 Il mostro ha preso '+q.name+'.',now);
+ }
+ if(!all||db.prepare("SELECT 1 FROM players WHERE game_id=? AND role='explorer' AND alive=1 AND is_admin=0").get(g))return false;
+ db.prepare("UPDATE games SET phase='GAME_OVER_ENTITY',version=version+1 WHERE id=?").run(g);
+ return true;
+}
+
+export function castVote(db,g,payload,now){
+ const staged=!!db.prepare('SELECT 1 FROM stages WHERE game_id=?').get(g);
+ const impostor=db.prepare("SELECT id,alive FROM players WHERE game_id=? AND role='impostor' AND is_admin=0").get(g);
+ const entity=String(payload.entity||''),accused=staged?String(payload.impostor||''):'';
+ const suspect=accused&&db.prepare("SELECT id,name FROM players WHERE game_id=? AND id=? AND alive=1 AND is_admin=0 AND role<>'centralinista'").get(g,accused);
+ if(accused&&!suspect)throw Error('Sospettato non valido.');
+ const end=result=>{db.prepare('UPDATE games SET phase=? WHERE id=?').run(result,g);return {result}};
+ if(!entity&&suspect){
+  const f=flowOf(db,g);
+  if(!f)throw Error('Scegli l’entità.');
+  if(active(db,g,'*','ACCUSE_'+f.phase,now))throw Error('Avete già accusato qualcuno in questo atto.');
+  setFx(db,g,'*','ACCUSE_'+f.phase,Number.MAX_SAFE_INTEGER);
+  const right=suspect.id===impostor?.id;
+  if(right)setFx(db,g,'*','CAUGHT',Number.MAX_SAFE_INTEGER);
+  db.prepare('UPDATE players SET alive=0,inside_base=0,pending=0 WHERE id=?').run(suspect.id);
+  notify(db,g,'*',suspect.name+(right?' era l’Impostore. L’entità è ancora qui.':' non era l’Impostore.'),now);
+  if(f.stage==='DECIDE')db.prepare('UPDATE stages SET until=? WHERE game_id=?').run(now+settingsOf(db,g).decide*1000,g);
+  return {result:f.phase};
+ }
+ const actual=db.prepare('SELECT id FROM entities WHERE game_id=? LIMIT 1').get(g)?.id;
+ if(!actual||!traits[entity])throw Error('Scegli un’entità valida.');
+ if(entity!==actual)return end('GAME_OVER_WRONG_ENTITY');
+ return end(staged&&impostor?.alive&&accused!==impostor.id?'GAME_OVER_PARTIAL':'VICTORY_TEAM');
 }
 
 export function nextStage(db,g,now){
  const f=flowOf(db,g);
  if(!f)return;
  const s=settingsOf(db,g);
- if(f.stage==='SEARCH'){setStage(db,g,'CHOOSE',now,s.decide*1000);return notify(db,g,'*','⏸ Ricerca finita: arriva il briefing.',now)}
+ if(f.stage==='SEARCH'){
+  if(monsterHunt(db,g,now))return;
+  setStage(db,g,'CHOOSE',now,s.decide*1000);return notify(db,g,'*','⏸ Ricerca finita: arriva il briefing.',now)}
  if(f.stage==='CHOOSE')return startBriefing(db,g,'remote',now);
  if(f.stage==='BRIEFING'){setStage(db,g,'DECIDE',now,s.decide*1000);return notify(db,g,'*','⚖ Briefing chiuso: il Centralinista decide.',now)}
  if(f.phase==='ACT3')return db.prepare("UPDATE games SET phase='GAME_OVER_VOTE',version=version+1 WHERE id=?").run(g);
@@ -111,5 +164,5 @@ export function tickFlow(db,now=Date.now()){
 export function flowView(db,g,central,now=Date.now()){
  const f=flowOf(db,g);
  if(!f)return;
- return {stage:f.stage,mode:f.mode,act:Number(f.phase.slice(3)),left:Math.max(0,Math.ceil((f.until-now)/1000)),props:propsOf(db,g),clues:central?JSON.parse(f.clues).map(id=>signs.find(s=>s.id===id).label):undefined};
+ return {stage:f.stage,mode:f.mode,act:Number(f.phase.slice(3)),left:Math.max(0,Math.ceil((f.until-now)/1000)),props:propsOf(db,g),caught:active(db,g,'*','CAUGHT',now),scare:db.prepare("SELECT player target,until id FROM powerfx WHERE game_id=? AND kind='SCARE' AND until>?").get(g,now),clues:central?JSON.parse(f.clues).map(id=>signs.find(s=>s.id===id).label):undefined};
 }

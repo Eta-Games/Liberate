@@ -1,4 +1,4 @@
-import {initFlow,startFlow,startSearch,startBriefing,nextStage,isStage,flowOf,flowView,settingsOf,saveSettings} from './flow.js';
+import {initFlow,startFlow,startSearch,startBriefing,nextStage,isStage,flowView,castVote,settingsOf,saveSettings} from './flow.js';
 import {CATALOG,KILL_COOLDOWN_MS,initPowerups,buy,use,shop as shopFor,active,setFx,shield} from './powerups.js';
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, createHash, randomUUID, randomInt } from 'node:crypto';
@@ -431,12 +431,7 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
     operator();if(!['ACT3','LAST_MAN_STANDING'].includes(s.phase)&&!isStage(db,g,'BRIEFING','DECIDE'))fail('Si vota durante un briefing, nell’Atto III o in Last Man Standing.');
     if(s.phase==='LAST_MAN_STANDING'&&now>=s.vote_deadline)fail('Tempo per il voto scaduto.');
     if(p.role!=='centralinista'&&!p.is_admin)fail('Solo il Centralinista può votare.');
-    const choice=String(payload.entity||'');if(!profiles.some(q=>q.id===choice))fail('Scegli un’entità valida.');
-    const actual=db.prepare('SELECT id FROM entities WHERE game_id=? LIMIT 1').get(g)?.id;if(!actual)fail('Entità attiva non trovata.');
-    const impostor=flowOf(db,g)&&db.prepare("SELECT id FROM players WHERE game_id=? AND role='impostor' AND is_admin=0").get(g)?.id;
-    if(impostor&&!payload.impostor)fail('Indica anche l’Impostore.');
-    const phase=choice!==actual?'GAME_OVER_WRONG_ENTITY':impostor&&payload.impostor!==impostor?'GAME_OVER_WRONG_IMPOSTOR':'VICTORY_TEAM';
-    db.prepare('UPDATE games SET phase=? WHERE id=?').run(phase,g);extra.vote=choice;extra.result=phase;break;
+    Object.assign(extra,castVote(db,g,payload,now));break;
    }
    case 'BUY':buy(db,p,s,payload.item,payload.inCall===true,payload.target,now);break;
    case 'USE':use(db,p,s,payload,now);break;

@@ -41,25 +41,40 @@ test('tre atti: ricerca, briefing, decisione fino al voto scaduto',()=>{
  assert.equal(run(now),'GAME_OVER_VOTE undefined');
 });
 
-test('allo scadere dell’atto si passa al briefing con meno eventi e il round non finisce',()=>{
- const {db,g,run}=start();
- tick(db,100000+31*60000);
- assert.equal(run(100000+600000),'ACT1 CHOOSE');
- assert.equal(run(100000+660000),'ACT1 BRIEFING');
- const f=db.prepare('SELECT * FROM stages').get();
- assert.equal(f.mode,'remote');
- assert.equal(f.events,0);
- assert.equal(f.until-f.since,180000);
+function timeout(collected){
+ const t=start(),{db,g,run}=t;
+ db.prepare('UPDATE games SET prop_count=3 WHERE id=?').run(g);
+ db.prepare('DELETE FROM props WHERE game_id=? AND id>?').run(g,'PROP-03');
+ db.prepare('UPDATE props SET collected_by=? WHERE game_id=? AND id<=?').run('x',g,'PROP-0'+collected);
+ run(700000);
+ return {...t,alive:db.prepare("SELECT COUNT(*) n FROM players WHERE game_id=? AND role='explorer' AND alive=1 AND is_admin=0").get(g).n};
+}
+
+test('tempo scaduto: spavento, uccisione o tutti presi secondo i prop',()=>{
+ assert.equal(timeout(2).alive,1);
+ assert.equal(timeout(1).alive,0);
+ assert.equal(timeout(0).phase(),'GAME_OVER_ENTITY');
 });
 
-test('il voto richiede anche l’Impostore',()=>{
- for(const right of [true,false]){
+test('accusare solo l’Impostore lo caccia e la partita continua',()=>{
+ const {db,central,collect,run,impostor,phase}=start();
+ collect(101000);run(101000);
+ execute(db,central,'b','BRIEFING',{mode:'remote'},101000);
+ execute(db,central,'i','VOTE',{impostor},102000);
+ assert.equal(phase(),'ACT1');
+ assert.equal(db.prepare('SELECT alive FROM players WHERE id=?').get(impostor).alive,0);
+ assert.throws(()=>execute(db,central,'j','VOTE',{impostor},102000));
+ execute(db,central,'e','VOTE',{entity:'thisMen'},103000);
+ assert.equal(phase(),'VICTORY_TEAM');
+});
+
+test('entità giusta: piena con l’Impostore, a metà senza',()=>{
+ for(const both of [true,false]){
   const {db,central,collect,run,impostor,phase}=start();
   collect(101000);run(101000);
   execute(db,central,'b','BRIEFING',{mode:'remote'},101000);
-  assert.throws(()=>execute(db,central,'x','VOTE',{entity:'thisMen'},102000),/Impostore/);
-  execute(db,central,'v','VOTE',{entity:'thisMen',impostor:right?impostor:central.id},102000);
-  assert.equal(phase(),right?'VICTORY_TEAM':'GAME_OVER_WRONG_IMPOSTOR');
+  execute(db,central,'v','VOTE',{entity:'thisMen',impostor:both?impostor:''},102000);
+  assert.equal(phase(),both?'VICTORY_TEAM':'GAME_OVER_PARTIAL');
  }
 });
 

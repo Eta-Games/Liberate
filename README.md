@@ -95,4 +95,8 @@ La scansione BLE e la pubblicità dei token degli altri telefoni richiedono un�
 
 ## Flusso di gioco
 
-Per ognuno dei tre atti: ricerca dei prop (10 minuti, o finché sono tutti raccolti) → il Centralinista sceglie il briefing, in sede (5 minuti) o a distanza con chiamata di gruppo (3 minuti) → decisione: votare o continuare. Gli eventi del mostro avvengono durante il briefing, soprattutto all’inizio; se mancano dei prop sono di meno. Si può votare anche durante il briefing. Il voto finale richiede entità e Impostore. Tutti i tempi si cambiano da «Tempi della partita».
+Per ognuno dei tre atti: ricerca dei prop (10 minuti, o finché sono tutti raccolti) → il Centralinista sceglie il briefing, in sede (5 minuti) o a distanza con chiamata di gruppo (3 minuti) → decisione: votare o continuare. Gli eventi del mostro avvengono durante il briefing, soprattutto all’inizio. Tutti i tempi si cambiano da «Tempi della partita».
+
+Se il tempo di ricerca scade: con almeno metà dei prop il mostro si mostra al giocatore più vicino senza attaccarlo; con meno di metà lo uccide; senza nessun prop prende tutti.
+
+Voto: si può accusare l’Impostore (una volta per atto; l’accusato è fuori e la partita continua) oppure votare l’entità, che chiude la partita. Entità giusta e Impostore cacciato o indicato: vittoria. Solo entità giusta: vittoria a metà. Entità sbagliata: sconfitta.

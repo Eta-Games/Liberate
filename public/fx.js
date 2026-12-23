@@ -3,7 +3,8 @@ const PHASES={ACT1:['ATTO I','Il segnale si è acceso'],ACT2:['ATTO II','Qualcun
 LAST_MAN_STANDING:['ULTIMO RIMASTO','Hai 60 secondi per votare'],VICTORY_TEAM:['LIBERATI','L’entità è stata riconosciuta'],
 GAME_OVER_CENTRALINISTA:['LINEA MORTA','Il Centralinista non risponde più'],GAME_OVER_IMPOSTOR:['NON ERA DEI VOSTRI','Vince l’impostore'],
 GAME_OVER_WRONG_ENTITY:['NOME SBAGLIATO','L’entità resta con voi'],
-GAME_OVER_WRONG_IMPOSTOR:['ACCUSA SBAGLIATA','L’impostore è ancora tra voi'],GAME_OVER_VOTE:['TEMPO SCADUTO','Nessuno ha votato']};
+GAME_OVER_PARTIAL:['VITTORIA A METÀ','Entità riconosciuta, ma l’impostore era tra voi'],
+GAME_OVER_ENTITY:['PRESI TUTTI','Non avete trovato nessun prop'],GAME_OVER_VOTE:['TEMPO SCADUTO','Nessuno ha votato']};
 let last=null,timer;
 window.addEventListener('liberate:state',e=>{
  const phase=e.detail.state.game.phase,changed=last!==null&&phase!==last;last=phase;
