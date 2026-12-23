@@ -1,4 +1,4 @@
-import {CATALOG,KILL_COOLDOWN_MS,initPowerups,buy,use,active,setFx,shield} from './powerups.js';
+import {CATALOG,KILL_COOLDOWN_MS,initPowerups,buy,use,shop as shopFor,active,setFx,shield} from './powerups.js';
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, createHash, randomUUID, randomInt } from 'node:crypto';
 import { applyPhones, lobbyGps, reposition } from './gps.js';
@@ -244,7 +244,7 @@ export function snapshot(db,g,actor){
  entities:host?db.prepare('SELECT * FROM entities WHERE game_id=?').all(g).map(e=>({...e,id:'ENTITÀ'})):undefined,
  props:host?db.prepare('SELECT id,x,y,collected_by,available_at FROM props WHERE game_id=? ORDER BY id').all(g):undefined,
  props_nearby:host?undefined:nearbyProps(db,g,me),
- shop:me&&CATALOG[me.role]&&s.phase!=='LOBBY'?{credits:me.role==='impostor'?s.shadow_wallet:s.wallet,items:Object.entries(CATALOG[me.role]).map(([id,[cost,label]])=>({id,cost,label,owned:db.prepare('SELECT quantity q FROM inventory WHERE game_id=? AND player_id=? AND item=?').get(g,actor,id)?.q||0}))}:undefined,
+ shop:me&&s.phase!=='LOBBY'?shopFor(db,{id:actor,role:me.role},s):undefined,
  notices:db.prepare("SELECT id,text FROM notices WHERE game_id=? AND player IN (?,'*') AND created>? ORDER BY id").all(g,actor,Date.now()-20000),
  sensed:me&&active(db,g,actor,'SENSE',Date.now())?db.prepare('SELECT x,y FROM entities WHERE game_id=?').all(g):undefined,
  monster_near:!host&&!!me&&!!me.alive&&!me.inside_base&&db.prepare('SELECT x,y,id FROM entities WHERE game_id=?').all(g).some(e=>Math.hypot(e.x-me.x,e.y-me.y)<=(profiles.find(q=>q.id===e.id)?.aggro_radius_m||0))&&s.phase!=='LOBBY',
@@ -429,7 +429,7 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
     const phase=choice===actual?'VICTORY_TEAM':'GAME_OVER_WRONG_ENTITY';
     db.prepare('UPDATE games SET phase=? WHERE id=?').run(phase,g);extra.vote=choice;extra.result=phase;break;
    }
-   case 'BUY':buy(db,p,s,payload.item,payload.inCall===true);break;
+   case 'BUY':buy(db,p,s,payload.item,payload.inCall===true,payload.target,now);break;
    case 'USE':use(db,p,s,payload,now);break;
    case 'SHADOW':{if(p.role!=='impostor')fail('impostor required');const costs={'GHOST-FRAME':2,'NOISE-BLEED':1,'DROP-CALL':2,DELAY:1,'BREACH-NUDGE':3};const cost=costs[payload.item];if(!cost||s.shadow_wallet<cost)fail('Budget ombra insufficiente.');db.prepare('UPDATE games SET shadow_wallet=shadow_wallet-? WHERE id=?').run(cost,g);extra.shadow_wallet=s.shadow_wallet-cost;
     if(payload.item==='GHOST-FRAME'||payload.item==='DELAY')db.prepare('INSERT INTO game_effects(id,game_id,item,expires,created) VALUES(?,?,?,?,?)').run(randomUUID(),g,payload.item,now+(payload.item==='GHOST-FRAME'?120000:30000),now);

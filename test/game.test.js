@@ -9,6 +9,6 @@ test('last survivor and competing vote / arrival',()=>{const {db,id,h,e,f,i}=set
 test('jitter and delayed ticks remain bounded',()=>{const {db,h}=setup();for(let n=0;n<20;n++){execute(db,h,'gps'+n,'GPS',{x:n%2,y:0},1000+n);tick(db,20000+n*5000)}assert.throws(()=>execute(db,h,'bad','GPS',{x:NaN,y:0}));db.close()});
 
 import {deliver} from '../src/transport-sim.js';
-test('packet loss retries do not duplicate purchases',()=>{const {db,h,id}=setup();const r=deliver(db,h,[{key:'buy1',type:'BUY',payload:{item:'BROADCAST'}},{key:'buy2',type:'BUY',payload:{item:'BROADCAST'}}]);assert.ok(r.lost>0);assert.equal(db.prepare('SELECT wallet FROM games WHERE id=?').get(id).wallet,16);db.close()});
+test('packet loss retries do not duplicate purchases',()=>{const {db,h,id}=setup();const r=deliver(db,h,[{key:'buy1',type:'BUY',payload:{item:'BROADCAST',inCall:true}},{key:'buy2',type:'BUY',payload:{item:'BROADCAST',inCall:true}}]);assert.ok(r.lost>0);assert.equal(db.prepare('SELECT wallet FROM games WHERE id=?').get(id).wallet,16);db.close()});
 test('arrival wins before vote',()=>{const {db,h,e,f,i,id}=setup();const b={foreground:true,rssi:-50,observedAt:1000};execute(db,i,'a','BLE_CONFIRM',{...b,target:e.id},1000);db.prepare('DELETE FROM powerfx').run();execute(db,i,'b','BLE_CONFIRM',{...b,target:f.id},1000);execute(db,i,'c','BLE_CONFIRM',{...b,target:h.id,arrived:true},1001);assert.throws(()=>execute(db,h,'d','VOTE',{},1002));assert.equal(db.prepare('SELECT phase FROM games WHERE id=?').get(id).phase,'GAME_OVER_IMPOSTOR');db.close()});
 

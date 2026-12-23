@@ -2,19 +2,21 @@
 const el=(tag,props={})=>Object.assign(document.createElement(tag),props);
 const act=(t,p)=>window.liberateAction?.(t,p);
 document.head.append(el('style',{textContent:'#powerBtn{position:fixed;right:12px;bottom:70px;z-index:900}#power{width:min(440px,92vw);max-height:85vh;background:#19171c;color:#eee;border:1px solid #6b454b;border-radius:14px}#power div{display:flex;gap:6px;align-items:center;margin:8px 0}#power span{flex:1}#power input{width:100%}#toasts{position:fixed;left:8px;right:8px;top:8px;z-index:999;display:grid;gap:6px}#toasts p{margin:0;padding:12px;background:#3b2a55;color:#fff;border-radius:8px}'}));
-const list=el('section'),text=el('input',{placeholder:'Testo per messaggio o prova falsa',maxLength:200}),money=el('b');
+const who=el('select'),list=el('section'),text=el('input',{placeholder:'Testo per messaggio o prova falsa',maxLength:200}),money=el('b');
 const dialog=el('dialog',{id:'power'}),toasts=el('div',{id:'toasts'}),open=el('button',{id:'powerBtn',textContent:'⚡ Power-up',hidden:true,onclick:()=>dialog.showModal()});
-dialog.append(el('h2',{textContent:'Power-up'}),money,text,list,el('button',{textContent:'Chiudi',onclick:()=>dialog.close()}));
+dialog.append(el('h2',{textContent:'Power-up'}),money,who,text,list,el('button',{textContent:'Chiudi',onclick:()=>dialog.close()}));
 document.body.append(open,dialog,toasts);
 let seen=null,last='';
 window.addEventListener('liberate:state',e=>{const s=e.detail.state,shop=s.shop;
  open.hidden=!shop;
  for(const n of s.notices||[]){seen??=new Set();if(seen.has(n.id))continue;seen.add(n.id);const t=el('p',{textContent:n.text});toasts.append(t);navigator.vibrate?.(200);setTimeout(()=>t.remove(),12000)}
  if(!shop||JSON.stringify(shop)===last)return;last=JSON.stringify(shop);
- money.textContent='Crediti: '+shop.credits;
- list.replaceChildren(...shop.items.map(i=>{const row=el('div');row.append(el('span',{textContent:i.label+(i.owned?' (ne hai '+i.owned+')':'')}),
-  el('button',{textContent:'Compra '+i.cost,onclick:()=>act('BUY',{item:i.id})}));
-  if(i.id!=='PATCH-LINK')row.append(el('button',{textContent:'Usa',disabled:!i.owned,onclick:()=>act('USE',{item:i.id,text:text.value})}));return row}));
+ money.textContent=shop.credits===undefined?'I power-up te li dà il Centralinista.':'Crediti: '+shop.credits;
+ const chosen=who.value;who.hidden=!shop.recipients;who.replaceChildren(...(shop.recipients||[]).map(r=>new Option('Regala a: '+r.name,r.id)));if(chosen)who.value=chosen;
+ list.replaceChildren(...shop.items.map(i=>{const row=el('div');row.append(el('span',{textContent:(i.gift?'Per un giocatore · ':'')+i.label+(i.owned?' (ne hai '+i.owned+')':'')}));
+  if(i.canBuy)row.append(el('button',{textContent:'Compra '+i.cost,onclick:()=>act('BUY',{item:i.id,target:who.value})}));
+  if(i.canUse&&i.id!=='PATCH-LINK')row.append(el('button',{textContent:'Usa',disabled:!i.owned,onclick:()=>act('USE',{item:i.id,text:text.value})}));return row}));
+ if(!shop.items.length)list.textContent='Non hai power-up.';
 });
 // Ascolto: i due in chiamata inviano il microfono all'Impostore con una connessione separata.
 const peers=new Map();

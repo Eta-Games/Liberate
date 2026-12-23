@@ -16,16 +16,32 @@ const clearFx=(db,g,player,kind)=>db.prepare('DELETE FROM powerfx WHERE game_id=
 // Consuma l'angelo custode, se c'è.
 export function shield(db,g,player,now){if(!clearFx(db,g,player,'ANGEL'))return false;notify(db,g,player,'👼 L’angelo custode ti ha salvato da un tentativo di uccisione.',now);return true}
 export const takePhotoRequest=(db,g)=>!!clearFx(db,g,'*','PHOTO');
-export function buy(db,p,s,item,inCall){
- const role=p.role,entry=CATALOG[role]?.[item];if(!entry||!p.alive)fail('Acquisto non disponibile.');
- const near=p.inside_base||Math.hypot(p.x-s.base_x,p.y-s.base_y)<=20;
- if(role!=='centralinista'&&!near&&!inCall)fail('Puoi comprare solo alla base o durante un briefing in chiamata.');
- const pot=role==='impostor'?'shadow_wallet':'wallet';if(s[pot]<entry[0])fail('Crediti insufficienti.');
+// L'Impostore compra sempre; il Centralinista solo durante un briefing, per sé e per i giocatori sul campo.
+export const isBriefing=(db,g,inCall)=>inCall||!db.prepare('SELECT 1 FROM players WHERE game_id=? AND alive=1 AND is_admin=0 AND inside_base=0').get(g);
+export function buy(db,p,s,item,inCall,target,now){
+ if(!p.alive||p.role==='explorer')fail('I power-up per gli esploratori li compra il Centralinista.');
+ const central=p.role==='centralinista',own=CATALOG[p.role]?.[item],gift=central&&CATALOG.explorer[item],entry=own||gift;
+ if(!entry)fail('Acquisto non disponibile.');
+ if(central&&!isBriefing(db,s.id,inCall))fail('Puoi comprare solo durante un briefing: in chiamata o con tutti alla base.');
+ let owner=p.id;
+ if(gift){owner=db.prepare("SELECT id FROM players WHERE game_id=? AND id=? AND alive=1 AND is_admin=0 AND role<>'centralinista'").get(s.id,String(target))?.id||fail('Scegli a chi dare il power-up.')}
+ const pot=p.role==='impostor'?'shadow_wallet':'wallet';if(s[pot]<entry[0])fail('Crediti insufficienti.');
  db.prepare(`UPDATE games SET ${pot}=${pot}-? WHERE id=?`).run(entry[0],s.id);
- db.prepare('INSERT INTO inventory VALUES(?,?,?,1) ON CONFLICT(game_id,player_id,item) DO UPDATE SET quantity=quantity+1').run(s.id,p.id,item);
+ db.prepare('INSERT INTO inventory VALUES(?,?,?,1) ON CONFLICT(game_id,player_id,item) DO UPDATE SET quantity=quantity+1').run(s.id,owner,item);
+ if(gift)notify(db,s.id,owner,'🎁 Hai ricevuto: '+entry[1],now);
+}
+// L'Impostore può usare anche quelli da esploratore ricevuti, per non farsi scoprire.
+const usable=(role,item)=>!!(CATALOG[role]?.[item]||(role==='impostor'&&CATALOG.explorer[item]));
+export function shop(db,p,s){
+ const owned=id=>db.prepare('SELECT quantity q FROM inventory WHERE game_id=? AND player_id=? AND item=?').get(s.id,p.id,id)?.q||0;
+ const list=(role,extra)=>Object.entries(CATALOG[role]).map(([id,[cost,label]])=>({id,cost,label,owned:owned(id),...extra}));
+ if(p.role==='centralinista')return {credits:s.wallet,items:[...list(p.role,{canBuy:true,canUse:true}),...list('explorer',{canBuy:true,gift:true})],
+  recipients:db.prepare("SELECT id,name FROM players WHERE game_id=? AND alive=1 AND is_admin=0 AND role<>'centralinista'").all(s.id)};
+ if(p.role==='impostor')return {credits:s.shadow_wallet,items:[...list(p.role,{canBuy:true,canUse:true}),...list('explorer',{canUse:true}).filter(i=>i.owned)]};
+ return {items:list('explorer',{canUse:true}).filter(i=>i.owned)};
 }
 export function use(db,p,s,payload,now){
- const g=s.id,item=payload.item;if(!p.alive||s.phase==='LOBBY'||!CATALOG[p.role]?.[item]||item==='PATCH-LINK')fail('Power-up non utilizzabile.');
+ const g=s.id,item=payload.item;if(!p.alive||s.phase==='LOBBY'||!usable(p.role,item)||item==='PATCH-LINK')fail('Power-up non utilizzabile.');
  if(!db.prepare('UPDATE inventory SET quantity=quantity-1 WHERE game_id=? AND player_id=? AND item=? AND quantity>0').run(g,p.id,item).changes)fail('Non hai questo power-up.');
  const say=(to,text)=>notify(db,g,to,text,now),text=String(payload.text||'').trim().slice(0,200);
  if(item==='SENSE')setFx(db,g,p.id,'SENSE',now+15000);
