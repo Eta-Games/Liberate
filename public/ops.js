@@ -83,6 +83,7 @@ function drawMap(){
  marker(state.game.base_x,state.game.base_y,'#c7d9d3','Base','base','base');
  for(const p of state.players||[])if(p.alive&&p.gps_at&&Date.now()-p.gps_at<15000&&Number.isFinite(p.x)&&Number.isFinite(p.y))
   marker(p.x,p.y,p.out_left!=null?'#ff2b4e':'#78e3b2',p.out_left!=null?p.name+' · FUORI '+p.out_left+' s':p.name,'player',p.id);
+ if(state.game.phase!=='LOBBY')for(const e of state.entities||[])marker(e.x,e.y,'#b36bff','Entità','entity','entity');
  if(baseDrag?.moved){const [tx,ty]=screen(baseDrag.x,baseDrag.y);ctx.strokeStyle=outsideAt(baseDrag.x,baseDrag.y)?'#ff2b4e':'#3dff9a';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.beginPath();ctx.arc(tx,ty,(radiusNow()||0)*u,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(tx,ty,7,0,Math.PI*2);ctx.stroke()}
  ctx.fillStyle=sat?'#fff':'#8da99e';ctx.font='11px Consolas, monospace';ctx.fillText('N ↑  ·  '+'10 m / griglia',12,h-12);
 }
