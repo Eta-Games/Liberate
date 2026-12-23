@@ -206,6 +206,7 @@ async function handle(m){
   else log('Ricevuto · '+labels[m.signal]);
   return;
  }
+ if(m.type==='call_whisper'&&call?.id===m.id){new Audio('/go-to-sleep.wav').play().catch(()=>{});return}
  if(m.type==='call_glitch'&&call?.id===m.id){
   if(!glitchState)glitchState={remoteMuted:$('remote').muted,tracks:(stream?.getAudioTracks()||[]).map(t=>[t,t.enabled])};
   $('remote').muted=true;for(const [track] of glitchState.tracks)track.enabled=false;call.state='Segnale perso';refreshCall();log('SIGNAL_LOST');return;

@@ -50,3 +50,6 @@ dialog{background:#19171c;color:var(--text);border:1px solid #6b454b;border-radi
 #suspects{position:absolute;top:8px;right:8px;z-index:6;max-width:240px;padding:8px 12px;background:#15131aee;border:1px solid #6b454b;border-radius:10px;font-size:13px}
 #suspects summary{cursor:pointer;font-weight:700}#suspects ol{margin:6px 0 0;padding-left:18px}#suspects .out{opacity:.4;text-decoration:line-through}#suspects .clash{color:#ff8d98;list-style:none}
 .source{cursor:grab}.sign-chip{margin:3px}
+
+.cat-prova{--cat:#c9822f}.cat-osservazione{--cat:#3f8fc4}.cat-evento{--cat:#c0392b}.cat-foto{--cat:#7d5bb5}
+.note[class*=cat-]{border-top:7px solid var(--cat)}h3.group{margin:12px 0 6px;padding-left:8px;border-left:5px solid var(--cat);font-size:14px}

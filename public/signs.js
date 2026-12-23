@@ -3,6 +3,7 @@ export const signs=[
  {id:'nebbia',label:'Nebbia bianca in foto'},
  {id:'sagoma',label:'Sagoma e occhi in foto'},
  {id:'salto',label:'Sparisce e riappare altrove'},
+ {id:'voce',label:'Voce «go to sleep» in chiamata'},
  {id:'rumore',label:'Disturbo audio'},
  {id:'gps',label:'Interferenze GPS'},
  {id:'passi',label:'Passi brevi e continui'},
@@ -11,7 +12,7 @@ export const signs=[
  {id:'marcata',label:'Foto molto marcata'}
 ];
 export const traits={
- 'thisMen':['nebbia','salto','lontano']
+ 'thisMen':['nebbia','salto','lontano','voce']
 };
 // present/absent: id degli indizi confermati o esclusi dal Centralinista.
 export function deduce(present,absent){

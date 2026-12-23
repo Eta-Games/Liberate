@@ -57,8 +57,10 @@ function connect(a,b){
  const byId=id=>state.evidence.find(e=>e.id===id),isSign=id=>byId(id)?.kind==='sign';
  act('LINK_EVIDENCE',{a,b,relation:isSign(a)!==isSign(b)?'yes':'rel'});
 }
+const groups=[['prova','Prove'],['osservazione','Osservazioni'],['evento','Eventi']];
+const groupOf=e=>e.photo_id?'foto':e.category==='Osservazione'?'osservazione':e.category==='Evento'?'evento':'prova';
 function card(e){
- const n=el('article',undefined,'note '+e.kind);n.dataset.id=e.id;
+ const n=el('article',undefined,'note '+e.kind);n.dataset.id=e.id;if(e.kind!=='sign')n.classList.add('cat-'+groupOf(e));
  n.append(el('small',e.category),el('b',e.title));
  if(e.description)n.append(el('p',e.description));
  if(e.photo_id)n.append(photo(e.photo_id));
@@ -106,10 +108,14 @@ function suspects(){
 function side(){
  const pending=state.evidence.filter(e=>!e.pinned);$('pendingCount').textContent=pending.length;
  const list=$('pendingEvidence');list.replaceChildren();
- if(!pending.length)list.textContent='Nessuna segnalazione in attesa.';
- for(const e of pending){
+ for(const [group,title] of groups){
+  const items=pending.filter(e=>groupOf(e)===group);
+  list.append(el('h3',title+' ('+items.length+')','group cat-'+group));
+  if(!items.length)list.append(el('small','Niente in attesa.'));
+  for(const e of items){
   const row=el('div',undefined,'list-note'),b=el('button','Fissa al tabellone');b.onclick=()=>drop({type:'report',id:e.id},randomPos());
   row.append(el('b',e.title),el('small',e.description||e.category),b);source(row,{type:'report',id:e.id});list.append(row);
+  }
  }
  const photos=$('photoProofs');photos.replaceChildren();if(!state.photos?.length)photos.textContent='Nessuna foto-prova ricevuta.';
  for(const p of state.photos||[]){

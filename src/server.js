@@ -13,7 +13,7 @@ db.prepare('UPDATE players SET offline_since=? WHERE online_at IS NOT NULL AND i
 if(!db.prepare('SELECT id FROM games LIMIT 1').get()){
  const demo=seed(db);fs.writeFileSync('demo-credentials.json',JSON.stringify(demo,null,2));console.log('Demo tokens saved to demo-credentials.json');
 }
-const assets={'/':'../public/index.html','/login':'../public/index.html','/central':'../public/central.html','/central/cameras':'../public/central.html','/central/evidence':'../public/central.html','/central/radar':'../public/central.html','/central/comms':'../public/central.html','/ops.js':'../public/ops.js','/ops.css':'../public/ops.css','/board.js':'../public/board.js','/signs.js':'../public/signs.js','/calls.js':'../public/calls.js','/field.js':'../public/field.js','/satmap.js':'../public/satmap.js','/theme.css':'../public/theme.css','/fx.js':'../public/fx.js','/gps-lobby.js':'../public/gps-lobby.js','/gps-pc.js':'../public/gps-pc.js','/parked.js':'../public/parked.js','/pick.js':'../public/pick.js','/player':'../public/player.html','/login.js':'../public/login.js','/signals.js':'../public/signals.js','/signals.css':'../public/signals.css','/horror-scene.svg':'../public/horror-scene.svg','/logo.png':'../public/logo.png','/banner.jpg':'../public/banner.jpg','/icon.png':'../public/icon.png','/dev.js':'../public/dev.js','/taccuino.js':'../public/taccuino.js','/thisman.png':'../public/thisman.png'};
+const assets={'/':'../public/index.html','/login':'../public/index.html','/central':'../public/central.html','/central/cameras':'../public/central.html','/central/evidence':'../public/central.html','/central/radar':'../public/central.html','/central/comms':'../public/central.html','/ops.js':'../public/ops.js','/ops.css':'../public/ops.css','/board.js':'../public/board.js','/signs.js':'../public/signs.js','/calls.js':'../public/calls.js','/field.js':'../public/field.js','/satmap.js':'../public/satmap.js','/theme.css':'../public/theme.css','/fx.js':'../public/fx.js','/gps-lobby.js':'../public/gps-lobby.js','/gps-pc.js':'../public/gps-pc.js','/parked.js':'../public/parked.js','/pick.js':'../public/pick.js','/player':'../public/player.html','/login.js':'../public/login.js','/signals.js':'../public/signals.js','/signals.css':'../public/signals.css','/horror-scene.svg':'../public/horror-scene.svg','/logo.png':'../public/logo.png','/banner.jpg':'../public/banner.jpg','/icon.png':'../public/icon.png','/dev.js':'../public/dev.js','/taccuino.js':'../public/taccuino.js','/go-to-sleep.wav':'../public/go-to-sleep.wav','/thisman.png':'../public/thisman.png'};
 function analogPhoto(mime,bytes,mist=false){
  const image='data:'+mime+';base64,'+bytes.toString('base64');
  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000"><defs><filter id="film"><feColorMatrix type="saturate" values=".58"/><feComponentTransfer><feFuncR type="linear" slope="1.22" intercept="-.06"/><feFuncG type="linear" slope="1.12" intercept="-.045"/><feFuncB type="linear" slope=".94" intercept="-.025"/></feComponentTransfer></filter><radialGradient id="shade"><stop offset=".48" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#050608" stop-opacity=".62"/></radialGradient><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="11"/><feColorMatrix values=".32 0 0 0 .22 .32 0 0 0 .17 .32 0 0 0 .1 0 0 0 .15 0"/></filter></defs><rect width="1000" height="1000" fill="#141514"/><image href="${image}" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid meet" filter="url(#film)"/>${mist?fog(1000,1000):''}<rect width="1000" height="1000" fill="url(#shade)"/><rect width="1000" height="1000" filter="url(#noise)" opacity=".26"/></svg>`);
@@ -24,7 +24,7 @@ const server=http.createServer(async(req,res)=>{
   const path=new URL(req.url,'http://localhost').pathname;
   const asset=/^\/join\/[A-Za-z0-9_-]{32}$/.test(path)?'../public/index.html':assets[path];
   if(req.method==='GET'&&asset){
-   const mime=path.endsWith('.js')?'text/javascript':path.endsWith('.css')?'text/css':path.endsWith('.svg')?'image/svg+xml':path.endsWith('.png')?'image/png':path.endsWith('.jpg')?'image/jpeg':'text/html; charset=utf-8';
+   const mime=path.endsWith('.js')?'text/javascript':path.endsWith('.css')?'text/css':path.endsWith('.svg')?'image/svg+xml':path.endsWith('.wav')?'audio/wav':path.endsWith('.png')?'image/png':path.endsWith('.jpg')?'image/jpeg':'text/html; charset=utf-8';
    let file;try{file=fs.readFileSync(new URL(asset,import.meta.url))}catch{return send(404,{error:'not found'})}
    res.writeHead(200,{'Content-Type':mime,'Referrer-Policy':'no-referrer'});res.end(file);return;
   }
@@ -126,8 +126,15 @@ const gameCall=g=>[...calls.values()].find(c=>c.game===g);
 const links=g=>db.prepare("SELECT COALESCE(SUM(quantity),0) n FROM inventory WHERE game_id=? AND item='PATCH-LINK'").get(g).n;
 function ringTimeout(c){setTimeout(()=>{if(calls.has(c.id)&&!c.accepted)endCall(c.id,'Nessuna risposta')},30000).unref()}
 function sendCall(c,message){for(const id of [c.host,c.target])deliver(c.game,id,message)}
+// La frase di This Man: si sente solo se l’entità della partita è lui.
+function scheduleWhisper(c){
+ if(c.whispered)return;c.whispered=true;
+ const game=db.prepare('SELECT dev_safe FROM games WHERE id=?').get(c.game);
+ if(!db.prepare("SELECT 1 FROM entities WHERE game_id=? AND id='thisMen'").get(c.game)||(!game.dev_safe&&Math.random()>.6))return;
+ setTimeout(()=>{if(calls.has(c.id))sendCall(c,{type:'call_whisper',id:c.id})},game.dev_safe?5000:8000+Math.random()*22000).unref();
+}
 function scheduleNaturalGlitch(c){
- if(!calls.has(c.id)||!c.accepted)return;
+ if(!calls.has(c.id)||!c.accepted)return;scheduleWhisper(c);
  c.naturalTimer=setTimeout(()=>{if(!calls.has(c.id))return;if(Math.random()<.2)glitchCall(c);else scheduleNaturalGlitch(c)},22000+Math.random()*18000).unref();
 }
 function glitchCall(c){
