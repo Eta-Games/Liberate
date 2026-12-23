@@ -32,7 +32,7 @@ function refreshControls(){
  document.querySelectorAll('[data-game]').forEach(b=>{
   b.disabled=!ready||!canOperate;
   if(ready&&b.dataset.game==='ADVANCE')b.disabled=!canOperate||!['ACT1','ACT2'].includes(session.game.phase);
-  if(ready&&b.dataset.game==='VOTE')b.disabled=!canOperate||!['ACT3','LAST_MAN_STANDING'].includes(session.game.phase)||!$('entityVote')?.value;
+  if(ready&&b.dataset.game==='VOTE')b.disabled=!canOperate||(!['ACT3','LAST_MAN_STANDING'].includes(session.game.phase)&&session.flow?.stage!=='BRIEFING')||!$('entityVote')?.value;
   if(ready&&b.dataset.game==='REQUEST_CHECKIN')b.disabled=!session.me.alive||session.me.inside_base===1||session.me.pending===1;
   if(ready&&b.dataset.game==='LEAVE_BASE')b.disabled=!session.me.alive||session.me.inside_base!==1;
  });

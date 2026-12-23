@@ -1,5 +1,6 @@
 // Catalogo ed effetti dei power-up. Prezzi e durate si regolano qui.
 import {randomUUID} from 'node:crypto';
+import {isStage} from './flow.js';
 export const KILL_COOLDOWN_MS=20000;
 export const CATALOG={
  explorer:{SENSE:[4,'Vedi il mostro per 15 s'],HALF:[4,'In quale metà è l’Impostore'],TIME:[3,'+1 minuto per i prop (a tutti)'],FREEZE:[10,'Blocca l’Entità per 20 s'],ANGEL:[14,'Angelo custode: respinge una uccisione']},
@@ -17,7 +18,7 @@ const clearFx=(db,g,player,kind)=>db.prepare('DELETE FROM powerfx WHERE game_id=
 export function shield(db,g,player,now){if(!clearFx(db,g,player,'ANGEL'))return false;notify(db,g,player,'👼 L’angelo custode ti ha salvato da un tentativo di uccisione.',now);return true}
 export const takePhotoRequest=(db,g)=>!!clearFx(db,g,'*','PHOTO');
 // L'Impostore compra sempre; il Centralinista solo durante un briefing, per sé e per i giocatori sul campo.
-export const isBriefing=(db,g,inCall)=>inCall||!db.prepare('SELECT 1 FROM players WHERE game_id=? AND alive=1 AND is_admin=0 AND inside_base=0').get(g);
+export const isBriefing=(db,g,inCall)=>inCall||isStage(db,g,'BRIEFING')||!db.prepare('SELECT 1 FROM players WHERE game_id=? AND alive=1 AND is_admin=0 AND inside_base=0').get(g);
 export function buy(db,p,s,item,inCall,target,now){
  if(!p.alive||p.role==='explorer')fail('I power-up per gli esploratori li compra il Centralinista.');
  const central=p.role==='centralinista',own=CATALOG[p.role]?.[item],gift=central&&CATALOG.explorer[item],entry=own||gift;

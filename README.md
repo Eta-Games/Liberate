@@ -92,3 +92,7 @@ La lobby richiede almeno tre telefoni online. Il PC è la postazione amministrat
 La dashboard mostra tre grafici core: rumore/interferenze, delta GPS e stabilità del WebSocket. Le foto-prova ricevute vengono conservate in formato SVG con filtro analogico applicato sul server. Il worker crea anche immagini leak sintetiche anonime durante gli Atti I e II; `GHOST-FRAME` ne altera l’aspetto. `NOISE-BLEED`, `DROP-CALL`, `DELAY` e `BREACH-NUDGE` applicano rispettivamente rumore alla telemetria, interruzione della chiamata, ritardo alle notifiche briefing e anticipo del prossimo tick dell’Entità.
 
 La scansione BLE e la pubblicità dei token degli altri telefoni richiedono un’app nativa con autorizzazioni Bluetooth. La pagina web attuale non implementa queste due operazioni, quindi le eliminazioni BLE non sono pronte per una partita reale. Le chiamate supportano il collegamento uno-a-uno tra Centralinista e giocatore; non è implementato un SFU audio né il patch tra due giocatori.
+
+## Flusso di gioco
+
+Atto I (raccolta di tutti i prop) → evento del mostro, 90 s → briefing, massimo 5 minuti → Atto II → evento → briefing → Atto III → briefing finale. Durante ogni evento il Centralinista riceve due dati sul mostro. Può votare in qualsiasi briefing. La durata del round conta solo il tempo di ricerca.
