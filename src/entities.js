@@ -8,9 +8,15 @@ export const entityOf=(db,g)=>db.prepare('SELECT id FROM entities WHERE game_id=
 export const lookOf=(db,g)=>LOOKS[entityOf(db,g)];
 
 export function runner(w,h,rng=Math.random){
- const side=rng()<.5?-1:1,height=h*(.55+rng()*.2),width=height*.34,x=w*(.2+rng()*.4),y=h*.95-height;
+ const side=rng()<.5?-1:1,height=h*(.3+rng()*.1),width=height*.34;
+ const x=side<0?w*(.08+rng()*.14):w*(.92-rng()*.14)-width,y=h*(.3+rng()*.12);
+ const lines=Array.from({length:22},()=>{
+  const length=width*(1+rng()*2.5),start=x+width/2-(side>0?length:0),top=y+height*(.05+rng()*.9);
+  return `<rect x="${Math.round(start)}" y="${Math.round(top)}" width="${Math.round(length)}" height="${(1+rng()*h*.004).toFixed(1)}" fill="url(#trail${side>0?'R':'L'})" opacity="${(.25+rng()*.45).toFixed(2)}"/>`;
+ }).join('');
+ const trail=(id,from,to)=>`<linearGradient id="trail${id}"><stop offset="0" stop-color="#14110f" stop-opacity="${from}"/><stop offset="1" stop-color="#14110f" stop-opacity="${to}"/></linearGradient>`;
  const copy=(shift,opacity)=>`<image href="${figure}" x="${Math.round(x-side*shift*width)}" y="${Math.round(y)}" width="${Math.round(width)}" height="${Math.round(height)}" opacity="${opacity}"/>`;
- return `<defs><filter id="speed" x="-60%" width="220%"><feGaussianBlur stdDeviation="${Math.round(width*.07)} 1"/></filter></defs><g filter="url(#speed)" transform="rotate(${side*12} ${Math.round(x+width/2)} ${Math.round(y+height)})">${copy(1.1,.15)}${copy(.6,.3)}${copy(0,.75)}</g>`;
+ return `<defs>${trail('R',0,1)}${trail('L',1,0)}<filter id="speed" x="-80%" width="260%"><feGaussianBlur stdDeviation="${(width*.035).toFixed(1)} .6"/></filter></defs><g style="mix-blend-mode:multiply">${lines}<g filter="url(#speed)" transform="rotate(${side*10} ${Math.round(x+width/2)} ${Math.round(y+height)})">${copy(1.3,.12)}${copy(.65,.25)}${copy(0,.8)}</g></g>`;
 }
 
-export const apparition=(db,g,w,h)=>(entityOf(db,g)==='ciochins'?runner(w,h):'')+fog(w,h);
+export const apparition=(db,g,w,h)=>entityOf(db,g)==='ciochins'?runner(w,h):fog(w,h);
