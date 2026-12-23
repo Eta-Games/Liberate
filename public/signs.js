@@ -12,12 +12,15 @@ export const signs=[
  {id:'marcata',label:'Foto molto marcata'},
  {id:'corsa',label:'Figura che corre in foto'},
  {id:'scia',label:'Scie di movimento in foto'},
+ {id:'fumo',label:'Fumo nero e bluastro in foto'},
+ {id:'tenace',label:'Non smette di inseguire'},
  {id:'spada',label:'Fendente di spada in chiamata'}
 ];
-export const names={thisMen:'This Man',ciochins:'Ciochins, il samurai solitario'};
+export const names={thisMen:'This Man',ciochins:'Ciochins, il samurai solitario',pacciani:'Pacciani'};
 export const traits={
  'thisMen':['nebbia','salto','lontano','voce'],
- 'ciochins':['corsa','scia','veloce','spada']
+ 'ciochins':['corsa','scia','veloce','spada'],
+ 'pacciani':['fumo','tenace','lontano','passi']
 };
 // present/absent: id degli indizi confermati o esclusi dal Centralinista.
 export function deduce(present,absent){

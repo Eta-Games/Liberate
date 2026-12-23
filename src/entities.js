@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import {fog} from './fog.js';
+import {smoke} from './pacciani.js';
 
-const LOOKS={thisMen:{image:'/thisman.png',sound:'/go-to-sleep.wav'},ciochins:{image:'/ciochins.jpg',sound:'/sword.wav'}};
+const LOOKS={thisMen:{image:'/thisman.png',sound:'/go-to-sleep.wav'},ciochins:{image:'/ciochins.jpg',sound:'/sword.wav'},pacciani:{image:'/pacciani.jpg'}};
 const figure='data:image/png;base64,'+fs.readFileSync(new URL('../public/ciochins-run.png',import.meta.url)).toString('base64');
 
 export const entityOf=(db,g)=>db.prepare('SELECT id FROM entities WHERE game_id=? LIMIT 1').get(g)?.id;
@@ -19,4 +20,4 @@ export function runner(w,h,rng=Math.random){
  return `<defs>${trail('R',0,1)}${trail('L',1,0)}<filter id="speed" x="-80%" width="260%"><feGaussianBlur stdDeviation="${(width*.035).toFixed(1)} .6"/></filter></defs><g style="mix-blend-mode:multiply">${lines}<g filter="url(#speed)" transform="rotate(${side*10} ${Math.round(x+width/2)} ${Math.round(y+height)})">${copy(1.3,.12)}${copy(.65,.25)}${copy(0,.8)}</g></g>`;
 }
 
-export const apparition=(db,g,w,h)=>entityOf(db,g)==='ciochins'?runner(w,h):fog(w,h);
+export const apparition=(db,g,w,h)=>({ciochins:runner,pacciani:smoke}[entityOf(db,g)]||fog)(w,h);

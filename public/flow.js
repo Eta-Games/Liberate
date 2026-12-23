@@ -33,7 +33,7 @@ box.append(text,buttons,vote,call,settings);
 
 let choices='',seen=0,heard='';
 function listen(flow){
- if(flow?.stage!=='BRIEFING'||flow.mode!=='remote'||!flow.given)return;
+ if(flow?.stage!=='BRIEFING'||flow.mode!=='remote'||!flow.given||!flow.look.sound)return;
  const key=flow.act+':'+flow.given;
  if(key===heard)return;
  heard=key;
@@ -49,7 +49,7 @@ function scare(state){
  face.style.cssText='max-width:90vw;max-height:70vh';
  screen.append(face,words);
  document.body.append(screen);
- new Audio(flow.look.sound).play().catch(()=>{});
+ if(flow.look.sound)new Audio(flow.look.sound).play().catch(()=>{});
  navigator.vibrate?.([800,200,800,200,800]);
  setTimeout(()=>screen.remove(),mine?5000:2500);
 }

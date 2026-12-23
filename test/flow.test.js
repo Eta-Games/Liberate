@@ -103,3 +103,16 @@ test('Ciochins si può avviare ed è l’unica entità della partita',()=>{
  for(let t=101000;t<200000;t+=3000)tick(db,t);
  assert.match(String(Buffer.from(db.prepare("SELECT data FROM photos WHERE kind='leak'").get().data)),/url\(#speed\)/);
 });
+
+test('Pacciani continua a inseguire chi ha puntato, fino alla base o dopo tre minuti',async()=>{
+ const {stalked,initStalk}=await import('../src/pacciani.js');
+ const {db,g}=start();initStalk(db);
+ const p=db.prepare("SELECT * FROM players WHERE game_id=? AND role='explorer' AND is_admin=0").get(g);
+ db.prepare('UPDATE players SET inside_base=0 WHERE id=?').run(p.id);
+ assert.equal(stalked(db,g,[p],()=>10,20,0)?.id,p.id);
+ assert.equal(stalked(db,g,[p],()=>500,20,170000)?.id,p.id);
+ assert.equal(stalked(db,g,[p],()=>500,20,190000),undefined);
+ stalked(db,g,[p],()=>10,20,200000);
+ db.prepare('UPDATE players SET inside_base=1 WHERE id=?').run(p.id);
+ assert.equal(stalked(db,g,[],()=>500,20,201000),undefined);
+});

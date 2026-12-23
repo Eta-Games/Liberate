@@ -1,5 +1,6 @@
 import {scatterPoints} from './game.js';
 import {lookOf} from './entities.js';
+import {initStalk,dropStalk} from './pacciani.js';
 import {notify,shield,setFx,active} from './powerups.js';
 import {signs,traits} from '../public/signs.js';
 
@@ -7,6 +8,7 @@ const LIMITS={act:[10,1,120],base:[5,1,60],remote:[3,1,60],events:[3,0,10],decid
 const COLUMNS=Object.keys(LIMITS);
 
 export function initFlow(db){
+ initStalk(db);
  db.exec(`CREATE TABLE IF NOT EXISTS flow_settings(game_id TEXT PRIMARY KEY, ${COLUMNS.map(c=>c+' INTEGER NOT NULL DEFAULT '+LIMITS[c][0]).join(', ')});
  CREATE TABLE IF NOT EXISTS stages(game_id TEXT PRIMARY KEY, stage TEXT NOT NULL, since INTEGER NOT NULL, until INTEGER NOT NULL, mode TEXT, events INTEGER NOT NULL DEFAULT 0, given INTEGER NOT NULL DEFAULT 0, clues TEXT NOT NULL DEFAULT '[]')`);
 }
@@ -47,6 +49,7 @@ function setStage(db,g,stage,now,ms,mode=null,events=0){
 export function startSearch(db,g,now){
  if(!db.prepare('SELECT 1 FROM stages WHERE game_id=?').get(g))return;
  spreadProps(db,g);
+ dropStalk(db,g);
  db.prepare('UPDATE entities SET next_tick=? WHERE game_id=?').run(now+10000,g);
  setStage(db,g,'SEARCH',now,settingsOf(db,g).act*60000);
  notify(db,g,'*','🔎 Cercate i prop.',now);
