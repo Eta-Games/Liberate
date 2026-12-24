@@ -141,10 +141,20 @@ async function rtc(data){
  for(const candidate of ice)await p.addIceCandidate(candidate);ice=[];
  if(data.kind==='offer'){const answer=await p.createAnswer();await p.setLocalDescription(answer);send({type:'rtc',id:call.id,data:{kind:'answer',description:p.localDescription}})}
 }
+// Su telefono il registro eventi è nascosto dietro la chiamata: l’errore va scritto nel riquadro.
+function micProblem(e){
+ if(!window.isSecureContext)return 'Microfono bloccato: apri il gioco con l’indirizzo https://';
+ if(e.name==='NotAllowedError'||e.name==='SecurityError')return 'Microfono negato: consentilo nelle impostazioni del telefono per questa app o questo sito, poi tocca di nuovo Accetta.';
+ if(e.name==='NotReadableError')return 'Microfono occupato o non avviabile: chiudi le altre app che lo usano e tocca di nuovo Accetta.';
+ if(e.name==='NotFoundError')return 'Nessun microfono trovato.';
+ return 'Microfono non disponibile: '+e.message;
+}
 $('accept').onclick=async()=>{
- if(!call?.incoming)return;const id=call.id;
+ if(!call?.incoming||$('accept').disabled)return;const id=call.id;
+ $('accept').disabled=true;call.state='Attivo il microfono…';refreshCall();
  try{const s=await microphone();if(call?.id!==id){s.getTracks().forEach(t=>t.stop());return}stream=s;call.incoming=false;call.state='Connessione voce';peer();send({type:'call_accept',id});refreshCall()}
- catch(e){log('Microfono non disponibile · '+e.message)}
+ catch(e){const text=micProblem(e);log(text);if(call?.id===id){call.state=text;refreshCall()}}
+ finally{$('accept').disabled=false}
 };
 $('hang').onclick=()=>{if(call?.id)send({type:'call_end',id:call.id});cleanup();log('Chiamata chiusa')};
 $('mute').onclick=()=>{muted=!muted;stream?.getAudioTracks().forEach(t=>t.enabled=!muted);$('remote').muted=muted;$('mute').textContent=muted?'Riattiva audio':'Muta audio'};

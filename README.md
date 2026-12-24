@@ -32,15 +32,13 @@ Il radar è una mappa schematica interattiva con base, prop, entità e posizioni
 
 All'accesso ciascuno sceglie il proprio nome. Il Centralinista può chiamare un giocatore dal radar o dalla rubrica. Su schermo piccolo la chiamata occupa tutta la pagina e offre accettazione, rifiuto e silenziamento. La connessione WebSocket tenta di ripristinarsi dopo interruzioni brevi e WebRTC tenta il recupero del collegamento voce.
 
-## Area di gioco: token, prop e mostri
+## Area di gioco: prop e mostri
 
-Nella pagina Radar il Centralinista imposta prima il riferimento GPS (la base), poi sceglie **raggio**, numero di **token** e di **prop** e preme *Spargi token, prop e mostri*. Il backend (azione `SCATTER`) genera punti casuali dentro il cerchio centrato sulla base:
+Nella pagina Radar il Centralinista imposta prima il riferimento GPS (la base), poi sceglie **raggio**, numero di **prop** e preme *Spargi prop e mostri*. Il backend (azione `SCATTER`) genera punti casuali dentro il cerchio centrato sulla base:
 
-- token e prop: almeno qualche metro dalla base e distanziati tra loro;
+- prop: almeno qualche metro dalla base e distanziati tra loro;
 - mostri: nella fascia esterna (dal 40% del raggio in poi), con 10 secondi di tregua prima del primo movimento;
-- ogni nuovo spargimento sostituisce quello precedente e azzera token raccolti e avvisi.
-
-Il giocatore raccoglie un token camminandoci sopra: ogni aggiornamento GPS entro 6 m lo raccoglie, a meno che la precisione dichiarata sia peggiore di 25 m. Il Centralinista vede tutto sul radar (cerchio tratteggiato = raggio); il giocatore vede solo i progressi e i token entro 40 m. Il Centralinista non raccoglie token.
+- ogni nuovo spargimento sostituisce quello precedente e azzera gli avvisi.
 
 ### Base in prelobby e host
 
@@ -48,9 +46,9 @@ Il PC imposta la base solo se la sua precisione è di 25 m o migliore; altriment
 
 ### Correzione automatica della base
 
-Il GPS di un PC è spesso impreciso, quello di un telefono molto meno. Se la base è stata impostata con la posizione del PC, durante l'Atto 1 viene corretta dai telefoni **verificati**: giocatori con check-in approvato dal Centralinista che condividono il GPS con precisione dichiarata di 25 m o migliore. Se ce n'è più di uno devono concordare entro 30 m, altrimenti la base non si muove; la posizione risultante è la media pesata sulla precisione. Sotto i 15 m di differenza non succede nulla, per evitare oscillazioni. Token, prop e mostri si spostano insieme alla base. La correzione si ferma con l'Atto 2, si disattiva dalla casella nel pannello Riferimento GPS e non si attiva se la base è stata fissata a mano (coordinate o clic sulla mappa), a meno di riattivarla.
+Il GPS di un PC è spesso impreciso, quello di un telefono molto meno. Se la base è stata impostata con la posizione del PC, durante l'Atto 1 viene corretta dai telefoni **verificati**: giocatori con check-in approvato dal Centralinista che condividono il GPS con precisione dichiarata di 25 m o migliore. Se ce n'è più di uno devono concordare entro 30 m, altrimenti la base non si muove; la posizione risultante è la media pesata sulla precisione. Sotto i 15 m di differenza non succede nulla, per evitare oscillazioni. Prop e mostri si spostano insieme alla base. La correzione si ferma con l'Atto 2, si disattiva dalla casella nel pannello Riferimento GPS e non si attiva se la base è stata fissata a mano (coordinate o clic sulla mappa), a meno di riattivarla.
 
-Il radar ha uno sfondo **satellitare** (pulsante *Satellite* per attivarlo o spegnerlo): la zona di gioco è il cerchio giallo, fuori dal quale la mappa è oscurata. Anche la pagina del giocatore mostra una mini-mappa satellitare con la zona, la base, la propria posizione e i token vicini. Le immagini sono tile Esri World Imagery, caricate direttamente dal browser (serve connessione e vale l'attribuzione mostrata in mappa); per un uso intensivo conviene passare a un provider con chiave API cambiando `TILE_URL` in `public/satmap.js`.
+Il radar ha uno sfondo **satellitare** (pulsante *Satellite* per attivarlo o spegnerlo): la zona di gioco è il cerchio giallo, fuori dal quale la mappa è oscurata. Anche la pagina del giocatore mostra una mini-mappa satellitare con la zona, la base, la propria posizione e i prop vicini. Le immagini sono tile Esri World Imagery, caricate direttamente dal browser (serve connessione e vale l'attribuzione mostrata in mappa); per un uso intensivo conviene passare a un provider con chiave API cambiando `TILE_URL` in `public/satmap.js`.
 
 ## Comunicazioni
 

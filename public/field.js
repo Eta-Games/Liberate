@@ -34,14 +34,6 @@ function drawPlayerMap(s){
  for(const e of s.sensed||[])dot(e.x,e.y,'#b36bff',9);
  dot(me.x,me.y,'#78e3b2',7);
 }
-function tokenInfo(s){
- const el=$('tokenStatus');if(!el)return;const tp=s.token_progress;
- if(!tp||!tp.total){el.textContent='';return}
- let t='Token raccolti: '+tp.collected+'/'+tp.total;
- const me=s.me,near=(s.tokens_nearby||[]).map(k=>Math.hypot(k.x-me.x,k.y-me.y)).sort((a,b)=>a-b)[0];
- if(near!==undefined)t+=' · token vicino a '+Math.round(near)+' m';
- el.textContent=t;
-}
 function propInfo(s){
  const button=$('collectPropButton');if(!button)return;
  const me=s.me,near=(s.props_nearby||[]).filter(p=>Math.hypot(p.x-me.x,p.y-me.y)<=8).sort((a,b)=>Math.hypot(a.x-me.x,a.y-me.y)-Math.hypot(b.x-me.x,b.y-me.y))[0];
@@ -61,7 +53,7 @@ if($('gpsToggle')){
   $('gpsToggle').textContent='Interrompi condivisione';
  };
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&watch!==null&&!window.LiberateNative)stop()});
- window.addEventListener('liberate:state',e=>{originReady=e.detail.state.game.origin_set||e.detail.state.game.phase==='LOBBY';connected=true;tokenInfo(e.detail.state);propInfo(e.detail.state);lastState=e.detail.state;
+ window.addEventListener('liberate:state',e=>{originReady=e.detail.state.game.origin_set||e.detail.state.game.phase==='LOBBY';connected=true;propInfo(e.detail.state);lastState=e.detail.state;
   // Dopo una riconnessione la condivisione riparte da sola.
   if(watch===null&&originReady&&!document.hidden&&e.detail.state.me.alive&&localStorage.getItem('liberateGps'))$('gpsToggle').click()});
 setInterval(()=>drawPlayerMap(lastState),1200);

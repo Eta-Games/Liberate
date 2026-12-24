@@ -55,7 +55,6 @@ function marker(x,y,color,label,kind,id){
  const [sx,sy]=screen(x,y);const {w,h}=mapSize();if(sx<0||sy<0||sx>w||sy>h)return;
  points.push({sx,sy,kind,id,label});ctx.fillStyle=color;ctx.strokeStyle='#0a1112';ctx.lineWidth=2;ctx.beginPath();
  if(kind==='prop'){ctx.moveTo(sx,sy-7);ctx.lineTo(sx+7,sy);ctx.lineTo(sx,sy+7);ctx.lineTo(sx-7,sy);ctx.closePath()}
- else if(kind==='token'){ctx.rect(sx-5,sy-5,10,10)}
  else if(kind==='entity'){ctx.moveTo(sx,sy-8);ctx.lineTo(sx+8,sy+6);ctx.lineTo(sx-8,sy+6);ctx.closePath()}
  else{ctx.arc(sx,sy,kind==='base'?9:6,0,Math.PI*2)}
  ctx.fill();ctx.stroke();ctx.font='12px system-ui';ctx.lineWidth=3;ctx.strokeText(label,sx+11,sy+4);ctx.fillStyle='#fff';ctx.fillText(label,sx+11,sy+4);
@@ -116,8 +115,8 @@ if(canvas&&page==='radar'){
  canvas.addEventListener('wheel',e=>{e.preventDefault();const box=canvas.getBoundingClientRect();zoomAt(e.deltaY>0?.8:1.25,e.clientX-box.left,e.clientY-box.top)},{passive:false});
  $('scatter').onclick=()=>{
   if(!state?.game.origin_set){$('scatterStatus').textContent='Imposta prima il riferimento GPS.';return}
-  if(!confirm('Rigenerare token, prop e posizione dei mostri? Le posizioni attuali e i token raccolti vengono azzerati.'))return;
-  action('SCATTER',{radius:Number($('scatterRadius').value),tokens:Number($('scatterTokens').value),props:Number($('scatterProps').value)});
+  if(!confirm('Rigenerare prop e posizione dei mostri? Le posizioni attuali vengono azzerate.'))return;
+  action('SCATTER',{radius:Number($('scatterRadius').value),props:Number($('scatterProps').value)});
  };
  $('originAuto').onchange=()=>action('ORIGIN_AUTO',{enabled:$('originAuto').checked});
  $('setOriginCoords').onclick=()=>{
@@ -151,7 +150,7 @@ function selection(p){
  const box=$('mapSelection');if(!box)return;box.replaceChildren();
  if(!p){box.textContent='Seleziona un punto sulla mappa.';return}
  const title=document.createElement('b');title.textContent=p.label;box.append(title);
- const detail=document.createElement('p');detail.textContent={player:'Giocatore con posizione recente',prop:'Oggetto di scena',token:'Token da raccogliere',entity:'Entità simulata',base:'Base di gioco'}[p.kind];box.append(detail);
+ const detail=document.createElement('p');detail.textContent={player:'Giocatore con posizione recente',prop:'Oggetto di scena',entity:'Entità simulata',base:'Base di gioco'}[p.kind];box.append(detail);
  if(p.kind==='player'&&p.id!==state?.me.id&&state?.game.phase!=='LOBBY'){const b=document.createElement('button');b.className='primary';b.textContent='Chiama';b.disabled=!online.includes(p.id);b.onclick=()=>window.liberateCall?.(p.id);box.append(b)}
 }
 window.addEventListener('liberate:state',e=>{
@@ -170,10 +169,9 @@ window.addEventListener('liberate:state',e=>{
  if(lobby){
   lobby.hidden=!lobbyActive;
   if(lobbyActive){
-   const radius=$('lobbyRadius'),props=$('lobbyProps'),tokens=$('lobbyTokens');
+   const radius=$('lobbyRadius'),props=$('lobbyProps');
    if(document.activeElement!==radius)radius.value=state.game.radius_m||100;
    if(document.activeElement!==props)props.value=state.game.prop_count??6;
-   if(document.activeElement!==tokens)tokens.value=state.game.token_count??12;
    for(const [id,value] of [['lobbyDuration',state.game.round_minutes??30],['lobbyPropTime',state.game.prop_respawn_seconds??120],['lobbyCoinMinute',state.game.coin_per_minute??1],['lobbyCoinProp',state.game.coin_per_prop??2],['lobbyCoinClue',state.game.coin_per_clue??1]])if(document.activeElement!==$(id))$(id).value=value;
    const guests=state.players.filter(p=>online.includes(p.id));
    $('lobbyCount').textContent=guests.length+' telefoni online · '+state.players.length+' iscritti';
@@ -190,14 +188,13 @@ window.addEventListener('liberate:state',e=>{
   $('originAuto').checked=!!state.game.origin_auto;
   const fix=(state.activity||[]).find(e=>e.type==='ORIGIN_CORRECTED');
   $('originAutoNote').textContent=fix?'Ultima correzione: base spostata di '+fix.payload.meters+' m con '+fix.payload.players+' telefono/i alle '+new Date(fix.created).toLocaleTimeString('it-IT'):(state.game.origin_auto?'Si attiva quando un giocatore con check-in approvato condivide il GPS con buona precisione, durante l’Atto 1.':'Correzione automatica disattivata.');
-  const link=$('originLink');link.hidden=!state.game.origin_set;if(state.game.origin_set)link.href='https://www.google.com/maps?q='+state.game.origin_lat+','+state.game.origin_lon;const key=state.game.radius_m+':'+(state.tokens||[]).map(t=>t.id+t.x+t.y).join();if(!mapFitted||key!==scatterKey){fitMap();mapFitted=true;scatterKey=key}
-  const tp=state.token_progress||{total:0,collected:0};
-  $('scatterStatus').textContent=state.game.radius_m?('Area attiva: raggio '+state.game.radius_m+' m · token raccolti '+tp.collected+'/'+tp.total):(state.game.origin_set?'Area non ancora generata.':'Imposta prima il riferimento GPS.');
-  if(state.game.radius_m&&!inputsSynced){inputsSynced=true;$('scatterRadius').value=state.game.radius_m;$('scatterTokens').value=tp.total;$('scatterProps').value=state.props.length}}
+  const link=$('originLink');link.hidden=!state.game.origin_set;if(state.game.origin_set)link.href='https://www.google.com/maps?q='+state.game.origin_lat+','+state.game.origin_lon;const key=state.game.radius_m+':'+(state.props||[]).map(t=>t.id+t.x+t.y).join();if(!mapFitted||key!==scatterKey){fitMap();mapFitted=true;scatterKey=key}
+  $('scatterStatus').textContent=state.game.radius_m?('Area attiva: raggio '+state.game.radius_m+' m'):(state.game.origin_set?'Area non ancora generata.':'Imposta prima il riferimento GPS.');
+  if(state.game.radius_m&&!inputsSynced){inputsSynced=true;$('scatterRadius').value=state.game.radius_m;$('scatterProps').value=state.props.length}}
 });
 if($('saveLobbySettings'))$('saveLobbySettings').onclick=()=>{
- const radius=Number($('lobbyRadius').value),props=Number($('lobbyProps').value),tokens=Number($('lobbyTokens').value),roundMinutes=Number($('lobbyDuration').value),propRespawnSeconds=Number($('lobbyPropTime').value),coinPerMinute=Number($('lobbyCoinMinute').value),coinPerProp=Number($('lobbyCoinProp').value),coinPerClue=Number($('lobbyCoinClue').value);
- if(action('LOBBY_SETTINGS',{radius,props,tokens,roundMinutes,propRespawnSeconds,coinPerMinute,coinPerProp,coinPerClue}))$('settingsStatus').textContent='Impostazioni salvate.';
+ const radius=Number($('lobbyRadius').value),props=Number($('lobbyProps').value),roundMinutes=Number($('lobbyDuration').value),propRespawnSeconds=Number($('lobbyPropTime').value),coinPerMinute=Number($('lobbyCoinMinute').value),coinPerProp=Number($('lobbyCoinProp').value),coinPerClue=Number($('lobbyCoinClue').value);
+ if(action('LOBBY_SETTINGS',{radius,props,roundMinutes,propRespawnSeconds,coinPerMinute,coinPerProp,coinPerClue}))$('settingsStatus').textContent='Impostazioni salvate.';
 };
 if($('startRound'))$('startRound').onclick=()=>{
  if(!confirm('Avviare il round? I ruoli verranno assegnati e gli oggetti distribuiti nel raggio scelto.'))return;
@@ -211,7 +208,7 @@ window.addEventListener('liberate:state',e=>{const t=e.detail.state.prop_taken,i
  lastProp=id});
 
 function summary({game:g,flow_settings:f}){
- const rows=[['Base GPS',g.origin_set?'Impostata':'Da impostare'],['Raggio',(g.radius_m||100)+' m'],['Prop',g.prop_count],['Token',g.token_count],['Ricarica prop',g.prop_respawn_seconds+' s'],['Monete (minuto, prop, indizio)',[g.coin_per_minute,g.coin_per_prop,g.coin_per_clue].join(', ')],
+ const rows=[['Base GPS',g.origin_set?'Impostata':'Da impostare'],['Raggio',(g.radius_m||100)+' m'],['Prop',g.prop_count],['Ricarica prop',g.prop_respawn_seconds+' s'],['Monete (minuto, prop, indizio)',[g.coin_per_minute,g.coin_per_prop,g.coin_per_clue].join(', ')],
   ...(f?[['Ricerca per atto',f.act+' min'],['Briefing in sede',f.base+' min'],['Briefing a distanza',f.remote+' min'],['Eventi per briefing',f.events],['Tempo per decidere',f.decide+' s']]:[])];
  $('lobbySummary')?.replaceChildren(...rows.map(([name,value])=>{const row=document.createElement('div');row.append(Object.assign(document.createElement('dt'),{textContent:name}),Object.assign(document.createElement('dd'),{textContent:value}));return row}));
 }

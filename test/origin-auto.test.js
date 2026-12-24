@@ -31,10 +31,10 @@ test('a verified phone at the base corrects a wrong PC origin',()=>{
 
 test('scattered items keep their place relative to the base after a correction',()=>{
  const {db,h,ps:[p]}=setup();checkin(db,h,p);
- execute(db,h,'s','SCATTER',{radius:100,tokens:5,props:3});
+ execute(db,h,'s','SCATTER',{radius:100,props:3});
  const before=snapshot(db,h.game_id,h.id);gps(db,p,TRUE_BASE,5);
  const after=snapshot(db,h.game_id,h.id);
- assert.deepEqual(after.tokens.map(t=>[t.x,t.y]),before.tokens.map(t=>[t.x,t.y]));
+ assert.deepEqual(after.props.map(t=>[t.x,t.y]),before.props.map(t=>[t.x,t.y]));
  assert.deepEqual(after.entities.map(e=>[e.x,e.y]),before.entities.map(e=>[e.x,e.y]));
  db.close();
 });
