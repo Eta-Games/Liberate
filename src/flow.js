@@ -96,7 +96,7 @@ function monsterHunt(db,g,now){
 
 export function castVote(db,g,payload,now){
  const staged=!!db.prepare('SELECT 1 FROM stages WHERE game_id=?').get(g);
- const impostor=db.prepare("SELECT id,alive FROM players WHERE game_id=? AND role='impostor' AND is_admin=0").get(g);
+ const impostor=db.prepare("SELECT id,alive FROM players WHERE game_id=? AND impostor=1 AND is_admin=0").get(g);
  const entity=String(payload.entity||''),accused=staged?String(payload.impostor||''):'';
  const suspect=accused&&db.prepare("SELECT id,name FROM players WHERE game_id=? AND id=? AND alive=1 AND is_admin=0 AND role<>'centralinista'").get(g,accused);
  if(accused&&!suspect)throw Error('Sospettato non valido.');

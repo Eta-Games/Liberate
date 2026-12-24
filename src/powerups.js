@@ -1,6 +1,7 @@
 // Catalogo ed effetti dei power-up. Prezzi e durate si regolano qui.
 import {randomUUID} from 'node:crypto';
 import {isStage,addTime,flowOf} from './flow.js';
+import {isImpostor} from './game.js';
 export const KILL_COOLDOWN_MS=20000;
 export const CATALOG={
  explorer:{SENSE:[4,'Vedi il mostro per 15 s'],HALF:[4,'In quale metà è l’Impostore'],TIME:[3,'+1 minuto per i prop (a tutti)'],FREEZE:[10,'Blocca l’Entità per 20 s'],ANGEL:[14,'Angelo custode: respinge una uccisione']},
@@ -21,28 +22,28 @@ export const takePhotoRequest=(db,g)=>!!clearFx(db,g,'*','PHOTO');
 export const isBriefing=(db,g,inCall)=>inCall||isStage(db,g,'BRIEFING')||!db.prepare('SELECT 1 FROM players WHERE game_id=? AND alive=1 AND is_admin=0 AND inside_base=0').get(g);
 export function buy(db,p,s,item,inCall,target,now){
  if(!p.alive||p.role==='explorer')fail('I power-up per gli esploratori li compra il Centralinista.');
- const central=p.role==='centralinista',own=CATALOG[p.role]?.[item],gift=central&&CATALOG.explorer[item],entry=own||gift;
+ const central=p.role==='centralinista',hidden=central&&isImpostor(db,p.id)?CATALOG.impostor[item]:undefined,own=CATALOG[p.role]?.[item]||hidden,gift=central&&CATALOG.explorer[item],entry=own||gift;
  if(!entry)fail('Acquisto non disponibile.');
- if(central&&!isBriefing(db,s.id,inCall))fail('Puoi comprare solo durante un briefing: in chiamata o con tutti alla base.');
+ if(central&&!hidden&&!isBriefing(db,s.id,inCall))fail('Puoi comprare solo durante un briefing: in chiamata o con tutti alla base.');
  let owner=p.id;
  if(gift){owner=db.prepare("SELECT id FROM players WHERE game_id=? AND id=? AND alive=1 AND is_admin=0 AND role<>'centralinista'").get(s.id,String(target))?.id||fail('Scegli a chi dare il power-up.')}
- const pot=p.role==='impostor'?'shadow_wallet':'wallet';if(s[pot]<entry[0])fail('Crediti insufficienti.');
+ const pot=p.role==='impostor'||hidden?'shadow_wallet':'wallet';if(s[pot]<entry[0])fail('Crediti insufficienti.');
  db.prepare(`UPDATE games SET ${pot}=${pot}-? WHERE id=?`).run(entry[0],s.id);
  db.prepare('INSERT INTO inventory VALUES(?,?,?,1) ON CONFLICT(game_id,player_id,item) DO UPDATE SET quantity=quantity+1').run(s.id,owner,item);
  if(gift)notify(db,s.id,owner,'🎁 Hai ricevuto: '+entry[1],now);
 }
 // L'Impostore può usare anche quelli da esploratore ricevuti, per non farsi scoprire.
-const usable=(role,item)=>!!(CATALOG[role]?.[item]||(role==='impostor'&&CATALOG.explorer[item]));
+const usable=(role,item,imp)=>!!(CATALOG[role]?.[item]||(imp&&CATALOG.impostor[item])||(role==='impostor'&&CATALOG.explorer[item]));
 export function shop(db,p,s){
  const owned=id=>db.prepare('SELECT quantity q FROM inventory WHERE game_id=? AND player_id=? AND item=?').get(s.id,p.id,id)?.q||0;
  const list=(role,extra)=>Object.entries(CATALOG[role]).map(([id,[cost,label]])=>({id,cost,label,owned:owned(id),...extra}));
- if(p.role==='centralinista')return {credits:s.wallet,items:[...list(p.role,{canBuy:true,canUse:true}),...list('explorer',{canBuy:true,gift:true})],
+ if(p.role==='centralinista')return {...(isImpostor(db,p.id)?{shadow:{credits:s.shadow_wallet,items:list('impostor',{canBuy:true,canUse:true})}}:{}),credits:s.wallet,items:[...list(p.role,{canBuy:true,canUse:true}),...list('explorer',{canBuy:true,gift:true})],
   recipients:db.prepare("SELECT id,name FROM players WHERE game_id=? AND alive=1 AND is_admin=0 AND role<>'centralinista'").all(s.id)};
  if(p.role==='impostor')return {credits:s.shadow_wallet,items:[...list(p.role,{canBuy:true,canUse:true}),...list('explorer',{canUse:true}).filter(i=>i.owned)]};
  return {items:list('explorer',{canUse:true}).filter(i=>i.owned)};
 }
 export function use(db,p,s,payload,now){
- const g=s.id,item=payload.item;if(!p.alive||s.phase==='LOBBY'||!usable(p.role,item)||item==='PATCH-LINK')fail('Power-up non utilizzabile.');
+ const g=s.id,item=payload.item;if(!p.alive||s.phase==='LOBBY'||!usable(p.role,item,isImpostor(db,p.id))||item==='PATCH-LINK')fail('Power-up non utilizzabile.');
  if(!db.prepare('UPDATE inventory SET quantity=quantity-1 WHERE game_id=? AND player_id=? AND item=? AND quantity>0').run(g,p.id,item).changes)fail('Non hai questo power-up.');
  const say=(to,text)=>notify(db,g,to,text,now),text=String(payload.text||'').trim().slice(0,200);
  if(item==='SENSE')setFx(db,g,p.id,'SENSE',now+15000);
@@ -51,7 +52,9 @@ export function use(db,p,s,payload,now){
  if(item==='TIME'){if(!addTime(db,g,60000)){if(flowOf(db,g))fail('Si usa solo durante la ricerca.');if(!s.round_minutes)fail('Questa partita non ha un limite di tempo.');db.prepare('UPDATE games SET round_minutes=round_minutes+1 WHERE id=?').run(g)}say('*','⏱ È stato aggiunto 1 minuto al tempo.')}
  if(item==='FREEZE'){db.prepare('UPDATE entities SET next_tick=?,next_tp=MAX(next_tp,?) WHERE game_id=?').run(now+20000,now+20000,g);db.prepare('DELETE FROM warnings WHERE game_id=?').run(g);setFx(db,g,'*','FROZEN',now+20000)}
  if(item==='HALF'){
-  const i=db.prepare("SELECT x,y,gps_at FROM players WHERE game_id=? AND role='impostor' AND alive=1 AND is_admin=0").get(g);
+  let i=db.prepare("SELECT role,x,y,gps_at FROM players WHERE game_id=? AND impostor=1 AND alive=1 AND is_admin=0").get(g);
+  // Da Centralinista non ha GPS: risposta a caso, altrimenti l'errore lo smaschererebbe.
+  if(i?.role==='centralinista')i={x:s.base_x+Math.random()-.5,y:s.base_y+Math.random()-.5,gps_at:now};
   if(!i?.gps_at||now-i.gps_at>30000)fail('Nessun segnale dell’Impostore, riprova.');
   // Taglio lungo un diametro dell'area, a caso Nord/Sud oppure Est/Ovest.
   const half=Math.random()<.5?(i.x>=s.base_x?'EST':'OVEST'):(i.y>=s.base_y?'NORD':'SUD');say(p.id,'🧭 L’Impostore si trova nella metà '+half+' dell’area.');
