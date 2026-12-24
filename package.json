@@ -8,6 +8,7 @@
     "funnel": "tailscale funnel 3000"
   },
   "dependencies": {
+    "@mediapipe/selfie_segmentation": "0.1.1675465747",
     "ws": "^8.18.0"
   },
   "engines": {

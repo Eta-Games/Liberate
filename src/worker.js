@@ -1,5 +1,5 @@
 import {shield} from './powerups.js';
-import {runner} from './entities.js';
+import {runner,dwarf} from './entities.js';
 import {stalked,dropStalk,smoke} from './pacciani.js';
 import {flowOf,isPaused} from './flow.js';
 import {graphFor,snap,route,walk} from './streets.js';
@@ -12,7 +12,7 @@ function leakSvg(profile,ghost=false){
  const mist=profile?.id==='thisMen';
  const level=profile?.signature_profile?.photo??.3,eye=10+Math.round(level*28),shade=28+Math.round(level*30);
  const second=ghost?'<path d="M301 274 Q311 131 345 94 Q378 127 387 274Z" fill="#91a29a" opacity=".32"/><circle cx="356" cy="153" r="5" fill="#cfb7a0"/>':'';
- return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480"><defs><radialGradient id="v"><stop stop-color="#48504b"/><stop offset="1" stop-color="#080a0b"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="2" seed="${Math.round(level*99)}"/><feColorMatrix values=".45 0 0 0 .1 .45 0 0 0 .08 .45 0 0 0 .07 0 0 0 .22 0"/></filter></defs><rect width="720" height="480" fill="url(#v)"/>${profile?.id==='pacciani'?smoke(720,480):profile?.id==='ciochins'?runner(720,480):mist?fog(720,480):`<path d="M238 480 Q247 318 278 248 Q282 188 324 146 L302 104 339 122 360 61 384 122 420 104 397 150 Q438 197 438 249 Q471 324 480 480Z" fill="#${shade}${shade}${shade}"/><ellipse cx="${360-eye}" cy="190" rx="8" ry="4" fill="#c7957b"/><ellipse cx="${360+eye}" cy="190" rx="8" ry="4" fill="#c7957b"/>`}${second}<rect width="720" height="480" filter="url(#grain)" opacity=".58"/><rect x="12" y="12" width="696" height="456" fill="none" stroke="#d5c6a0" stroke-opacity=".16" stroke-width="10"/></svg>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="720" height="480" viewBox="0 0 720 480"><defs><radialGradient id="v"><stop stop-color="#48504b"/><stop offset="1" stop-color="#080a0b"/></radialGradient><filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="2" seed="${Math.round(level*99)}"/><feColorMatrix values=".45 0 0 0 .1 .45 0 0 0 .08 .45 0 0 0 .07 0 0 0 .22 0"/></filter></defs><rect width="720" height="480" fill="url(#v)"/>${profile?.id==='gnomo'?dwarf(720,480):profile?.id==='pacciani'?smoke(720,480):profile?.id==='ciochins'?runner(720,480):mist?fog(720,480):`<path d="M238 480 Q247 318 278 248 Q282 188 324 146 L302 104 339 122 360 61 384 122 420 104 397 150 Q438 197 438 249 Q471 324 480 480Z" fill="#${shade}${shade}${shade}"/><ellipse cx="${360-eye}" cy="190" rx="8" ry="4" fill="#c7957b"/><ellipse cx="${360+eye}" cy="190" rx="8" ry="4" fill="#c7957b"/>`}${second}<rect width="720" height="480" filter="url(#grain)" opacity=".58"/><rect x="12" y="12" width="696" height="456" fill="none" stroke="#d5c6a0" stroke-opacity=".16" stroke-width="10"/></svg>`;
 }
 // Protezione per chi perde il segnale: in totale 3 minuti a partita, per non poterla sfruttare all'infinito.
 export const RECONNECT_GRACE_MS=180000;
