@@ -57,26 +57,58 @@ test('tempo scaduto: spavento, uccisione o tutti presi secondo i prop',()=>{
  assert.equal(timeout(0).phase(),'GAME_OVER_ENTITY');
 });
 
-test('accusare solo l’Impostore lo caccia e la partita continua',()=>{
- const {db,central,collect,run,impostor,phase,entity}=start();
- collect(101000);run(101000);
- execute(db,central,'b','BRIEFING',{mode:'remote'},101000);
- execute(db,central,'i','VOTE',{impostor},102000);
+const everyone=(db,g)=>db.prepare('SELECT * FROM players WHERE game_id=? AND alive=1 AND is_admin=0').all(g);
+// Tutti votano `target`; il bersaglio vota qualcun altro.
+function voteOut(db,g,target,now){
+ for(const p of everyone(db,g))execute(db,p,'bv-'+p.id+now,'BALLOT',{target:p.id===target?everyone(db,g).find(q=>q.id!==target).id:target},now);
+}
+function briefing(){
+ const t=start();t.collect(101000);t.run(101000);
+ execute(t.db,t.central,'b','BRIEFING',{mode:'remote'},101000);
+ execute(t.db,t.central,'sb','START_BALLOT',{},101000);
+ return t;
+}
+
+test('voto impostore: esce il più votato, una volta per atto',()=>{
+ const {db,g,central,impostor,phase,entity}=briefing();
+ assert.throws(()=>execute(db,central,'n','NEXT_STAGE',{},101000),/voto/);
+ voteOut(db,g,impostor,102000);
  assert.equal(phase(),'ACT1');
  assert.equal(db.prepare('SELECT alive FROM players WHERE id=?').get(impostor).alive,0);
- assert.throws(()=>execute(db,central,'j','VOTE',{impostor},102000));
+ assert.throws(()=>execute(db,central,'again','START_BALLOT',{},102000));
  execute(db,central,'e','VOTE',{entity},103000);
  assert.equal(phase(),'VICTORY_TEAM');
 });
 
-test('entità giusta: piena con l’Impostore, a metà senza',()=>{
- for(const both of [true,false]){
-  const {db,central,collect,run,impostor,phase,entity}=start();
-  collect(101000);run(101000);
-  execute(db,central,'b','BRIEFING',{mode:'remote'},101000);
-  execute(db,central,'v','VOTE',{entity,impostor:both?impostor:''},102000);
-  assert.equal(phase(),both?'VICTORY_TEAM':'GAME_OVER_PARTIAL');
- }
+test('voto impostore: allo scadere senza voti non esce nessuno',()=>{
+ const {db,g,run}=briefing(),before=everyone(db,g).length;
+ run(161000);
+ assert.equal(everyone(db,g).length,before);
+ assert.equal(db.prepare('SELECT COUNT(*) n FROM ballots').get().n,0);
+});
+
+test('cacciare il Centralinista innocente fa perdere',()=>{
+ const {db,g,central,phase}=briefing();
+ voteOut(db,g,central.id,102000);
+ assert.equal(phase(),'GAME_OVER_CENTRALINISTA');
+});
+
+test('cacciare il Centralinista Impostore: se ne sorteggia un altro',()=>{
+ const {db,g,central,impostor,phase}=briefing();
+ db.prepare('UPDATE players SET impostor=0,role=\'explorer\' WHERE id=?').run(impostor);
+ db.prepare('UPDATE players SET impostor=1 WHERE id=?').run(central.id);
+ voteOut(db,g,central.id,102000);
+ assert.equal(phase(),'ACT1');
+ const next=db.prepare("SELECT id,alive FROM players WHERE game_id=? AND role='centralinista'").get(g);
+ assert.ok(next.alive&&next.id!==central.id);
+});
+
+test('entità giusta: a metà se l’Impostore è ancora in gioco',()=>{
+ const {db,central,collect,run,phase,entity}=start();
+ collect(101000);run(101000);
+ execute(db,central,'b','BRIEFING',{mode:'remote'},101000);
+ execute(db,central,'v','VOTE',{entity},102000);
+ assert.equal(phase(),'GAME_OVER_PARTIAL');
 });
 
 test('tempi modificabili e nuovo atto con prop nuovi',()=>{

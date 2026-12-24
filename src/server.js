@@ -264,7 +264,7 @@ wss.on('connection',ws=>{
 });
 // Heartbeat: scopre in ~5-10 s i telefoni spariti (dati mobili, tunnel) e chiude chiamata e sessione.
 setInterval(()=>{for(const w of wss.clients){if(!w.isAlive){w.terminate();continue}w.isAlive=false;w.ping()}},15000).unref();
-setInterval(()=>{try{tickFlow(db);syncGroup(db,[...wss.clients].filter(w=>w.player),calls,endCall);tick(db);broadcast()}catch(e){console.error(e)}},1000).unref();
+setInterval(()=>{try{for(const [g,ids] of tickFlow(db))relogin(g,ids);syncGroup(db,[...wss.clients].filter(w=>w.player),calls,endCall);tick(db);broadcast()}catch(e){console.error(e)}},1000).unref();
 server.listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log('Console http://0.0.0.0:'+(process.env.PORT||3000)));
 
 setInterval(()=>loadStreets(db).catch(e=>console.error(e)),5000).unref();

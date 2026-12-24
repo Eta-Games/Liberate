@@ -99,4 +99,4 @@ Per ognuno dei tre atti: ricerca dei prop (10 minuti, o finché sono tutti racco
 
 Se il tempo di ricerca scade: con almeno metà dei prop il mostro si mostra al giocatore più vicino senza attaccarlo; con meno di metà lo uccide; senza nessun prop prende tutti.
 
-Voto: si può accusare l’Impostore (una volta per atto; l’accusato è fuori e la partita continua) oppure votare l’entità, che chiude la partita. Entità giusta e Impostore cacciato o indicato: vittoria. Solo entità giusta: vittoria a metà. Entità sbagliata: sconfitta.
+Voto impostore: durante un briefing o la decisione il Centralinista può avviarlo (una volta per atto). Ogni giocatore vivo, Centralinista compreso, vota dal proprio dispositivo entro 60 secondi ed esce il più votato; con la parità o senza voti non esce nessuno. Cacciare un Centralinista innocente fa perdere; se era l’Impostore il server ne sorteggia un altro. Il voto sull’entità chiude la partita: entità giusta e Impostore fuori è vittoria, solo entità giusta è vittoria a metà, entità sbagliata è sconfitta.

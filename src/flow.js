@@ -1,4 +1,6 @@
+import {randomInt} from 'node:crypto';
 import {scatterPoints} from './game.js';
+import {movePc} from './roles.js';
 import {lookOf} from './entities.js';
 import {initStalk,dropStalk} from './pacciani.js';
 import {notify,shield,setFx,active} from './powerups.js';
@@ -10,7 +12,9 @@ const COLUMNS=Object.keys(LIMITS);
 export function initFlow(db){
  initStalk(db);
  db.exec(`CREATE TABLE IF NOT EXISTS flow_settings(game_id TEXT PRIMARY KEY, ${COLUMNS.map(c=>c+' INTEGER NOT NULL DEFAULT '+LIMITS[c][0]).join(', ')});
- CREATE TABLE IF NOT EXISTS stages(game_id TEXT PRIMARY KEY, stage TEXT NOT NULL, since INTEGER NOT NULL, until INTEGER NOT NULL, mode TEXT, events INTEGER NOT NULL DEFAULT 0, given INTEGER NOT NULL DEFAULT 0, clues TEXT NOT NULL DEFAULT '[]')`);
+ CREATE TABLE IF NOT EXISTS stages(game_id TEXT PRIMARY KEY, stage TEXT NOT NULL, since INTEGER NOT NULL, until INTEGER NOT NULL, mode TEXT, events INTEGER NOT NULL DEFAULT 0, given INTEGER NOT NULL DEFAULT 0, clues TEXT NOT NULL DEFAULT '[]');
+ CREATE TABLE IF NOT EXISTS ballots(game_id TEXT PRIMARY KEY, since INTEGER NOT NULL, until INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS ballot_votes(game_id TEXT NOT NULL, voter TEXT NOT NULL, target TEXT NOT NULL, PRIMARY KEY(game_id,voter))`);
 }
 export function settingsOf(db,g){
  db.prepare('INSERT OR IGNORE INTO flow_settings(game_id) VALUES(?)').run(g);
@@ -56,8 +60,64 @@ export function startSearch(db,g,now){
 }
 
 export function startFlow(db,g,now){
+ clearBallot(db,g);
  db.prepare("INSERT OR REPLACE INTO stages(game_id,stage,since,until) VALUES(?,'SEARCH',?,?)").run(g,now,now);
  startSearch(db,g,now);
+}
+
+const BALLOT_MS=60000;
+export const ballotOf=(db,g)=>db.prepare('SELECT * FROM ballots WHERE game_id=?').get(g);
+const voters=(db,g)=>db.prepare('SELECT id,name,role FROM players WHERE game_id=? AND alive=1 AND is_admin=0').all(g);
+const votesOf=(db,g)=>db.prepare('SELECT v.voter,v.target FROM ballot_votes v JOIN players p ON p.id=v.voter AND p.alive=1 WHERE v.game_id=?').all(g);
+function clearBallot(db,g){
+ db.prepare('DELETE FROM ballots WHERE game_id=?').run(g);
+ db.prepare('DELETE FROM ballot_votes WHERE game_id=?').run(g);
+}
+
+export function startBallot(db,g,now){
+ const f=flowOf(db,g);
+ if(!f||!['BRIEFING','DECIDE'].includes(f.stage))throw Error('Il voto impostore si avvia durante un briefing.');
+ if(ballotOf(db,g))throw Error('C’è già un voto in corso.');
+ if(active(db,g,'*','CAUGHT',now))throw Error('L’Impostore è già stato cacciato.');
+ if(active(db,g,'*','ACCUSE_'+f.phase,now))throw Error('Avete già votato l’Impostore in questo atto.');
+ setFx(db,g,'*','ACCUSE_'+f.phase,Number.MAX_SAFE_INTEGER);
+ db.prepare('INSERT INTO ballots VALUES(?,?,?)').run(g,now,now+BALLOT_MS);
+ notify(db,g,'*','🗳 Il Centralinista ha avviato il voto impostore.',now);
+}
+
+export function ballotVote(db,g,voter,target,now){
+ if(!ballotOf(db,g)||!flowOf(db,g))throw Error('Nessun voto in corso.');
+ const people=voters(db,g);
+ if(!people.some(p=>p.id===voter))throw Error('Non puoi votare.');
+ if(target===voter||!people.some(p=>p.id===target))throw Error('Sospettato non valido.');
+ db.prepare('INSERT OR REPLACE INTO ballot_votes VALUES(?,?,?)').run(g,voter,target);
+ const cast=new Set(votesOf(db,g).map(v=>v.voter));
+ return people.every(p=>cast.has(p.id))?closeBallot(db,g,now):[];
+}
+
+// Chiude il voto e restituisce le sessioni da ricollegare (cambio di Centralinista).
+function closeBallot(db,g,now){
+ const ballot=ballotOf(db,g),count={};
+ for(const v of votesOf(db,g))count[v.target]=(count[v.target]||0)+1;
+ clearBallot(db,g);
+ // Il tempo dello stage resta fermo mentre si vota.
+ db.prepare('UPDATE stages SET since=since+?,until=until+? WHERE game_id=?').run(now-ballot.since,now-ballot.since,g);
+ db.prepare('UPDATE games SET version=version+1 WHERE id=?').run(g);
+ const people=voters(db,g),max=Math.max(0,...people.map(p=>count[p.id]||0)),top=people.filter(p=>max&&count[p.id]===max);
+ if(top.length!==1){notify(db,g,'*',max?'🗳 Parità: non esce nessuno.':'🗳 Nessun voto: non esce nessuno.',now);return []}
+ const out=top[0],impostor=!!db.prepare('SELECT impostor FROM players WHERE id=?').get(out.id).impostor,central=out.role==='centralinista';
+ if(impostor)setFx(db,g,'*','CAUGHT',Number.MAX_SAFE_INTEGER);
+ db.prepare('UPDATE players SET alive=0,inside_base=0,pending=0 WHERE id=?').run(out.id);
+ notify(db,g,'*',(out.name||'Il giocatore')+(impostor?' era l’Impostore. L’entità è ancora qui.':' non era l’Impostore.'),now);
+ if(!central)return [];
+ const others=people.filter(p=>p.id!==out.id);
+ // Cacciare un Centralinista innocente fa perdere; se era l'Impostore se ne sorteggia un altro.
+ if(!impostor||!others.length){db.prepare("UPDATE games SET phase='GAME_OVER_CENTRALINISTA' WHERE id=?").run(g);return []}
+ const next=others[randomInt(others.length)];
+ db.prepare("UPDATE players SET role='impostor' WHERE id=?").run(out.id);
+ db.prepare("UPDATE players SET role='centralinista',inside_base=1,pending=0 WHERE id=?").run(next.id);
+ notify(db,g,'*','📞 Nuovo Centralinista sorteggiato: '+(next.name||'un giocatore')+'.',now);
+ return movePc(db,g,out.id,next.id);
 }
 
 export function startBriefing(db,g,mode,now){
@@ -96,27 +156,13 @@ function monsterHunt(db,g,now){
 
 export function castVote(db,g,payload,now){
  const staged=!!db.prepare('SELECT 1 FROM stages WHERE game_id=?').get(g);
- const impostor=db.prepare("SELECT id,alive FROM players WHERE game_id=? AND impostor=1 AND is_admin=0").get(g);
- const entity=String(payload.entity||''),accused=staged?String(payload.impostor||''):'';
- const suspect=accused&&db.prepare("SELECT id,name FROM players WHERE game_id=? AND id=? AND alive=1 AND is_admin=0 AND role<>'centralinista'").get(g,accused);
- if(accused&&!suspect)throw Error('Sospettato non valido.');
+ const impostor=db.prepare("SELECT alive FROM players WHERE game_id=? AND impostor=1 AND is_admin=0").get(g);
+ const entity=String(payload.entity||'');
  const end=result=>{db.prepare('UPDATE games SET phase=? WHERE id=?').run(result,g);return {result}};
- if(!entity&&suspect){
-  const f=flowOf(db,g);
-  if(!f)throw Error('Scegli l’entità.');
-  if(active(db,g,'*','ACCUSE_'+f.phase,now))throw Error('Avete già accusato qualcuno in questo atto.');
-  setFx(db,g,'*','ACCUSE_'+f.phase,Number.MAX_SAFE_INTEGER);
-  const right=suspect.id===impostor?.id;
-  if(right)setFx(db,g,'*','CAUGHT',Number.MAX_SAFE_INTEGER);
-  db.prepare('UPDATE players SET alive=0,inside_base=0,pending=0 WHERE id=?').run(suspect.id);
-  notify(db,g,'*',suspect.name+(right?' era l’Impostore. L’entità è ancora qui.':' non era l’Impostore.'),now);
-  if(f.stage==='DECIDE')db.prepare('UPDATE stages SET until=? WHERE game_id=?').run(now+settingsOf(db,g).decide*1000,g);
-  return {result:f.phase};
- }
  const actual=db.prepare('SELECT id FROM entities WHERE game_id=? LIMIT 1').get(g)?.id;
  if(!actual||!traits[entity])throw Error('Scegli un’entità valida.');
  if(entity!==actual)return end('GAME_OVER_WRONG_ENTITY');
- return end(staged&&impostor?.alive&&accused!==impostor.id?'GAME_OVER_PARTIAL':'VICTORY_TEAM');
+ return end(staged&&impostor?.alive?'GAME_OVER_PARTIAL':'VICTORY_TEAM');
 }
 
 export function nextStage(db,g,now){
@@ -156,17 +202,34 @@ function monsterEvent(db,f,now){
 }
 
 export function tickFlow(db,now=Date.now()){
+ const relogins=[];
  for(const {game_id:g} of db.prepare('SELECT game_id FROM stages').all()){
   const f=flowOf(db,g);
   if(!f)continue;
+  const ballot=ballotOf(db,g);
+  if(ballot){
+   if(now>=ballot.until){
+    db.exec('BEGIN');
+    try{const ids=closeBallot(db,g,now);db.exec('COMMIT');if(ids.length)relogins.push([g,ids])}catch(e){db.exec('ROLLBACK');throw e}
+   }
+   continue;
+  }
   if(f.stage==='BRIEFING'&&f.given<f.events&&now>=eventAt(f,f.given))monsterEvent(db,f,now);
   const p=propsOf(db,g);
   if(now>=f.until||(f.stage==='SEARCH'&&p.total&&p.done===p.total))nextStage(db,g,now);
  }
+ return relogins;
 }
 
-export function flowView(db,g,central,now=Date.now()){
+function ballotView(db,g,actor,now){
+ const b=ballotOf(db,g);
+ if(!b)return;
+ const people=voters(db,g),votes=votesOf(db,g);
+ return {left:Math.max(0,Math.ceil((b.until-now)/1000)),voted:votes.length,total:people.length,mine:votes.find(v=>v.voter===actor)?.target,
+  people:people.filter(p=>p.id!==actor).map(p=>({id:p.id,name:(p.name||p.id.split('-').at(-1))+(p.role==='centralinista'?' (Centralinista)':'')}))};
+}
+export function flowView(db,g,central,actor,now=Date.now()){
  const f=flowOf(db,g);
  if(!f)return;
- return {stage:f.stage,mode:f.mode,act:Number(f.phase.slice(3)),left:Math.max(0,Math.ceil((f.until-now)/1000)),props:propsOf(db,g),look:lookOf(db,g),given:f.given,caught:active(db,g,'*','CAUGHT',now),scare:db.prepare("SELECT player target,until id FROM powerfx WHERE game_id=? AND kind='SCARE' AND until>?").get(g,now),clues:central?JSON.parse(f.clues).map(id=>signs.find(s=>s.id===id).label):undefined};
+ return {ballot:ballotView(db,g,actor,now),accused:active(db,g,'*','ACCUSE_'+f.phase,now),stage:f.stage,mode:f.mode,act:Number(f.phase.slice(3)),left:Math.max(0,Math.ceil((f.until-now)/1000)),props:propsOf(db,g),look:lookOf(db,g),given:f.given,caught:active(db,g,'*','CAUGHT',now),scare:db.prepare("SELECT player target,until id FROM powerfx WHERE game_id=? AND kind='SCARE' AND until>?").get(g,now),clues:central?JSON.parse(f.clues).map(id=>signs.find(s=>s.id===id).label):undefined};
 }

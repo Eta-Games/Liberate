@@ -1,4 +1,4 @@
-import {initFlow,startFlow,startSearch,startBriefing,nextStage,isStage,flowView,castVote,settingsOf,saveSettings} from './flow.js';
+import {initFlow,startFlow,startSearch,startBriefing,nextStage,isStage,flowView,castVote,startBallot,ballotVote,ballotOf,settingsOf,saveSettings} from './flow.js';
 import {CATALOG,KILL_COOLDOWN_MS,initPowerups,buy,use,shop as shopFor,active,setFx,shield} from './powerups.js';
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, createHash, randomUUID, randomInt } from 'node:crypto';
@@ -249,7 +249,7 @@ export function snapshot(db,g,actor){
  const publicDisplay=p=>{const out=display(p);delete out.role;return out};
  const lobbyAdmin=s.phase==='LOBBY'?all.find(p=>p.is_admin):undefined;
  const activity=host?db.prepare("SELECT seq,type,payload,created FROM events WHERE game_id=? AND actor='system' ORDER BY seq DESC LIMIT 50").all(g).map(e=>{const payload=JSON.parse(e.payload);if(typeof payload.entity==='string'&&e.type.startsWith('ENTITY_'))payload.entity='Entità';delete payload.altered;if(e.type==='NOISE_BLEED')e.type='NOISE';return {...e,payload}}):undefined;
- return {flow:flowView(db,g,me?.role==='centralinista'),flow_settings:host?settingsOf(db,g):undefined,game:{...safeGame,origin_set:origin_lat!=null,entity_catalog:profiles.map(p=>p.id),...(host?{origin_lat,origin_lon,radius_m,origin_auto,wallet}:{}),...(imp?{shadow_wallet}:{}),...(host?{}:radius_m&&origin_lat!=null?{zone:{lat:origin_lat,lon:origin_lon,radius:radius_m,base_x:s.base_x,base_y:s.base_y}}:{})},me:me?{...display(me),role:me.is_admin?'lobby_host':me.role,is_admin:!!me.is_admin,impostor:imp,warning:!!db.prepare('SELECT 1 FROM warnings WHERE game_id=? AND player=?').get(g,actor),ble_token:bleToken(db.prepare('SELECT * FROM players WHERE id=?').get(actor))}:null,
+ return {flow:flowView(db,g,me?.role==='centralinista',actor),flow_settings:host?settingsOf(db,g):undefined,game:{...safeGame,origin_set:origin_lat!=null,entity_catalog:profiles.map(p=>p.id),...(host?{origin_lat,origin_lon,radius_m,origin_auto,wallet}:{}),...(imp?{shadow_wallet}:{}),...(host?{}:radius_m&&origin_lat!=null?{zone:{lat:origin_lat,lon:origin_lon,radius:radius_m,base_x:s.base_x,base_y:s.base_y}}:{})},me:me?{...display(me),role:me.is_admin?'lobby_host':me.role,is_admin:!!me.is_admin,impostor:imp,warning:!!db.prepare('SELECT 1 FROM warnings WHERE game_id=? AND player=?').get(g,actor),ble_token:bleToken(db.prepare('SELECT * FROM players WHERE id=?').get(actor))}:null,
  lobby_host:lobbyAdmin?{id:lobbyAdmin.id,name:'Host PC'}:undefined,
  players:host?ps.map(publicDisplay):ps.map(p=>({id:p.id,name:display(p).name,alive:p.alive,inside_base:p.inside_base,...(p.id===actor?display(p):{})})),
  entities:host?db.prepare('SELECT * FROM entities WHERE game_id=?').all(g).map(e=>({...e,id:'ENTITÀ'})):undefined,
@@ -314,7 +314,10 @@ export function execute(db,actor,key,type,payload={},now=Date.now()){
   const operator=()=>{if(p.role!=='centralinista'&&!p.is_admin)fail('Centralinista o host PC richiesto')};
   const target=()=>player(db,payload.target,g);
   const place=(id,{x,y})=>{if(!Number.isFinite(x)||!Number.isFinite(y))fail('Posizione non valida.');db.prepare('UPDATE evidence SET x=?,y=? WHERE id=?').run(Math.max(0,Math.min(900,x)),Math.max(0,Math.min(650,y)),id)};
+  if(['NEXT_STAGE','BRIEFING','VOTE','ADVANCE','HANDOFF'].includes(type)&&isStage(db,g,'BRIEFING','DECIDE')&&ballotOf(db,g))fail('Aspettate la fine del voto impostore.');
   switch(type){
+   case 'START_BALLOT':if(p.role!=='centralinista')fail('Solo il Centralinista può avviare il voto.');startBallot(db,g,now);break;
+   case 'BALLOT':extra.relogin=ballotVote(db,g,p.id,String(payload.target||''),now);break;
    case 'SET_NAME':if(p.is_admin)fail('La postazione host non ha un nome giocatore.');setName(db,g,p.id,payload.name);break;
    case 'LOBBY_SETTINGS':{
     operator();if(s.phase!=='LOBBY')fail('Le impostazioni sono bloccate dopo l’avvio.');
