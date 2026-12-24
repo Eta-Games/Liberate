@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import {fog} from './fog.js';
 import {smoke} from './pacciani.js';
+import {hideGnome} from './gnomo.js';
 
 const LOOKS={thisMen:{image:'/thisman.png',sound:'/go-to-sleep.wav'},ciochins:{image:'/ciochins.jpg',sound:'/sword.wav'},pacciani:{image:'/pacciani.jpg'},gnomo:{image:'/gnomo.jpg'}};
 const png=name=>'data:image/png;base64,'+fs.readFileSync(new URL('../public/'+name,import.meta.url)).toString('base64');
@@ -28,14 +29,7 @@ export function dwarf(w,h,rng=Math.random){
  return `<image href="${gnome}" x="${Math.round(w*(.15+rng()*.6))}" y="${Math.round(h*.92-height)}" width="${Math.round(width)}" height="${Math.round(height)}" opacity=".7"/>`;
 }
 
-export function gnomePhoto(db,g,data){
- const match=entityOf(db,g)==='gnomo'&&typeof data==='string'&&data.match(/^data:image\/jpeg;base64,([A-Za-z0-9+/=]+)$/);
- const bytes=match&&Buffer.from(match[1],'base64');
- return bytes&&bytes.length<=1500000?bytes:undefined;
-}
-
-export function selfieFile(name){
- if(!/^selfie_segmentation[\w]*\.(js|wasm|tflite|binarypb|data)$/.test(name))return;
- const mime=name.endsWith('.js')?'text/javascript':name.endsWith('.wasm')?'application/wasm':'application/octet-stream';
- try{return {mime,data:fs.readFileSync(new URL('../node_modules/@mediapipe/selfie_segmentation/'+name,import.meta.url))}}catch{}
+export async function gnomePhoto(db,g,bytes){
+ if(entityOf(db,g)!=='gnomo')return;
+ try{return await hideGnome(bytes)}catch(e){console.error('Foto gnomo: '+e.message)}
 }
