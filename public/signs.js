@@ -14,7 +14,7 @@ export const signs=[
  {id:'scia',label:'Scie di movimento in foto'},
  {id:'fumo',label:'Fumo nero e bluastro in foto'},
  {id:'tenace',label:'Non smette di inseguire'},
- {id:'bassi',label:'Persone più basse in foto'},
+ {id:'bassi',label:'Figura bassa nascosta in foto'},
  {id:'spada',label:'Fendente di spada in chiamata'}
 ];
 export const names={thisMen:'This Man',ciochins:'Ciochins, il samurai solitario',pacciani:'Pacciani',gnomo:'Lo gnomo armato di cagna'};

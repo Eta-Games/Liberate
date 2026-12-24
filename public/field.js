@@ -86,7 +86,7 @@ if($('photoInput'))$('photoInput').onchange=async()=>{
 if($('photoProof'))$('photoProof').onsubmit=async e=>{
  e.preventDefault();if(!processedPhoto)return;
  const button=$('sendPhoto');button.disabled=true;$('photoResult').textContent='Invio foto-prova…';
- try{const r=await fetch('/photos',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+sessionStorage.getItem('liberateToken')},body:JSON.stringify({key:crypto.randomUUID(),data:processedPhoto,shrunk:await window.shrinkPeople?.(processedPhoto)})});const result=await r.json();if(!r.ok)throw Error(result.error||'Invio non riuscito.');$('photoResult').textContent='Foto inviata al Centralinista · +'+(result.coins||0)+' monete';$('photoProof').reset();$('photoPreview').hidden=true;processedPhoto=''}
+ try{const r=await fetch('/photos',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+sessionStorage.getItem('liberateToken')},body:JSON.stringify({key:crypto.randomUUID(),data:processedPhoto,hidden:await window.hideGnome?.(processedPhoto)})});const result=await r.json();if(!r.ok)throw Error(result.error||'Invio non riuscito.');$('photoResult').textContent='Foto inviata al Centralinista · +'+(result.coins||0)+' monete';$('photoProof').reset();$('photoPreview').hidden=true;processedPhoto=''}
  catch(err){$('photoResult').textContent=err.message||'Invio non riuscito.';button.disabled=false}
 };
 if($('fieldEvidence'))$('fieldEvidence').onsubmit=e=>{

@@ -26,7 +26,7 @@ function start(){
 }
 
 test('tre atti: ricerca, briefing, decisione fino al voto scaduto',()=>{
- const {db,g,central,collect,run}=start();
+ const {db,g,central,collect,run,entity}=start();
  let now=101000;
  for(const act of ['ACT1','ACT2','ACT3']){
   collect(now);
@@ -38,7 +38,7 @@ test('tre atti: ricerca, briefing, decisione fino al voto scaduto',()=>{
   now+=60000;
   if(act!=='ACT3')run(now);
  }
- assert.equal(snapshot(db,g,central.id).flow.clues.length,4);
+ assert.equal(snapshot(db,g,central.id).flow.clues.length,entity==='gnomo'?3:4);
  assert.equal(run(now),'GAME_OVER_VOTE undefined');
 });
 
