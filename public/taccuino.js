@@ -10,19 +10,19 @@ const entries=[
  {id:'thisMen',image:'/thisman.png',
   lore:'Compare nei sogni di persone che non si sono mai incontrate. Tutte disegnano lo stesso volto, e nessuna ricorda di averlo visto da sveglia.',
   traits:['Non si vede a occhio: in foto resta una nebbia bianca.','Sparisce e riappare altrove, mai addosso a qualcuno.','In chiamata sussurra «go to sleep».'],
-  game:['Velocità 0,7 m/s','Insegue il più vicino, a qualsiasi distanza','Si teletrasporta se non ha nessuno entro 20 m',catchRule]},
+  game:['Velocità 2,4 km/h','Insegue il più vicino, a qualsiasi distanza','Si teletrasporta se non ha nessuno entro 20 m',catchRule]},
  {id:'ciochins',image:'/ciochins.jpg',
   lore:'Un samurai rimasto senza padrone e senza nome da difendere. Cammina da solo da così tanto che ha dimenticato come ci si ferma.',
   traits:['Velocissimo.','In foto corre in lontananza, lasciando scie.','In chiamata si sente la spada squarciare l’aria.'],
-  game:['Velocità 3 m/s','Ti nota entro 20 m','Se ti perde torna verso la base',catchRule]},
+  game:['Velocità 9 km/h','Ti nota entro 20 m','Se ti perde torna verso la base',catchRule]},
  {id:'pacciani',image:'/pacciani.jpg',
   lore:'Porta un sette sulla maschera e non ha mai spiegato cosa conta. Quando sceglie qualcuno, per lui il resto del mondo smette di esistere.',
   traits:['Lento ma ostinato.','In foto è un fumo denso, nero e bluastro.'],
-  game:['Velocità 1 m/s','Ti punta entro 20 m','Ti insegue per 3 minuti, anche da lontano','Ti molla se rientri in base o ti salva l’angelo custode',catchRule]},
+  game:['Velocità 5 km/h','Ti punta entro 20 m','Ti insegue per 3 minuti, anche da lontano','Ti molla se rientri in base o ti salva l’angelo custode',catchRule]},
  {id:'gnomo',image:'/gnomo.jpg',
   lore:'Nessuno sa che faccia avesse, perché non ce l’ha più. Si trascina dietro la sua cagna rossa e vuole tutti alla sua altezza.',
   traits:['Passi brevi e continui.','In foto le persone risultano più basse.'],
-  game:['Velocità 2 m/s','Ti nota entro 20 m','Se ti perde torna verso la base',catchRule]}
+  game:['Velocità 7 km/h','Ti nota entro 20 m','Se ti perde torna verso la base',catchRule]}
 ];
 const content=el('div'),label=el('span');
 let current=0;

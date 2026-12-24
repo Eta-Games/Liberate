@@ -7,9 +7,9 @@ import { signs } from '../public/signs.js';
 import { checkHost, drawCentralinista, pickCentralinista, loginOnPc, movePc } from './roles.js';
 export const profiles = [
  ['thisMen',2,3,20,2,[0.2,0.2,0.6]],
- ['ciochins',9,3,20,2,[0.7,0.4,0.5]],
- ['pacciani',3,3,20,2,[0.3,0.6,0.8]],
- ['gnomo',6,3,20,2,[0.6,0.5,0.7]]
+ ['ciochins',7.5,3,20,2,[0.7,0.4,0.5]],
+ ['pacciani',4.17,3,20,2,[0.3,0.6,0.8]],
+ ['gnomo',5.83,3,20,2,[0.6,0.5,0.7]]
 ].map(([id,step_meters,tick_interval_sec,aggro_radius_m,kill_corridor_tolerance_m,w])=>({id,step_meters,tick_interval_sec,aggro_radius_m,kill_corridor_tolerance_m,signature_profile:{audio:w[0],telemetry:w[1],photo:w[2]}}));
 const hash=s=>createHash('sha256').update(s).digest('hex');
 export function openDB(path=':memory:'){
