@@ -18,10 +18,8 @@ where node >nul 2>&1 || (echo [ERRORE] Node.js non trovato. Installalo da https:
 node -e "process.exit(Number(process.versions.node.split('.')[0])>=22?0:1)" || (echo [ERRORE] Serve Node 22 o superiore. & goto :fail)
 
 rem --- 2) Dipendenze ---
-if not exist node_modules (
-  echo Installo le dipendenze...
-  call npm install || goto :fail
-)
+echo Controllo le dipendenze...
+call npm install --no-save --no-audit --no-fund || goto :fail
 
 rem --- 3) Tailscale: se non e' collegato fa fare l'accesso ---
 where tailscale >nul 2>&1 || (echo [ERRORE] Tailscale non trovato. Installalo da https://tailscale.com/download & goto :fail)
