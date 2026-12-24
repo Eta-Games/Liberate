@@ -1,7 +1,7 @@
 import {drawStreet,drawZone,toLatLon} from '/satmap.js';
 const $=id=>document.getElementById(id);
 const page=location.pathname.split('/')[2]||'overview';
-const names={overview:'Panoramica',cameras:'Telecamere',evidence:'Tabellone prove',radar:'Radar & utenti',comms:'Comunicazioni'};
+const names={overview:'Panoramica',settings:'Impostazioni',cameras:'Telecamere',evidence:'Tabellone prove',radar:'Radar & utenti',comms:'Comunicazioni'};
 document.querySelectorAll('[data-view]').forEach(el=>el.classList.toggle('view-active',el.dataset.view.split(' ').includes(page)));
 document.querySelectorAll('[data-nav]').forEach(el=>{if(el.dataset.nav===page)el.setAttribute('aria-current','page')});
 if($('crumb'))$('crumb').textContent=names[page]||names.overview;
@@ -42,7 +42,7 @@ if(page==='evidence'){
 let placing=false,inputsSynced=false,scatterKey='',scale=1,pan={x:0,y:0},points=[],mapDrag=null,mapFitted=false;
 const canvas=$('radarCanvas'),ctx=canvas?.getContext('2d');
 function mapSize(){return {w:canvas.clientWidth,h:canvas.clientHeight}}
-let baseDrag=null,previewR=null,resizing=false,viewKey='';
+let baseDrag=null,previewR=null,resizing=false;
 const radiusNow=()=>previewR??state?.game.radius_m;
 const canEdit=()=>!!state&&(state.me.is_admin||state.me.role==='centralinista');
 function nearRing(x,y){const r=radiusNow();if(!r||!canEdit())return false;const [bx,by]=screen(state.game.base_x,state.game.base_y);return Math.abs(Math.hypot(x-bx,y-by)-r*unit())<14}
@@ -87,9 +87,7 @@ function drawMap(){
  if(baseDrag?.moved){const [tx,ty]=screen(baseDrag.x,baseDrag.y);ctx.strokeStyle=outsideAt(baseDrag.x,baseDrag.y)?'#ff2b4e':'#3dff9a';ctx.lineWidth=3;ctx.setLineDash([8,6]);ctx.beginPath();ctx.arc(tx,ty,(radiusNow()||0)*u,0,Math.PI*2);ctx.stroke();ctx.setLineDash([]);ctx.beginPath();ctx.arc(tx,ty,7,0,Math.PI*2);ctx.stroke()}
  ctx.fillStyle=sat?'#fff':'#8da99e';ctx.font='11px Consolas, monospace';ctx.fillText('N ↑  ·  '+'10 m / griglia',12,h-12);
 }
-if(canvas&&(page==='radar'||page==='overview')){
- // In lobby la mappa sta anche nella Panoramica.
- if(page==='overview'){const panel=canvas.closest('.radar-panel');$('preGameLobby').querySelector('.lobby-actions').before(panel)}
+if(canvas&&page==='radar'){
  for(const id of ['lobbyRadius','scatterRadius'])$(id).addEventListener('input',e=>{const r=Number(e.target.value);if(r>=20&&r<=5000){previewR=r;fitMap();requestMap()}});
  setInterval(()=>{if(!document.hidden)drawMap()},1000);
  window.addEventListener('liberate:tile',requestMap);new ResizeObserver(requestMap).observe(canvas);
@@ -160,12 +158,14 @@ window.addEventListener('liberate:state',e=>{
  state=e.detail.state;online=e.detail.online||[];
  updateTelemetry(state);
  const lobbyActive=state.game.phase==='LOBBY';document.body.classList.toggle('pre-game',lobbyActive);
- $('navRadarLabel').textContent=lobbyActive?'Impostazioni area':'Radar & utenti';
- if($('crumb'))$('crumb').textContent=page==='radar'&&lobbyActive?'Impostazioni area':names[page]||names.overview;
- if($('radarPageTitle'))$('radarPageTitle').textContent=lobbyActive?'Impostazioni area':'Radar & utenti';
- if($('radarPageDescription'))$('radarPageDescription').textContent=lobbyActive?'Configura il riferimento GPS e i parametri dell’area di gioco.':'Mappa locale della partita, prop, entità e posizioni condivise.';
- for(const link of document.querySelectorAll('[data-nav]'))link.hidden=lobbyActive&&!['overview','radar'].includes(link.dataset.nav);
- if(lobbyActive&&!['overview','radar'].includes(page)){location.replace('/central');return}
+ $('navRadarLabel').textContent=lobbyActive?'Posizione':'Radar & utenti';
+ if($('crumb'))$('crumb').textContent=page==='radar'&&lobbyActive?'Posizione':names[page]||names.overview;
+ if($('radarPageTitle'))$('radarPageTitle').textContent=lobbyActive?'Posizione':'Radar & utenti';
+ if($('radarPageDescription'))$('radarPageDescription').textContent=lobbyActive?'Imposta la base, chiedi la posizione ai telefoni e controlla che il GPS sia affidabile.':'Mappa locale della partita, prop, entità e posizioni condivise.';
+ for(const link of document.querySelectorAll('[data-nav]'))link.hidden=lobbyActive&&!['overview','settings','radar'].includes(link.dataset.nav);
+ if(lobbyActive&&!['overview','settings','radar'].includes(page)){location.replace('/central');return}
+ $('lobbyOptions').hidden=!lobbyActive;
+ summary(state);
  const lobby=$('preGameLobby');
  if(lobby){
   lobby.hidden=!lobbyActive;
@@ -180,13 +180,12 @@ window.addEventListener('liberate:state',e=>{
    $('startRound').disabled=!state.game.origin_set||guests.length<3;
    $('saveLobbySettings').disabled=!state.me.is_admin;
    if(!state.game.origin_set&&guests.length<3)$('lobbyStatus').textContent='Imposta il riferimento GPS e collega almeno tre telefoni ('+guests.length+'/3 online).';
-   else if(!state.game.origin_set)$('lobbyStatus').textContent='Imposta prima il riferimento GPS da Impostazioni area.';
+   else if(!state.game.origin_set)$('lobbyStatus').textContent='Imposta prima il riferimento GPS dalla pagina Posizione.';
    else if(guests.length<3)$('lobbyStatus').textContent='Round in attesa: servono tre telefoni online ('+guests.length+'/3).';
    else $('lobbyStatus').textContent='Lobby pronta. Puoi avviare il round.';
   }
  }
  if(!resizing&&!['lobbyRadius','scatterRadius'].includes(document.activeElement?.id))previewR=null;
- if(page==='overview'&&canvas?.clientWidth){const g=state.game,k=g.radius_m+':'+g.origin_lat+':'+g.origin_lon;if(k!==viewKey){viewKey=k;fitMap()}requestMap()}
  if(page==='radar'){if(!placing){const g=state.game;$('originStatus').textContent=g.origin_set?'Riferimento impostato · '+g.origin_lat.toFixed(5)+', '+g.origin_lon.toFixed(5):'In attesa di una posizione affidabile (PC o telefono)'}
   $('originAuto').checked=!!state.game.origin_auto;
   const fix=(state.activity||[]).find(e=>e.type==='ORIGIN_CORRECTED');
@@ -198,7 +197,7 @@ window.addEventListener('liberate:state',e=>{
 });
 if($('saveLobbySettings'))$('saveLobbySettings').onclick=()=>{
  const radius=Number($('lobbyRadius').value),props=Number($('lobbyProps').value),tokens=Number($('lobbyTokens').value),roundMinutes=Number($('lobbyDuration').value),propRespawnSeconds=Number($('lobbyPropTime').value),coinPerMinute=Number($('lobbyCoinMinute').value),coinPerProp=Number($('lobbyCoinProp').value),coinPerClue=Number($('lobbyCoinClue').value);
- if(action('LOBBY_SETTINGS',{radius,props,tokens,roundMinutes,propRespawnSeconds,coinPerMinute,coinPerProp,coinPerClue}))$('lobbyStatus').textContent='Impostazioni salvate.';
+ if(action('LOBBY_SETTINGS',{radius,props,tokens,roundMinutes,propRespawnSeconds,coinPerMinute,coinPerProp,coinPerClue}))$('settingsStatus').textContent='Impostazioni salvate.';
 };
 if($('startRound'))$('startRound').onclick=()=>{
  if(!confirm('Avviare il round? I ruoli verranno assegnati e gli oggetti distribuiti nel raggio scelto.'))return;
@@ -210,3 +209,26 @@ let lastProp;
 window.addEventListener('liberate:state',e=>{const t=e.detail.state.prop_taken,id=t?.id??0;
  if(lastProp!==undefined&&id>lastProp){const n=document.createElement('div');n.setAttribute('role','status');n.textContent='📦 '+(t.name||'Qualcuno')+' ha raccolto un prop';n.style.cssText='position:fixed;right:16px;top:16px;z-index:999;padding:14px 18px;background:#8a5a12;color:#fff;border-radius:8px';document.body.append(n);setTimeout(()=>n.remove(),8000)}
  lastProp=id});
+
+function summary({game:g,flow_settings:f}){
+ const rows=[['Base GPS',g.origin_set?'Impostata':'Da impostare'],['Raggio',(g.radius_m||100)+' m'],['Prop',g.prop_count],['Token',g.token_count],['Ricarica prop',g.prop_respawn_seconds+' s'],['Monete (minuto, prop, indizio)',[g.coin_per_minute,g.coin_per_prop,g.coin_per_clue].join(', ')],
+  ...(f?[['Ricerca per atto',f.act+' min'],['Briefing in sede',f.base+' min'],['Briefing a distanza',f.remote+' min'],['Eventi per briefing',f.events],['Tempo per decidere',f.decide+' s']]:[])];
+ $('lobbySummary')?.replaceChildren(...rows.map(([name,value])=>{const row=document.createElement('div');row.append(Object.assign(document.createElement('dt'),{textContent:name}),Object.assign(document.createElement('dd'),{textContent:value}));return row}));
+}
+for(const input of document.querySelectorAll('#lobbyOptions input'))input.onchange=()=>{$('settingsStatus').textContent='';$('saveLobbySettings').onclick()};
+
+// Richiesta di posizione ai telefoni, con tempo di risposta e precisione.
+if($('askGps')){
+ let asked=0;const replies=new Map();
+ $('askGps').onclick=()=>{
+  if(!window.liberateSend?.({type:'gps_request'})){$('askStatus').textContent='Non connesso al server.';return}
+  asked=performance.now();replies.clear();$('askResults').replaceChildren();$('askStatus').textContent='Richiesta inviata, attendo i telefoni…';
+ };
+ window.addEventListener('liberate:gps-reply',({detail:r})=>{
+  const seconds=((performance.now()-asked)/1000).toFixed(1);
+  const text=r.ok?'±'+Math.round(r.accuracy)+' m in '+seconds+' s · '+(r.accuracy<=25?'affidabile':'troppo imprecisa'):'nessuna posizione: '+r.error;
+  replies.set(r.player,r.name+': '+text);
+  $('askResults').replaceChildren(...[...replies.values()].map(t=>Object.assign(document.createElement('p'),{textContent:t})));
+  $('askStatus').textContent=replies.size+' telefoni hanno risposto.';
+ });
+}

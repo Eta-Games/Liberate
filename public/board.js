@@ -11,6 +11,7 @@ function photo(id){
  if(!photoUrls.has(id))photoUrls.set(id,fetch('/photos/'+encodeURIComponent(id),{headers:{Authorization:'Bearer '+sessionStorage.getItem('liberateToken')},cache:'no-store'})
   .then(r=>{if(!r.ok)throw Error();return r.blob()}).then(b=>URL.createObjectURL(b)).catch(()=>{photoUrls.delete(id);return ''}));
  photoUrls.get(id).then(url=>{if(url)img.src=url});
+ img.onclick=()=>window.liberateZoom?.(img.src);
  return img;
 }
 // Coordinate logiche 900x650, indipendenti dalla dimensione dello schermo.
@@ -72,6 +73,7 @@ function card(e){
  n.onpointerdown=ev=>{
   if(ev.button!==0||ev.target===close)return;ev.preventDefault();busy=true;
   const wiring=ev.target===port,r=n.getBoundingClientRect(),dx=ev.clientX-r.left,dy=ev.clientY-r.top;
+  const image=ev.target.tagName==='IMG'?ev.target:null;
   let moved=false;n.setPointerCapture(ev.pointerId);
   n.onpointermove=m=>{
    const b=board.getBoundingClientRect();if(Math.hypot(m.clientX-ev.clientX,m.clientY-ev.clientY)>4)moved=true;
@@ -82,6 +84,7 @@ function card(e){
   };
   const end=u=>{
    n.onpointermove=n.onpointerup=n.onpointercancel=null;busy=false;
+   if(u.type==='pointerup'&&!moved&&image)window.liberateZoom?.(image.src);
    if(u.type==='pointerup'&&moved){
     if(wiring){const other=document.elementFromPoint(u.clientX,u.clientY)?.closest('.note');if(other&&other!==n)connect(e.id,other.dataset.id)}
     else act('MOVE_EVIDENCE',{id:e.id,...logical(n.offsetLeft,n.offsetTop,n.offsetWidth,n.offsetHeight)});
@@ -102,6 +105,12 @@ function suspects(){
  const list=$('suspectList');list.replaceChildren();
  for(const [sign,v] of bySign)if(v.size>1)list.append(el('li','Contraddizione: '+signs.find(s=>s.id===sign)?.label,'clash'));
  const result=deduce(pick('yes'),pick('no'));
+ for(const c of state.clashes||[]){
+  const s=state.evidence.find(e=>e.id===c.sign);
+  list.append(el('li','«'+s?.title+'» non corrisponde: nella foto non c’è niente di quella descrizione.','clash'));
+  for(const id of [c.photo,c.sign])cards.get(id)?.classList.add('mismatch');
+ }
+ if(state.clashes?.length)$('suspects').open=true;
  if(!result.some(r=>r.possible))list.append(el('li','Nessuna entità combacia: controlla i fili.','clash'));
  for(const r of result)list.append(el('li',(names[r.id]||r.id)+(r.matched?' · '+r.matched+' indizi':''),r.possible?'':'out'));
 }
@@ -134,13 +143,21 @@ function side(){
 }
 function render(){
  if(!state||busy||!board.clientWidth)return;
- const next=JSON.stringify([state.evidence,state.links,state.activity,state.photos]);if(next===key)return;key=next;
+ const next=JSON.stringify([state.evidence,state.links,state.activity,state.photos,state.clashes]);if(next===key)return;key=next;
  cards.forEach(n=>n.remove());cards.clear();
  const pinned=state.evidence.filter(e=>e.pinned);$('boardEmpty').hidden=!!pinned.length;$('pinCount').textContent=pinned.length+' schede';
  pinned.forEach(card);drawWires();suspects();side();
 }
 if(location.pathname.split('/')[2]==='evidence'){
- for(const s of signs){const b=el('button',s.label,'sign-chip');b.onclick=()=>drop({type:'sign',id:s.id},randomPos());source(b,{type:'sign',id:s.id});$('signPalette').append(b)}
+ const sectors=[['In foto',['nebbia','sagoma','marcata','corsa','scia','fumo','bassi']],['In chiamata',['voce','rumore','spada']],['Comportamento',['salto','gps','passi','veloce','lontano','tenace']]];
+ for(const [title,ids] of sectors){
+  const box=el('div',undefined,'sector');box.append(el('h3',title));
+  for(const s of signs.filter(s=>ids.includes(s.id))){const b=el('button',s.label,'sign-chip');b.onclick=()=>drop({type:'sign',id:s.id},randomPos());source(b,{type:'sign',id:s.id});box.append(b)}
+  $('signPalette').append(box);
+ }
+ const tabs=[...document.querySelectorAll('[data-tab]')];
+ for(const tab of tabs)tab.onclick=()=>{for(const t of tabs){t.setAttribute('aria-selected',t===tab);$(t.dataset.tab).hidden=t!==tab}};
+ document.body.classList.add('evidence-page');
  window.addEventListener('liberate:state',e=>{state=e.detail.state;render()});
  new ResizeObserver(()=>{key='';render()}).observe(board);
 }

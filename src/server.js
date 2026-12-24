@@ -13,14 +13,14 @@ import {openDB,seed,createRoom,joinRoom,authenticate,execute,snapshot} from './g
 import {initWorker,tick} from './worker.js';
 import {createIce} from './ice.js';
 import {fogNear} from './fog.js';
-import {apparition,lookOf,gnomePhoto} from './entities.js';
+import {apparition,lookOf,gnomePhoto,entityOf} from './entities.js';
 const db=openDB(process.env.DB_PATH||'game.sqlite');initWorker(db);
 // Dopo un riavvio del server nessuno è collegato finché non si riconnette.
 db.prepare('UPDATE players SET offline_since=? WHERE online_at IS NOT NULL AND is_admin=0').run(Date.now());
 if(!db.prepare('SELECT id FROM games LIMIT 1').get()){
  const demo=seed(db);fs.writeFileSync('demo-credentials.json',JSON.stringify(demo,null,2));console.log('Demo tokens saved to demo-credentials.json');
 }
-const assets={'/':'../public/index.html','/login':'../public/index.html','/central':'../public/central.html','/central/cameras':'../public/central.html','/central/evidence':'../public/central.html','/central/radar':'../public/central.html','/central/comms':'../public/central.html','/ops.js':'../public/ops.js','/ops.css':'../public/ops.css','/board.js':'../public/board.js','/signs.js':'../public/signs.js','/calls.js':'../public/calls.js','/field.js':'../public/field.js','/satmap.js':'../public/satmap.js','/theme.css':'../public/theme.css','/fx.js':'../public/fx.js','/flow.js':'../public/flow.js','/conference.js':'../public/conference.js','/gps-lobby.js':'../public/gps-lobby.js','/gps-pc.js':'../public/gps-pc.js','/parked.js':'../public/parked.js','/pick.js':'../public/pick.js','/player':'../public/player.html','/login.js':'../public/login.js','/signals.js':'../public/signals.js','/signals.css':'../public/signals.css','/horror-scene.svg':'../public/horror-scene.svg','/logo.png':'../public/logo.png','/banner.jpg':'../public/banner.jpg','/icon.png':'../public/icon.png','/dev.js':'../public/dev.js','/powerups.js':'../public/powerups.js','/taccuino.js':'../public/taccuino.js','/go-to-sleep.wav':'../public/go-to-sleep.wav','/thisman.png':'../public/thisman.png','/ciochins.jpg':'../public/ciochins.jpg','/gnomo.jpg':'../public/gnomo.jpg','/pacciani.jpg':'../public/pacciani.jpg','/sword.wav':'../public/sword.wav'};
+const assets={'/':'../public/index.html','/login':'../public/index.html','/central':'../public/central.html','/central/cameras':'../public/central.html','/central/evidence':'../public/central.html','/central/radar':'../public/central.html','/central/comms':'../public/central.html','/ops.js':'../public/ops.js','/ops.css':'../public/ops.css','/board.js':'../public/board.js','/zoom.js':'../public/zoom.js','/central/settings':'../public/central.html','/signs.js':'../public/signs.js','/calls.js':'../public/calls.js','/field.js':'../public/field.js','/satmap.js':'../public/satmap.js','/theme.css':'../public/theme.css','/fx.js':'../public/fx.js','/flow.js':'../public/flow.js','/conference.js':'../public/conference.js','/gps-lobby.js':'../public/gps-lobby.js','/gps-pc.js':'../public/gps-pc.js','/parked.js':'../public/parked.js','/pick.js':'../public/pick.js','/player':'../public/player.html','/login.js':'../public/login.js','/signals.js':'../public/signals.js','/signals.css':'../public/signals.css','/horror-scene.svg':'../public/horror-scene.svg','/logo.png':'../public/logo.png','/banner.jpg':'../public/banner.jpg','/icon.png':'../public/icon.png','/dev.js':'../public/dev.js','/powerups.js':'../public/powerups.js','/taccuino.js':'../public/taccuino.js','/go-to-sleep.wav':'../public/go-to-sleep.wav','/thisman.png':'../public/thisman.png','/ciochins.jpg':'../public/ciochins.jpg','/gnomo.jpg':'../public/gnomo.jpg','/pacciani.jpg':'../public/pacciani.jpg','/sword.wav':'../public/sword.wav'};
 function analogPhoto(mime,bytes,extra=''){
  const image='data:'+mime+';base64,'+bytes.toString('base64');
  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000"><defs><filter id="film"><feColorMatrix type="saturate" values=".58"/><feComponentTransfer><feFuncR type="linear" slope="1.22" intercept="-.06"/><feFuncG type="linear" slope="1.12" intercept="-.045"/><feFuncB type="linear" slope=".94" intercept="-.025"/></feComponentTransfer></filter><radialGradient id="shade"><stop offset=".48" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#050608" stop-opacity=".62"/></radialGradient><filter id="noise"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="11"/><feColorMatrix values=".32 0 0 0 .22 .32 0 0 0 .17 .32 0 0 0 .1 0 0 0 .15 0"/></filter></defs><rect width="1000" height="1000" fill="#141514"/><image href="${image}" x="0" y="0" width="1000" height="1000" preserveAspectRatio="xMidYMid meet" filter="url(#film)"/>${extra}<rect width="1000" height="1000" fill="url(#shade)"/><rect width="1000" height="1000" filter="url(#noise)" opacity=".26"/></svg>`);
@@ -67,13 +67,13 @@ const server=http.createServer(async(req,res)=>{
    const a=JSON.parse(body||'{}'),match=typeof a.data==='string'&&a.data.match(/^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/);
    if(!match||typeof a.key!=='string'||a.key.length<1||a.key.length>120)return send(400,{error:'Foto-prova non valida.'});
    const sourceMime=match[1],bytes=Buffer.from(match[2],'base64');if(bytes.length>1500000||!bytes.length)return send(413,{error:'Foto troppo grande (massimo 1,5 MB).'});
-   const digest=createHash('sha256').update(sourceMime).update(bytes).digest('hex'),near=takePhotoRequest(db,p.game_id)||fogNear(db,p),gnome=near?await gnomePhoto(db,p.game_id,bytes):undefined,processed=analogPhoto(gnome?'image/jpeg':sourceMime,gnome||bytes,near?apparition(db,p.game_id,1000,1000):''),mime='image/svg+xml',g=p.game_id;
+   const digest=createHash('sha256').update(sourceMime).update(bytes).digest('hex'),near=takePhotoRequest(db,p.game_id)||fogNear(db,p),gnome=near?await gnomePhoto(db,p.game_id,bytes):undefined,shows=near?entityOf(db,p.game_id):undefined,visible=shows&&(shows!=='gnomo'||gnome)?shows:null,processed=analogPhoto(gnome?'image/jpeg':sourceMime,gnome||bytes,near?apparition(db,p.game_id,1000,1000):''),mime='image/svg+xml',g=p.game_id;
    db.exec('BEGIN IMMEDIATE');
    try{
     const old=db.prepare('SELECT request_hash,result FROM events WHERE game_id=? AND actor=? AND key=?').get(g,p.id,a.key);
     if(old){if(old.request_hash!==digest)throw Error('Idempotency key già usata per un’altra foto.');db.exec('COMMIT');return send(200,JSON.parse(old.result))}
     const id=randomUUID(),now=Date.now(),coins=db.prepare("SELECT 1 FROM events WHERE game_id=? AND actor=? AND type IN ('ADD_EVIDENCE','PHOTO_PROOF') AND created>?").get(g,p.id,now-60000)?0:db.prepare('SELECT coin_per_clue FROM games WHERE id=?').get(g)?.coin_per_clue||0;
-    db.prepare('INSERT INTO photos(id,game_id,owner,mime,data,created,kind) VALUES(?,?,?,?,?,?,?)').run(id,g,p.id,mime,processed,now,'proof');
+    db.prepare('INSERT INTO photos(id,game_id,owner,mime,data,created,kind,shows) VALUES(?,?,?,?,?,?,?,?)').run(id,g,p.id,mime,processed,now,'proof',visible);
     if(coins)db.prepare('UPDATE games SET wallet=wallet+? WHERE id=?').run(coins,g);
     db.prepare('UPDATE games SET version=version+1 WHERE id=?').run(g);
     const result={ok:true,id,coins};db.prepare('INSERT INTO events(game_id,actor,key,request_hash,type,payload,result,created) VALUES(?,?,?,?,?,?,?,?)').run(g,p.id,a.key,digest,'PHOTO_PROOF',JSON.stringify({photo:id,mime,bytes:processed.length}),JSON.stringify(result),now);
@@ -163,7 +163,18 @@ function handleSignal(ws,a){
  if(['call_start','call_patch'].includes(a.type)&&isGroup(db,p.game_id))throw Error('È in corso il briefing di gruppo.');
  if(a.type==='ping'){db.prepare('UPDATE players SET online_at=? WHERE id=?').run(Date.now(),p.id);send(ws,{type:'pong',stamp:a.stamp});return}
  if(p.is_admin&&['notice','call_start'].includes(a.type)&&db.prepare('SELECT phase FROM games WHERE id=?').get(p.game_id)?.phase!=='LOBBY')throw Error('L’host serve solo per le impostazioni.');
- if(a.type==='notice'){
+ if(a.type==='gps_request'){
+   if(!p.is_admin&&p.role!=='centralinista')throw Error('Centralinista o host PC richiesto');
+   for(const w of peers(p.game_id)){const q=current(w);if(q&&!q.is_admin&&q.id!==p.id)send(w,{type:'gps_request'})}
+   return;
+  }
+  if(a.type==='gps_reply'){
+   const name=db.prepare('SELECT name FROM players WHERE id=?').get(p.id)?.name||'Giocatore';
+   const reply={type:'gps_reply',player:p.id,name,ok:a.ok===true,accuracy:Number(a.accuracy)||0,error:String(a.error||'').slice(0,60)};
+   for(const w of peers(p.game_id)){const q=current(w);if(q&&(q.is_admin||q.role==='centralinista'))send(w,reply)}
+   return;
+  }
+  if(a.type==='notice'){
   if((p.role!=='centralinista'&&!p.is_admin)||!['SIGNAL_LOST','SIGNAL_RESTORED','BRIEFING','RETURN_BASE'].includes(a.signal))throw Error('Segnale non autorizzato');
   const target=findPeer(p.game_id,a.target);if(!target||target===ws)throw Error('Giocatore offline');
   send(target,{type:'notice',signal:a.signal,from:p.id});send(ws,{type:'notice_sent',signal:a.signal,target:a.target});return;

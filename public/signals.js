@@ -199,6 +199,8 @@ async function handle(m){
   const hostPage=location.pathname.startsWith('/central'),operator=m.state.me.role==='centralinista'||(m.state.me.is_admin&&m.state.game.phase==='LOBBY');
   if(hostPage!==operator){location.replace(operator?'/central':'/player');return}
    session=m.state;online=m.online||[];if(m.iceServers)iceServers=m.iceServers;renderGame();drawPatch(m.patch);drawRoster();refreshControls();$('operatorName')&&($('operatorName').textContent=nameOf(session.me));if($('operatorRole'))$('operatorRole').textContent=session.me.is_admin?'Host PC':'Centralinista';window.dispatchEvent(new CustomEvent('liberate:state',{detail:{state:session,online}}));return}
+ if(m.type==='gps_request'){answerGps();return}
+ if(m.type==='gps_reply'){window.dispatchEvent(new CustomEvent('liberate:gps-reply',{detail:m}));return}
  if(m.type==='pong'){
   const ms=Math.max(0,Math.round(performance.now()-m.stamp));$('latency').textContent=ms+' ms';window.dispatchEvent(new CustomEvent('liberate:ping',{detail:{ms}}));samples.push(ms);if(samples.length>18)samples.shift();
   $('graph').replaceChildren(...samples.map(v=>{const b=document.createElement('i');b.style.height=Math.max(4,Math.min(28,v/4))+'px';return b}));return;
@@ -306,6 +308,15 @@ if($('requestBriefing'))$('requestBriefing').onclick=()=>{
 };
 
 window.liberateAction=gameAction;
+window.liberateSend=message=>{if(socket?.readyState!==1)return false;send(message);return true};
+function answerGps(){
+ const fail=error=>window.liberateSend({type:'gps_reply',ok:false,error});
+ if(!navigator.geolocation)return fail('GPS non disponibile');
+ navigator.geolocation.getCurrentPosition(({coords})=>{
+  gameAction('GPS',{lat:coords.latitude,lon:coords.longitude,accuracy:coords.accuracy});
+  window.liberateSend({type:'gps_reply',ok:true,accuracy:coords.accuracy});
+ },e=>fail(e.code===1?'permesso negato':'tempo scaduto'),{enableHighAccuracy:true,timeout:15000,maximumAge:5000});
+}
 window.liberateSend=send;window.liberateStream=()=>stream;window.liberateIce=()=>iceServers;
 window.liberateCall=id=>{if(session?.me.role==='centralinista'||session?.me.is_admin)startCall(id)};
 if($('quickLogout'))$('quickLogout').onclick=()=>$('logout').click();

@@ -3,7 +3,7 @@ import {CATALOG,KILL_COOLDOWN_MS,initPowerups,buy,use,shop as shopFor,active,set
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, createHash, randomUUID, randomInt } from 'node:crypto';
 import { applyPhones, lobbyGps, reposition } from './gps.js';
-import { signs } from '../public/signs.js';
+import { signs, traits } from '../public/signs.js';
 import { checkHost, drawCentralinista, pickCentralinista, loginOnPc, movePc } from './roles.js';
 export const profiles = [
  ['thisMen',2,3,20,2,[0.2,0.2,0.6]],
@@ -33,7 +33,7 @@ export function openDB(path=':memory:'){
  CREATE TABLE IF NOT EXISTS game_effects(id TEXT PRIMARY KEY, game_id TEXT NOT NULL REFERENCES games(id), item TEXT NOT NULL, expires INTEGER NOT NULL, created INTEGER NOT NULL);
  `);
  const columns=(table)=>db.prepare('PRAGMA table_info('+table+')').all().map(c=>c.name);
- for(const [table,column,definition] of [['games','dev_safe','INTEGER NOT NULL DEFAULT 0'],['players','name','TEXT'],['players','is_admin','INTEGER NOT NULL DEFAULT 0'],['players','online_at','INTEGER'],['players','banned','INTEGER NOT NULL DEFAULT 0'],['games','shadow_wallet','INTEGER NOT NULL DEFAULT 10'],['games','origin_lat','REAL'],['games','origin_lon','REAL'],['games','radius_m','REAL'],['games','origin_auto','INTEGER NOT NULL DEFAULT 1'],['games','token_count','INTEGER NOT NULL DEFAULT 12'],['games','prop_count','INTEGER NOT NULL DEFAULT 6'],['games','round_minutes','INTEGER NOT NULL DEFAULT 30'],['games','prop_respawn_seconds','INTEGER NOT NULL DEFAULT 120'],['games','coin_per_minute','INTEGER NOT NULL DEFAULT 1'],['games','coin_per_prop','INTEGER NOT NULL DEFAULT 2'],['games','coin_per_clue','INTEGER NOT NULL DEFAULT 1'],['games','coin_paid_minutes','INTEGER NOT NULL DEFAULT 0'],['games','host_change_deadline','INTEGER'],['games','host_change_requester','TEXT'],['games','host_change_accepted','INTEGER NOT NULL DEFAULT 0'],['games','host_change_target','TEXT'],['games','started_at','INTEGER'],['photos','kind',"TEXT NOT NULL DEFAULT 'proof'"],['entities','next_tp','INTEGER NOT NULL DEFAULT 0'],['evidence','kind',"TEXT NOT NULL DEFAULT 'report'"],['evidence','photo_id','TEXT'],['evidence','sign','TEXT'],['props','collected_by','TEXT'],['props','available_at','INTEGER NOT NULL DEFAULT 0'],['players','lat','REAL'],['players','lon','REAL'],['players','acc','REAL'],['players','device_hash','TEXT'],['players','offline_since','INTEGER'],['players','offline_ms','INTEGER NOT NULL DEFAULT 0']]){
+ for(const [table,column,definition] of [['games','dev_safe','INTEGER NOT NULL DEFAULT 0'],['players','name','TEXT'],['players','is_admin','INTEGER NOT NULL DEFAULT 0'],['players','online_at','INTEGER'],['players','banned','INTEGER NOT NULL DEFAULT 0'],['games','shadow_wallet','INTEGER NOT NULL DEFAULT 10'],['games','origin_lat','REAL'],['games','origin_lon','REAL'],['games','radius_m','REAL'],['games','origin_auto','INTEGER NOT NULL DEFAULT 1'],['games','token_count','INTEGER NOT NULL DEFAULT 12'],['games','prop_count','INTEGER NOT NULL DEFAULT 6'],['games','round_minutes','INTEGER NOT NULL DEFAULT 30'],['games','prop_respawn_seconds','INTEGER NOT NULL DEFAULT 120'],['games','coin_per_minute','INTEGER NOT NULL DEFAULT 1'],['games','coin_per_prop','INTEGER NOT NULL DEFAULT 2'],['games','coin_per_clue','INTEGER NOT NULL DEFAULT 1'],['games','coin_paid_minutes','INTEGER NOT NULL DEFAULT 0'],['games','host_change_deadline','INTEGER'],['games','host_change_requester','TEXT'],['games','host_change_accepted','INTEGER NOT NULL DEFAULT 0'],['games','host_change_target','TEXT'],['games','started_at','INTEGER'],['photos','shows','TEXT'],['photos','kind',"TEXT NOT NULL DEFAULT 'proof'"],['entities','next_tp','INTEGER NOT NULL DEFAULT 0'],['evidence','kind',"TEXT NOT NULL DEFAULT 'report'"],['evidence','photo_id','TEXT'],['evidence','sign','TEXT'],['props','collected_by','TEXT'],['props','available_at','INTEGER NOT NULL DEFAULT 0'],['players','lat','REAL'],['players','lon','REAL'],['players','acc','REAL'],['players','device_hash','TEXT'],['players','offline_since','INTEGER'],['players','offline_ms','INTEGER NOT NULL DEFAULT 0']]){
   if(!columns(table).includes(column))db.exec('ALTER TABLE '+table+' ADD COLUMN '+column+' '+definition);
  }
  initPowerups(db);
@@ -258,9 +258,16 @@ export function snapshot(db,g,actor){
  tokens:host?db.prepare('SELECT id,x,y,collected_by,collected_at FROM tokens WHERE game_id=? ORDER BY id').all(g):undefined,
  tokens_nearby:host?undefined:nearbyTokens(db,g,me),
  token_progress:db.prepare('SELECT COUNT(*) total,COUNT(collected_by) collected FROM tokens WHERE game_id=?').get(g),
+ clashes:host?clashesOf(db,g):undefined,
  links:host?db.prepare('SELECT id,a,b,relation FROM evidence_links WHERE game_id=?').all(g):undefined,
  evidence:host?db.prepare('SELECT * FROM evidence WHERE game_id=? ORDER BY created DESC').all(g):db.prepare('SELECT * FROM evidence WHERE game_id=? AND author=? ORDER BY created DESC').all(g,actor),
  photos:host?db.prepare('SELECT id,owner,mime,created,kind FROM photos WHERE game_id=? ORDER BY created DESC LIMIT 50').all(g):db.prepare('SELECT id,mime,created,kind FROM photos WHERE game_id=? AND owner=? ORDER BY created DESC').all(g,actor),activity};
+}
+// Indizi fissati che non hanno niente a che fare con ciò che si vede in una foto fissata.
+function clashesOf(db,g){
+ const photos=db.prepare('SELECT e.id,p.shows FROM evidence e JOIN photos p ON p.id=e.photo_id WHERE e.game_id=? AND e.pinned=1 AND p.shows IS NOT NULL').all(g);
+ const signCards=db.prepare("SELECT id,sign FROM evidence e WHERE game_id=? AND pinned=1 AND kind='sign' AND NOT EXISTS(SELECT 1 FROM evidence_links l WHERE l.relation='no' AND (l.a=e.id OR l.b=e.id))").all(g);
+ return signCards.filter(s=>photos.length&&!photos.some(p=>traits[p.shows]?.includes(s.sign))).map(s=>({sign:s.id,photo:photos[0].id}));
 }
 function nearbyTokens(db,g,me,now=Date.now()){
  if(!me||!Number.isFinite(me.x)||!me.gps_at||now-me.gps_at>15000)return [];

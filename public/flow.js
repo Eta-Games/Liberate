@@ -29,7 +29,9 @@ for(const [key,label] of Object.entries(fields)){
  row.append(inputs[key]);
  settings.append(row);
 }
-box.append(text,buttons,vote,call,settings);
+const times=document.getElementById('flowTimes');
+box.append(text,buttons,vote,call);
+if(times){times.append(settings);settings.open=true}else box.append(settings);
 
 let choices='',seen=0,heard='';
 function listen(flow){
@@ -72,7 +74,9 @@ window.addEventListener('liberate:state',e=>{
  if(round)round.hidden=true;
  hideOld(!!flow);
  groupControls(call,flow?.stage==='BRIEFING'&&flow.mode==='remote'&&!!me.alive&&!me.is_admin);
- if(!flow&&!flow_settings){box.remove();return}
+ settings.hidden=!flow_settings;
+ for(const key in inputs)if(flow_settings&&document.activeElement!==inputs[key])inputs[key].value=flow_settings[key];
+ if(!flow&&(times||!flow_settings)){box.remove();return}
  if(!box.isConnected)document.body.prepend(box);
  settings.hidden=!flow_settings;
  for(const key in inputs)if(flow_settings&&document.activeElement!==inputs[key])inputs[key].value=flow_settings[key];
