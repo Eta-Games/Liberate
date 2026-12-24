@@ -21,7 +21,7 @@ const entries=[
   game:['Velocità 5 km/h','Ti punta entro 20 m','Ti insegue per 3 minuti, anche da lontano','Ti molla se rientri in base o ti salva l’angelo custode',catchRule]},
  {id:'gnomo',image:'/gnomo.jpg',
   lore:'Nessuno sa che faccia avesse, perché non ce l’ha più. Si trascina dietro la sua cagna rossa e aspetta dietro agli alberi, dove non guardate mai.',
-  traits:['Passi brevi e continui.','In foto spunta nascosto sullo sfondo, oppure si vede solo la sua cagna.'],
+  traits:['Passi brevi e continui.','In foto spunta da dietro un ostacolo, oppure lascia la sua cagna in mezzo al passo.'],
   game:['Velocità 7 km/h','Ti nota entro 20 m','Se ti perde torna verso la base',catchRule]}
 ];
 const content=el('div'),label=el('span');

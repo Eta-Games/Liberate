@@ -42,58 +42,85 @@ async function findPeople(image){
  return {people,alpha};
 }
 
-function findTrunk(pixels,w,h){
- const light=(x,y)=>{const i=(y*w+x)*4;return pixels[i]*.3+pixels[i+1]*.6+pixels[i+2]*.1};
- const values=[];
- for(let y=Math.round(h*.45);y<h*.78;y+=3)for(let x=0;x<w;x+=3)values.push(light(x,y));
- const limit=values.sort((a,b)=>a-b)[values.length>>1]*.8;
- const runs=[];
- let start=-1;
- for(let x=0;x<=w;x++){
-  let dark=0,total=0;
-  if(x<w)for(let y=Math.round(h*.45);y<h*.78;y+=3){total++;if(light(x,y)<limit)dark++}
-  const solid=x<w&&dark/total>.7;
-  if(solid&&start<0)start=x;
-  if(!solid&&start>=0){
-   if(x-start>w*.015&&x-start<w*.25&&start>w*.05&&x<w*.95)runs.push({left:start,right:x-1});
-   start=-1;
-  }
- }
- runs.sort((a,b)=>(b.right-b.left)-(a.right-a.left));
- const trunk=runs[Math.floor(Math.random()*Math.min(2,runs.length))];
- return trunk&&{...trunk,limit,light};
+const SIZE=256;
+
+async function depthOf(image){
+ const small=layer(SIZE,SIZE).getContext('2d',{willReadFrequently:true});
+ small.drawImage(image,0,0,SIZE,SIZE);
+ const rgba=small.getImageData(0,0,SIZE,SIZE).data;
+ let text='';
+ for(let i=0;i<rgba.length;i+=8192)text+=String.fromCharCode(...rgba.subarray(i,i+8192));
+ const response=await fetch('/depth',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+sessionStorage.getItem('liberateToken')},body:JSON.stringify({pixels:btoa(text)})});
+ if(!response.ok)throw Error('profondità non disponibile');
+ return Uint8Array.from(atob((await response.json()).depth),c=>c.charCodeAt(0));
 }
 
-function trunkLayer(original,w,h,{left,right,limit,light}){
- const mask=new ImageData(w,h),grow=Math.round(w*.02);
- for(let y=0;y<h;y++){
-  let from=left,to=right;
-  while(from>Math.max(0,left-grow)&&light(from-1,y)<limit)from--;
-  while(to<Math.min(w-1,right+grow)&&light(to+1,y)<limit)to++;
-  for(let x=from;x<=to;x++){const i=(y*w+x)*4;mask.data.set(original.subarray(i,i+3),i);mask.data[i+3]=255}
+function hidingSpot(depth,width,height){
+ const spots=[],half=Math.max(3,Math.round(width/2));
+ for(let base=Math.round(SIZE*.56);base<SIZE*.9;base+=6)for(let x=half+4;x<SIZE-half-4;x+=2){
+  const top=base-height;
+  for(const side of [-1,1]){
+   const ground=depth[base*SIZE+x+side*half];
+   const at=row=>depth[Math.min(SIZE-1,row)*SIZE+x+side*half];
+   if(at(base+9)-ground<4||ground-at(base-9)<2)continue;
+   let hidden=0,visible=0,total=0,near=0;
+   for(let y=top;y<base-4;y+=3)for(let dx=1;dx<=half;dx+=2){
+    const behind=depth[y*SIZE+x-side*dx],free=depth[y*SIZE+x+side*dx];
+    total++;
+    if(behind>ground+9){hidden++;near+=behind-ground}
+    if(free<=ground+9)visible++;
+   }
+   if(hidden/total<.3||visible/total<.55)continue;
+   spots.push({x,base,z:ground+7,score:Math.min(near/hidden,80)*(hidden+visible)/total*(.5+Math.random())});
+  }
  }
- const front=layer(w,h);
- front.getContext('2d').putImageData(mask,0,0);
- return front;
+ return spots.sort((a,b)=>b.score-a.score)[0];
+}
+
+function occluder(original,depth,w,h,z){
+ const map=layer(SIZE,SIZE),mapContext=map.getContext('2d'),pixels=mapContext.createImageData(SIZE,SIZE);
+ depth.forEach((d,i)=>pixels.data.set([d,d,d,255],i*4));
+ mapContext.putImageData(pixels,0,0);
+ const big=layer(w,h).getContext('2d',{willReadFrequently:true});
+ big.drawImage(map,0,0,w,h);
+ const near=big.getImageData(0,0,w,h).data,front=new ImageData(new Uint8ClampedArray(original),w,h);
+ for(let i=0;i<w*h;i++)front.data[i*4+3]=(near[i*4]-z)*60;
+ const result=layer(w,h);
+ result.getContext('2d').putImageData(front,0,0);
+ return result;
+}
+
+function dropWrench(context,thing,w,h){
+ const width=w*.16,height=width*thing.height/thing.width;
+ context.save();
+ context.translate(w*(.4+Math.random()*.2),h*(.82+Math.random()*.08));
+ context.scale(1,.55);
+ context.rotate(Math.random()*Math.PI*2);
+ context.shadowColor='rgba(0,0,0,.7)';
+ context.shadowBlur=w*.008;
+ context.shadowOffsetY=w*.006;
+ context.filter='brightness(.85)';
+ context.drawImage(thing,-width/2,-height/2,width,height);
+ context.restore();
 }
 
 async function hide(data){
  const image=await picture(data),w=image.width,h=image.height;
- const found=await findPeople(image).catch(()=>null);
+ const [found,depth]=await Promise.all([findPeople(image).catch(()=>null),depthOf(image).catch(()=>null)]);
  const scene=layer(w,h),context=scene.getContext('2d',{willReadFrequently:true});
  context.drawImage(image,0,0);
  const original=context.getImageData(0,0,w,h).data;
- const trunk=findTrunk(original,w,h);
- const wrench=Math.random()<.3;
- const thing=await picture(wrench?'/gnomo-cagna.png':'/gnomo-run.png');
- const height=h*(wrench?.09:.27),width=height*thing.width/thing.height;
- const side=Math.random()<.5?-1:1;
- const edge=trunk?(side>0?trunk.right:trunk.left):w*(side>0?.85:.15);
- context.save();
- context.filter='brightness(.8) saturate(.8) blur(.5px)';
- context.drawImage(thing,edge-width/2+side*width*(trunk?.08:0),h*.82-height,width,height);
- context.restore();
- if(trunk)context.drawImage(trunkLayer(original,w,h,trunk),0,0);
+ const gnome=await picture('/gnomo-run.png');
+ const height=h*.22,width=height*gnome.width/gnome.height;
+ const spot=depth&&Math.random()<.7&&hidingSpot(depth,width*SIZE/w,Math.round(SIZE*.22));
+ if(spot){
+  context.save();
+  context.filter='brightness(.8) saturate(.8) blur(.5px)';
+  context.drawImage(gnome,spot.x*w/SIZE-width/2,spot.base*h/SIZE-height,width,height);
+  context.restore();
+  context.drawImage(occluder(original,depth,w,h,spot.z),0,0);
+ }
+ else dropWrench(context,await picture('/gnomo-cagna.png'),w,h);
  if(found)context.drawImage(found.people,0,0);
  return scene.toDataURL('image/jpeg',.68);
 }

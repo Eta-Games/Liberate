@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@mediapipe/selfie_segmentation": "0.1.1675465747",
+    "onnxruntime-node": "1.22.0",
     "ws": "^8.18.0"
   },
   "engines": {

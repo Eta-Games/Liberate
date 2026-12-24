@@ -1,5 +1,6 @@
 import {tickFlow,isGroup} from './flow.js';
 import {groupSignal,syncGroup} from './conference.js';
+import {initDepth,depthMap} from './depth.js';
 import {startRegistry} from './registry.js';
 import {takePhotoRequest} from './powerups.js';
 import {loadStreets} from './streets.js';
@@ -59,6 +60,11 @@ const server=http.createServer(async(req,res)=>{
    const photo=db.prepare('SELECT owner,mime,data FROM photos WHERE id=? AND game_id=?').get(photoMatch[1],p.game_id);
    if(!photo||(!p.is_admin&&p.role!=='centralinista'&&photo.owner!==p.id))return send(404,{error:'Foto non trovata.'});
    res.writeHead(200,{'Content-Type':photo.mime,'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'});res.end(photo.data);return;
+  }
+  if(req.method==='POST'&&path==='/depth'){
+   let body='';for await(const chunk of req){body+=chunk;if(body.length>400000)return send(413,{error:'Immagine troppo grande.'})}
+   const depth=await depthMap(Buffer.from(String(JSON.parse(body||'{}').pixels||''),'base64'));
+   return depth?send(200,{depth:depth.toString('base64')}):send(503,{error:'Profondità non disponibile.'});
   }
   if(req.method==='POST'&&path==='/photos'){
    let body='';for await(const chunk of req){body+=chunk;if(body.length>2400000)return send(413,{error:'Foto troppo grande (massimo 1,5 MB).'})}
@@ -259,3 +265,4 @@ server.listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log('Console 
 setInterval(()=>loadStreets(db).catch(e=>console.error(e)),5000).unref();
 
 startRegistry(db,g=>peers(g).some(w=>current(w)?.is_admin));
+initDepth();
