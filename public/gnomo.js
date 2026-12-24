@@ -42,22 +42,39 @@ async function findPeople(image){
  return {people,alpha};
 }
 
-function hidingSpot(context,w,h,alpha){
- const {data}=context.getImageData(0,0,w,h);
- const light=(x,y)=>{const i=(y*w+x)*4;return data[i]+data[i+1]+data[i+2]};
- let best={score:0,x:Math.round(w*(Math.random()<.5?.15:.85)),side:1};
- for(let x=Math.round(w*.06);x<w*.94;x+=3){
-  let score=0,difference=0;
-  for(let y=Math.round(h*.45);y<h*.8;y+=4){
-   if(alpha&&alpha[(y*w+x)*4+3]>128)continue;
-   const d=light(x+4,y)-light(x-4,y);
-   score+=Math.abs(d);
-   difference+=d;
+function findTrunk(pixels,w,h){
+ const light=(x,y)=>{const i=(y*w+x)*4;return pixels[i]*.3+pixels[i+1]*.6+pixels[i+2]*.1};
+ const values=[];
+ for(let y=Math.round(h*.45);y<h*.78;y+=3)for(let x=0;x<w;x+=3)values.push(light(x,y));
+ const limit=values.sort((a,b)=>a-b)[values.length>>1]*.8;
+ const runs=[];
+ let start=-1;
+ for(let x=0;x<=w;x++){
+  let dark=0,total=0;
+  if(x<w)for(let y=Math.round(h*.45);y<h*.78;y+=3){total++;if(light(x,y)<limit)dark++}
+  const solid=x<w&&dark/total>.7;
+  if(solid&&start<0)start=x;
+  if(!solid&&start>=0){
+   if(x-start>w*.015&&x-start<w*.25&&start>w*.05&&x<w*.95)runs.push({left:start,right:x-1});
+   start=-1;
   }
-  score*=.7+Math.random()*.6;
-  if(score>best.score)best={score,x,side:difference>0?1:-1};
  }
- return best;
+ runs.sort((a,b)=>(b.right-b.left)-(a.right-a.left));
+ const trunk=runs[Math.floor(Math.random()*Math.min(2,runs.length))];
+ return trunk&&{...trunk,limit,light};
+}
+
+function trunkLayer(original,w,h,{left,right,limit,light}){
+ const mask=new ImageData(w,h),grow=Math.round(w*.02);
+ for(let y=0;y<h;y++){
+  let from=left,to=right;
+  while(from>Math.max(0,left-grow)&&light(from-1,y)<limit)from--;
+  while(to<Math.min(w-1,right+grow)&&light(to+1,y)<limit)to++;
+  for(let x=from;x<=to;x++){const i=(y*w+x)*4;mask.data.set(original.subarray(i,i+3),i);mask.data[i+3]=255}
+ }
+ const front=layer(w,h);
+ front.getContext('2d').putImageData(mask,0,0);
+ return front;
 }
 
 async function hide(data){
@@ -65,18 +82,18 @@ async function hide(data){
  const found=await findPeople(image).catch(()=>null);
  const scene=layer(w,h),context=scene.getContext('2d',{willReadFrequently:true});
  context.drawImage(image,0,0);
- const {x,side}=hidingSpot(context,w,h,found?.alpha);
+ const original=context.getImageData(0,0,w,h).data;
+ const trunk=findTrunk(original,w,h);
  const wrench=Math.random()<.3;
  const thing=await picture(wrench?'/gnomo-cagna.png':'/gnomo-run.png');
  const height=h*(wrench?.09:.27),width=height*thing.width/thing.height;
- const left=wrench?x-width/2+side*width*.2:x-width/2+side*width*.12;
+ const side=Math.random()<.5?-1:1;
+ const edge=trunk?(side>0?trunk.right:trunk.left):w*(side>0?.85:.15);
  context.save();
- context.beginPath();
- context.rect(side>0?x:0,0,side>0?w-x:x,h);
- context.clip();
- context.filter='brightness(.7) saturate(.8) blur(.6px)';
- context.drawImage(thing,left,h*.82-height,width,height);
+ context.filter='brightness(.8) saturate(.8) blur(.5px)';
+ context.drawImage(thing,edge-width/2+side*width*(trunk?.08:0),h*.82-height,width,height);
  context.restore();
+ if(trunk)context.drawImage(trunkLayer(original,w,h,trunk),0,0);
  if(found)context.drawImage(found.people,0,0);
  return scene.toDataURL('image/jpeg',.68);
 }
