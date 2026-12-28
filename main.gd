@@ -2,6 +2,7 @@ extends Node3D
 
 const Net := preload("res://net.gd")
 const Stations := preload("res://stations.gd")
+const Decor := preload("res://decor.gd")
 const PLACES := {
 	"regia": ["REGIA", Vector3(0, 0, -8)],
 	"porta": ["PORTA", Vector3(0, 0, 8)],
@@ -32,13 +33,23 @@ func _ready():
 	build_world()
 	build_ui()
 
-func block(at: Vector3, size: Vector3, color: Color):
+func surface(texture: String, tint: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.albedo_texture = load("res://assets/textures/%s.jpg" % texture)
+	material.albedo_color = tint
+	material.normal_enabled = true
+	material.normal_texture = load("res://assets/textures/%s_n.jpg" % texture)
+	material.uv1_triplanar = true
+	material.uv1_world_triplanar = true
+	material.uv1_scale = Vector3.ONE / 3.0
+	return material
+
+func block(at: Vector3, size: Vector3, material: Material):
 	var body := StaticBody3D.new()
 	var mesh := MeshInstance3D.new()
 	mesh.mesh = BoxMesh.new()
 	mesh.mesh.size = size
-	mesh.material_override = StandardMaterial3D.new()
-	mesh.material_override.albedo_color = color
+	mesh.material_override = material
 	var shape := CollisionShape3D.new()
 	shape.shape = BoxShape3D.new()
 	shape.shape.size = size
@@ -53,32 +64,38 @@ func build_world():
 	environment.environment.background_mode = Environment.BG_COLOR
 	environment.environment.background_color = Color.BLACK
 	environment.environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	environment.environment.ambient_light_color = Color(0.12, 0.12, 0.16)
+	environment.environment.ambient_light_color = Color(0.3, 0.32, 0.36)
+	environment.environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.environment.glow_enabled = true
 	environment.environment.fog_enabled = true
 	environment.environment.fog_light_color = Color.BLACK
-	environment.environment.fog_density = 0.06
+	environment.environment.fog_density = 0.025
 	add_child(environment)
-	var wall := Color(0.22, 0.2, 0.18)
-	block(Vector3(0, -0.5, 0), Vector3(26, 1, 22), Color(0.12, 0.11, 0.1))
-	block(Vector3(0, 3.5, 0), Vector3(26, 1, 22), Color(0.06, 0.06, 0.06))
+	var wall := surface("wall", Color(0.8, 0.78, 0.72))
+	block(Vector3(0, -0.5, 0), Vector3(26, 1, 22), surface("floor", Color(0.75, 0.72, 0.68)))
+	block(Vector3(0, 3.5, 0), Vector3(26, 1, 22), surface("ceiling", Color(0.45, 0.42, 0.4)))
 	for side in [-1, 1]:
 		block(Vector3(13 * side, 1.5, 0), Vector3(0.5, 3, 22), wall)
 		block(Vector3(0, 1.5, 11 * side), Vector3(26, 3, 0.5), wall)
 		block(Vector3(6 * side, 1.5, -7), Vector3(0.5, 3, 8), wall)
 		block(Vector3(6 * side, 1.5, 7), Vector3(0.5, 3, 8), wall)
 		block(Vector3(10 * side, 1.5, 0), Vector3(6, 3, 0.5), wall)
+	var decor := Decor.new()
+	add_child(decor)
+	decor.build(PLACES)
 	for id in PLACES:
 		var at: Vector3 = PLACES[id][1]
-		block(at + Vector3(0, 0.5, 0), Vector3(2, 1, 1), Color(0.25, 0.16, 0.08))
 		var label := Label3D.new()
 		label.text = PLACES[id][0]
 		label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		label.font_size = 64
+		label.font_size = 48
+		label.outline_size = 12
 		label.position = at + Vector3(0, 1.9, 0)
 		add_child(label)
 		var lamp := OmniLight3D.new()
 		lamp.position = at + Vector3(0, 2.4, 0)
 		lamp.omni_range = 7
+		lamp.shadow_enabled = true
 		add_child(lamp)
 		lamps[id] = lamp
 	var shape := CollisionShape3D.new()

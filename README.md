@@ -9,3 +9,5 @@ Comandi: WASD muovi, Shift corri, mouse guarda, E usa la postazione, ESC chiudi.
 Le lampade rosse indicano la postazione che richiede attenzione.
 
 Non ancora presenti: chiamate vocali, briefing a distanza, collegamenti tra le prove, potenziamenti Impostore, impostazioni della lobby.
+
+Crediti di modelli e texture in `assets/CREDITS.txt`.
