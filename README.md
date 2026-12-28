@@ -5,7 +5,9 @@ Sopravvivi dalle 12 alle 6 nella casetta nel bosco. Apri `project.godot` con God
 - WASD muovi, Shift corri, mouse guarda
 - E davanti a una porta: ci si avvicina, la socchiude e punta la torcia; poi E per uscire o Q per tornare dentro. Al rientro la porta si chiude da sola
 - E: usa telecamere (schermo sul tavolo); tienilo premuto al generatore per ricaricare
-- F: torcia. Puntata addosso a thisMen per due secondi lo scaccia
+- F: torcia
+- C: scatta una foto-prova
+- TAB: tabellone prove. Trascina indizi e foto, collega le schede dal pallino, clic sul filo per C’È / NON C’È / togli
 - R: ricomincia a fine partita
 
 I suoni si rigenerano con `python3 tools/gen_sfx.py`.

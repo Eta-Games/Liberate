@@ -1,0 +1,260 @@
+extends CanvasLayer
+# Tabellone prove, portato da public/board.js del ramo main.
+
+# indizi e tratti delle entità: si bilancia tutto da qui
+const SIGNS := {
+	"nebbia": "Nebbia bianca in foto", "sagoma": "Sagoma e occhi in foto", "salto": "Sparisce e riappare altrove",
+	"voce": "Voce «go to sleep»", "rumore": "Disturbo audio", "gps": "Interferenze GPS",
+	"passi": "Passi brevi e continui", "veloce": "Si muove in fretta", "lontano": "Ti punta da lontano",
+	"marcata": "Foto molto marcata", "corsa": "Figura che corre in foto", "scia": "Scie di movimento in foto",
+	"fumo": "Fumo nero e bluastro in foto", "tenace": "Non smette di inseguire",
+	"bassi": "Figura bassa nascosta in foto", "spada": "Fendente di spada",
+}
+const ENTITIES := {
+	"This Man": ["nebbia", "salto", "lontano", "voce"],
+	"Ciochins": ["corsa", "scia", "veloce", "spada"],
+	"Pacciani": ["fumo", "tenace", "lontano", "passi"],
+	"Lo gnomo": ["bassi", "passi", "veloce"],
+}
+const COLORS := {"yes": Color("78e3b2"), "no": Color("ff5468"), "rel": Color("eee9e7")}
+const LABELS := {"yes": "C'È", "no": "NON C'È", "rel": "collegato"}
+
+var cards := {}       # id -> {node, kind, sign}
+var links: Array = [] # {a, b, rel}
+var area := Panel.new()
+var wires := Control.new()
+var photos := VBoxContainer.new()
+var suspects := Label.new()
+var note := LineEdit.new()
+var wiring := ""
+var next_id := 0
+
+func _ready():
+	layer = 2
+	var back := ColorRect.new()
+	back.color = Color(0.06, 0.05, 0.06, 0.96)
+	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(back)
+	var columns := HBoxContainer.new()
+	columns.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
+	back.add_child(columns)
+
+	var cork := StyleBoxFlat.new()
+	cork.bg_color = Color("382b26")
+	area.add_theme_stylebox_override("panel", cork)
+	area.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	area.clip_contents = true
+	area.set_drag_forwarding(Callable(), can_drop, drop.bind(area))
+	area.gui_input.connect(click_wire)
+	columns.add_child(area)
+	wires.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	wires.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	wires.z_index = 1
+	wires.draw.connect(draw_wires)
+	area.add_child(wires)
+
+	var side := VBoxContainer.new()
+	side.custom_minimum_size.x = 320
+	columns.add_child(side)
+	text(side, "[TAB] chiudi    [C] in gioco: foto-prova")
+	var tabs := TabContainer.new()
+	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	side.add_child(tabs)
+	var signs := VBoxContainer.new()
+	for tab in [["Indizi", signs], ["Foto", photos]]:
+		var scroll := ScrollContainer.new()
+		scroll.name = tab[0]
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		tab[1].size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(tab[1])
+		tabs.add_child(scroll)
+	for id in SIGNS:
+		source(signs, SIGNS[id], {"kind": "sign", "sign": id, "title": SIGNS[id]})
+	note.placeholder_text = "Scrivi una nota e premi Invio"
+	note.max_length = 80
+	note.text_submitted.connect(func(t: String):
+		if not t.strip_edges().is_empty():
+			pin({"kind": "note", "title": t.strip_edges()}, random_spot())
+			note.clear())
+	side.add_child(note)
+	text(side, "COSA POTREBBE ESSERE")
+	side.add_child(suspects)
+	update_suspects()
+	hide()
+
+func text(parent: Node, value: String) -> Label:
+	var label := Label.new()
+	label.text = value
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	parent.add_child(label)
+	return label
+
+# voce laterale: si trascina sul tabellone, oppure un clic la fissa
+func source(parent: Node, title: String, data: Dictionary):
+	var button := Button.new()
+	button.text = title
+	button.icon = data.get("image")
+	button.pressed.connect(func(): pin(data, random_spot()))
+	button.set_drag_forwarding(func(_at):
+		var preview := Label.new()
+		preview.text = title
+		button.set_drag_preview(preview)
+		return data, Callable(), Callable())
+	parent.add_child(button)
+
+func add_photo(image: Texture2D, title: String):
+	source(photos, title, {"kind": "photo", "title": title, "image": image})
+
+func random_spot() -> Vector2:
+	return Vector2(randf_range(20, maxf(area.size.x - 240, 21)), randf_range(20, maxf(area.size.y - 180, 21)))
+
+func can_drop(_at: Vector2, data) -> bool:
+	return data is Dictionary and data.has("kind")
+
+func drop(at: Vector2, data, on: Control):
+	pin(data, at if on == area else on.position + at)
+
+func pin(data: Dictionary, at: Vector2) -> String:
+	# lo stesso indizio o la stessa foto stanno sul tabellone una volta sola
+	for id in cards:
+		if data.kind != "note" and cards[id].kind == data.kind and cards[id].title == data.title:
+			return id
+	next_id += 1
+	var id := str(next_id)
+	var card := PanelContainer.new()
+	var paper := StyleBoxFlat.new()
+	paper.bg_color = Color("22303a") if data.kind == "sign" else Color("d3b890")
+	paper.border_color = Color("a82c35")
+	paper.border_width_top = 7
+	paper.set_content_margin_all(10)
+	card.add_theme_stylebox_override("panel", paper)
+	var row := HBoxContainer.new()
+	card.add_child(row)
+	var body := VBoxContainer.new()
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(body)
+	var title := text(body, data.title)
+	title.custom_minimum_size.x = 170
+	title.add_theme_color_override("font_color", Color.WHITE if data.kind == "sign" else Color("32251e"))
+	if data.has("image"):
+		var picture := TextureRect.new()
+		picture.texture = data.image
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.custom_minimum_size = Vector2(170, 96)
+		picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		body.add_child(picture)
+	var tools := VBoxContainer.new()
+	row.add_child(tools)
+	var close := Button.new()
+	close.text = "×"
+	close.pressed.connect(unpin.bind(id))
+	tools.add_child(close)
+	var port := Button.new()
+	port.text = "●"
+	port.tooltip_text = "Trascina per collegare"
+	port.gui_input.connect(drag_wire.bind(id))
+	tools.add_child(port)
+	card.gui_input.connect(move_card.bind(card))
+	card.set_drag_forwarding(Callable(), can_drop, drop.bind(card))
+	area.add_child(card)
+	card.position = at.clamp(Vector2.ZERO, (area.size - Vector2(230, 90)).max(Vector2.ZERO))
+	cards[id] = {"node": card, "kind": data.kind, "sign": data.get("sign", ""), "title": data.title}
+	wires.queue_redraw()
+	return id
+
+func unpin(id: String):
+	cards[id].node.queue_free()
+	cards.erase(id)
+	links = links.filter(func(l): return l.a != id and l.b != id)
+	refresh()
+
+func move_card(event: InputEvent, card: Control):
+	if event is InputEventMouseMotion and event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		card.position = (card.position + event.relative).clamp(Vector2.ZERO, (area.size - card.size).max(Vector2.ZERO))
+		wires.queue_redraw()
+
+func drag_wire(event: InputEvent, id: String):
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			wiring = id
+		elif wiring == id:
+			wiring = ""
+			var mouse := area.get_local_mouse_position()
+			for other in cards:
+				if other != id and cards[other].node.get_rect().has_point(mouse):
+					link(id, other)
+					break
+	wires.queue_redraw()
+
+func link(a: String, b: String):
+	links = links.filter(func(l): return not ((l.a == a and l.b == b) or (l.a == b and l.b == a)))
+	var one_sign: bool = (cards[a].kind == "sign") != (cards[b].kind == "sign")
+	links.append({"a": a, "b": b, "rel": "yes" if one_sign else "rel"})
+	refresh()
+
+func pin_point(id: String, out: bool) -> Vector2:
+	var card: Control = cards[id].node
+	return card.position + Vector2(card.size.x if out else 0.0, card.size.y / 2)
+
+# curva alla Unreal tra l'uscita di una scheda e l'ingresso dell'altra
+func curve(a: Vector2, b: Vector2) -> PackedVector2Array:
+	var bend := Vector2(maxf(40, absf(b.x - a.x) / 2), 0)
+	var points := PackedVector2Array()
+	for i in 25:
+		points.append(a.bezier_interpolate(a + bend, b - bend, b, i / 24.0))
+	return points
+
+func draw_wires():
+	for l in links:
+		var points := curve(pin_point(l.a, true), pin_point(l.b, false))
+		wires.draw_polyline(points, COLORS[l.rel], 3, true)
+		wires.draw_string(ThemeDB.fallback_font, points[12] + Vector2(-20, -8), LABELS[l.rel], HORIZONTAL_ALIGNMENT_LEFT, -1, 14, COLORS[l.rel])
+	if wiring != "":
+		wires.draw_polyline(curve(pin_point(wiring, true), area.get_local_mouse_position()), Color.WHITE, 2, true)
+
+# un clic sul filo: C'È -> NON C'È -> tolto
+func click_wire(event: InputEvent):
+	if not (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
+		return
+	for l in links:
+		var points := curve(pin_point(l.a, true), pin_point(l.b, false))
+		for i in points.size() - 1:
+			if Geometry2D.get_closest_point_to_segment(event.position, points[i], points[i + 1]).distance_to(event.position) < 9:
+				if l.rel == "yes":
+					l.rel = "no"
+				else:
+					links.erase(l)
+				refresh()
+				return
+
+func refresh():
+	wires.queue_redraw()
+	update_suspects()
+
+func update_suspects():
+	var marks := {}
+	for l in links:
+		if l.rel == "rel":
+			continue
+		for id in [l.a, l.b]:
+			if cards[id].kind == "sign":
+				var s: String = cards[id].sign
+				if not marks.has(s):
+					marks[s] = {}
+				marks[s][l.rel] = true
+	var lines: Array[String] = []
+	var yes: Array = []
+	var no: Array = []
+	for s in marks:
+		if marks[s].size() > 1:
+			lines.append("Contraddizione: " + SIGNS[s])
+		elif marks[s].has("yes"):
+			yes.append(s)
+		else:
+			no.append(s)
+	for entity in ENTITIES:
+		var traits: Array = ENTITIES[entity]
+		var possible: bool = yes.all(func(s): return s in traits) and not no.any(func(s): return s in traits)
+		var matched := yes.filter(func(s): return s in traits).size()
+		lines.append(("• " if possible else "✗ ") + entity + ("" if matched == 0 else "  (%d indizi)" % matched))
+	suspects.text = "\n".join(lines)
