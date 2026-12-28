@@ -1,6 +1,6 @@
 # Liberate - La notte
 
-Sopravvivi dalle 12 alle 6 nella casetta nel bosco. Apri `project.godot` con Godot 4.4+ e premi F5.
+Sopravvivi dalle 12 alle 6 nella casetta nel bosco. Apri `project.godot` con Godot 4.7+ e premi F5. La mappa è in `main.tscn`, modificabile nell’editor.
 
 - WASD muovi, Shift corri, mouse guarda
 - E: usa porte (pulsanti rossi), telecamere (schermo sul tavolo); tienilo premuto al generatore per ricaricare
