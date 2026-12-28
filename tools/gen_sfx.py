@@ -175,6 +175,15 @@ def whisper():
     save("whisper", a, .6)
 
 
+def breath():
+    d = 1.5
+    a = np.zeros(int(d * SR))
+    for at, sec, lo, hi, v in ((0.0, .55, 700, 2600, .6), (.68, .75, 350, 1500, 1.0)):   # inspiro, espiro
+        x = filt(white(sec), [lo, hi], "bandpass") * np.sin(np.pi * t(sec) / sec) ** 1.6
+        put(a, x * v, at)
+    save("breath", a, .45)
+
+
 if __name__ == "__main__":
     ambient(); step("step", False); step("step_wood", True); click(); switch()
-    door(); knock(); gen(); heart(); scream(); static(); whisper()
+    door(); knock(); gen(); heart(); scream(); static(); whisper(); breath()

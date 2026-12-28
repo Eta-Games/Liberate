@@ -34,6 +34,7 @@ var step_wait := 0.0
 var beat := 0.0
 var glitch := 0.0
 var smoke_texture: ImageTexture
+var body := preload("res://viewmodel.gd").new()
 var cam_panel := GridContainer.new()
 var cam_buttons: Array[Button] = []
 var cam_base: Array[float] = []
@@ -50,6 +51,12 @@ var cam_base: Array[float] = []
 func _ready():
 	foes = [make_foe(8.0), make_foe(30.0)]
 	build_ui()
+	body.player = player
+	body.torch = torch
+	body.smoke = smoke_texture
+	camera.add_child(body)
+	for c in cams:
+		c.cull_mask &= ~body.LAYER
 	for c in cams:
 		cam_base.append(c.rotation.y)
 	camera.make_current()
@@ -487,6 +494,7 @@ func _process(delta):
 		if over:
 			return
 		closest = minf(closest, foe.node.position.distance_to(player.position))
+	body.update(delta, outside(), closest < 12)
 	beat -= delta
 	if closest < 12 and beat <= 0:
 		beat = clampf(closest / 8, 0.45, 1.5)
