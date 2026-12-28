@@ -33,6 +33,9 @@ var tip := Label.new()
 var step_wait := 0.0
 var beat := 0.0
 var glitch := 0.0
+var smoke_texture: ImageTexture
+var cam_panel := GridContainer.new()
+var cam_buttons: Array[Button] = []
 var cam_base: Array[float] = []
 
 # la mappa è salvata in main.tscn: qui ci sono solo le regole del gioco
@@ -123,10 +126,51 @@ func build_ui():
 	center.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	center.add_theme_font_size_override("font_size", 64)
 	layer.add_child(center)
+	cam_panel.columns = 3
+	cam_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+	cam_panel.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	cam_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	cam_panel.offset_right = -24
+	cam_panel.offset_bottom = -24
+	for i in CAMS.size():
+		var b := cam_button("CAM %d\n%s" % [i + 1, CAMS[i][0]])
+		b.toggle_mode = true
+		b.pressed.connect(select_cam.bind(i))
+		cam_buttons.append(b)
+	cam_button("ESCI").pressed.connect(set_watching.bind(false))
+	cam_panel.hide()
+	layer.add_child(cam_panel)
+
+func cam_button(text: String) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(190, 62)
+	b.focus_mode = Control.FOCUS_NONE
+	var looks := {"normal": Color(0.02, 0.07, 0.04, 0.75), "hover": Color(0.08, 0.22, 0.13, 0.9), "pressed": Color(0.2, 0.5, 0.28, 0.95)}
+	for state in looks:
+		var box := StyleBoxFlat.new()
+		box.bg_color = looks[state]
+		box.border_color = Color(0.55, 0.9, 0.65, 0.8)
+		box.set_border_width_all(2)
+		b.add_theme_stylebox_override(state, box)
+	cam_panel.add_child(b)
+	return b
+
+func select_cam(i: int):
+	cam_index = i
+	set_watching(true)
 
 func set_watching(value: bool):
 	var was := watching
 	_base_set_watching(value)
+	cam_panel.visible = watching
+	for i in cam_buttons.size():
+		cam_buttons[i].set_pressed_no_signal(i == cam_index)
+	# col monitor aperto serve il puntatore per i pulsanti
+	if watching:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif was:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if sounds and (watching or was):
 		sounds.switch.play()
 		glitch = 1.0 if watching else 0.0
@@ -207,15 +251,82 @@ func _base_make_foe(delay: float) -> Dictionary:
 	# occhi sul lato +z, che viene ruotato verso la casetta
 	for x in [-0.1, 0.1]:
 		part(node, eye, Vector3(x, 1.9, 0.25), mat(Color.WHITE, "", true), BODY_LAYER)
-	var puff := SphereMesh.new()
-	puff.radius = 0.55
-	puff.height = 1.1
-	for i in 7:
-		var offset := Vector3(randf_range(-0.4, 0.4), 0.3 + i * 0.27, randf_range(-0.4, 0.4))
-		part(node, puff, offset, mat(Color(0.9, 0.93, 1, 0.22), "", true), FOG_LAYER)
+	node.add_child(make_smoke())
 	var foe := {"node": node, "route": 0, "step": 0, "wait": delay, "lit": 0.0}
 	reset_foe(foe, delay)
 	return foe
+
+func make_smoke() -> GPUParticles3D:
+	# sbuffo morbido e irregolare, generato una volta sola
+	if not smoke_texture:
+		var noise := FastNoiseLite.new()
+		noise.frequency = 0.025
+		noise.fractal_octaves = 5
+		var image := Image.create_empty(256, 256, false, Image.FORMAT_RGBA8)
+		for y in 256:
+			for x in 256:
+				var n := noise.get_noise_2d(x, y) * 0.5 + 0.5
+				var edge := 1.0 - Vector2(x - 127.5, y - 127.5).length() / 127.5 - (0.5 - n) * 0.7
+				var a := clampf(edge * 1.5, 0.0, 1.0) * smoothstep(0.25, 0.75, n)
+				image.set_pixel(x, y, Color(1, 1, 1, a))
+		image.generate_mipmaps()
+		smoke_texture = ImageTexture.create_from_image(image)
+	var draw := StandardMaterial3D.new()
+	draw.albedo_texture = smoke_texture
+	draw.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	draw.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	draw.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	draw.billboard_keep_scale = true
+	draw.particles_anim_h_frames = 1
+	draw.particles_anim_v_frames = 1
+	draw.vertex_color_use_as_albedo = true
+	draw.proximity_fade_enabled = true
+	draw.proximity_fade_distance = 0.4
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.2, 0.6, 1.0])
+	fade.colors = PackedColorArray([Color(0.34, 0.36, 0.39, 0), Color(0.36, 0.38, 0.42, 0.22), Color(0.22, 0.24, 0.27, 0.14), Color(0.12, 0.13, 0.15, 0)])
+	var ramp := GradientTexture1D.new()
+	ramp.gradient = fade
+	var grow := Curve.new()
+	grow.add_point(Vector2(0, 0.45))
+	grow.add_point(Vector2(1, 1.0))
+	var size := CurveTexture.new()
+	size.curve = grow
+	var move := ParticleProcessMaterial.new()
+	move.emission_shape = ParticleProcessMaterial.EMISSION_SHAPE_BOX
+	move.emission_box_extents = Vector3(0.25, 0.8, 0.25)
+	move.direction = Vector3.UP
+	move.spread = 35.0
+	move.initial_velocity_min = 0.05
+	move.initial_velocity_max = 0.3
+	move.gravity = Vector3(0, 0.08, 0)
+	move.angle_min = -180.0
+	move.angle_max = 180.0
+	move.angular_velocity_min = -18.0
+	move.angular_velocity_max = 18.0
+	move.scale_min = 0.8
+	move.scale_max = 1.4
+	move.scale_curve = size
+	move.color_ramp = ramp
+	move.turbulence_enabled = true
+	move.turbulence_noise_scale = 2.0
+	move.turbulence_influence_min = 0.05
+	move.turbulence_influence_max = 0.15
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.8, 0.8)
+	quad.material = draw
+	var smoke := GPUParticles3D.new()
+	smoke.amount = 55
+	smoke.lifetime = 3.0
+	smoke.preprocess = 3.0
+	smoke.local_coords = true
+	smoke.process_material = move
+	smoke.draw_pass_1 = quad
+	smoke.draw_order = GPUParticles3D.DRAW_ORDER_VIEW_DEPTH
+	smoke.position.y = 1.0
+	smoke.layers = FOG_LAYER
+	smoke.visibility_aabb = AABB(Vector3(-2, -2, -2), Vector3(4, 5, 4))
+	return smoke
 
 func _base_set_watching(value: bool):
 	watching = value and power > 0
@@ -267,7 +378,7 @@ func _unhandled_input(event):
 				set_watching(true)
 			elif closed.has(spot()):
 				toggle_door(spot())
-	elif event is InputEventMouseButton and event.pressed:
+	elif event is InputEventMouseButton and event.pressed and not watching:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not watching and not over:
 		player.rotate_y(-event.relative.x * 0.003)
@@ -385,7 +496,7 @@ func _process(delta):
 	if watching:
 		var clock := int(time / HOUR * 3600)
 		hud.text += "\n%s REC   CAM %d - %s   %02d:%02d:%02d" % ["●" if int(time * 2) % 2 == 0 else "  ", cam_index + 1, CAMS[cam_index][0], (clock / 3600) if clock >= 3600 else 12, clock / 60 % 60, clock % 60]
-		tip.text = "[1-6] cambia   [E] esci"
+		tip.text = ""
 	else:
 		var hints := {"pc": "[E] telecamere", "porta_sx": "[E] porta", "porta_dx": "[E] porta", "gen": "Tieni [E] per ricaricare"}
 		tip.text = hints.get(at, "WASD muovi   Shift corri   F torcia")
