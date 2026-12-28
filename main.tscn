@@ -38,6 +38,8 @@
 [ext_resource type="Texture2D" path="res://assets/gen/tiles_n.png" id="mat_tiles_n"]
 [ext_resource type="Texture2D" path="res://assets/gen/tiles_r.jpg" id="mat_tiles_r"]
 
+[ext_resource type="PackedScene" path="res://props.tscn" id="props"]
+
 [sub_resource type="Environment" id="Environment_1u8w0"]
 background_mode = 1
 background_color = Color(0.01, 0.015, 0.03, 1)
@@ -1825,6 +1827,7 @@ mesh = SubResource("BoxMesh_abqjc")
 shape = SubResource("BoxShape3D_6iyjs")
 
 [node name="@MeshInstance3D@46" type="MeshInstance3D" parent="." unique_id=465072870]
+visible = false
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, -0.2)
 material_override = SubResource("StandardMaterial3D_4w656")
 mesh = SubResource("BoxMesh_e71vb")
@@ -14502,3 +14505,5 @@ mesh = SubResource("BoxMesh_wat4s")
 transform = Transform3D(-0.49613896, 0, -0.86824316, 0, 1, 0, 0.86824316, 0, -0.49613896, -39, -0.012, -24)
 material_override = SubResource("StandardMaterial3D_h6isl")
 mesh = SubResource("BoxMesh_ywjan")
+
+[node name="Props" parent="." instance=ExtResource("props")]
