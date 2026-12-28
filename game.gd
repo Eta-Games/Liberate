@@ -13,7 +13,7 @@ const ROUTES := [
 	["radura", "est", "dx", "porta_dx"],
 	["radura", "fronte", "finestra"],
 ]
-const CAMS := [["RADURA", "radura"], ["SENTIERO OVEST", "ovest"], ["SENTIERO EST", "est"],
+const CAMS := [["EDIFICIO", "radura"], ["CORTILE OVEST", "ovest"], ["CORTILE EST", "est"],
 	["LATO SINISTRO", "sx"], ["LATO DESTRO", "dx"], ["DAVANTI", "fronte"]]
 
 var closed := {"porta_sx": false, "porta_dx": false}
