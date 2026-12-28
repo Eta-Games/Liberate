@@ -2,12 +2,9 @@
 
 Sopravvivi dalle 12 alle 6 nella casetta nel bosco. Apri `project.godot` con Godot 4.4+ e premi F5.
 
-- Mouse: guardati intorno
-- A / D: porta sinistra / destra
-- F o click sinistro (tenuto): torcia
-- Spazio: telecamere, 1-6 per cambiare
+- WASD muovi, Shift corri, mouse guarda
+- E: usa porte (pulsanti rossi), telecamere (schermo sul tavolo); tienilo premuto al generatore per ricaricare
+- F: torcia. Puntata addosso a thisMen per due secondi lo scaccia
 - R: ricomincia a fine partita
 
-thisMen nelle telecamere si vede solo come nebbia bianca. Alle porte si ferma chiudendole; alla finestra va tenuto sotto la torcia.
-
-Texture di Poly Haven (CC0), vedi `assets/CREDITS.txt`.
+Il generatore è fuori, a destra in fondo. Suoni e texture in `assets/sfx` e `assets/gen` sono generati da script.

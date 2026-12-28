@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dtq8e4gsgg2pb"
-path="res://.godot/imported/floor.jpg-1a2c086730eaa37e4b6f8081270af11c.ctex"
+uid="uid://buoocoipopcvs"
+path="res://.godot/imported/planks_n.png-fb0d24f1b0b675485e50502f64b3cf4b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/floor.jpg"
-dest_files=["res://.godot/imported/floor.jpg-1a2c086730eaa37e4b6f8081270af11c.ctex"]
+source_file="res://assets/gen/planks_n.png"
+dest_files=["res://.godot/imported/planks_n.png-fb0d24f1b0b675485e50502f64b3cf4b.ctex"]
 
 [params]
 

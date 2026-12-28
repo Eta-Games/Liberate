@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://rowa5vjieauk"
-path="res://.godot/imported/floor_n.jpg-d23a32a3f700aa3aa332a538b939f570.ctex"
+uid="uid://rqkjfd3s05vi"
+path="res://.godot/imported/bark.png-0aa7406e891935aa12f92f139962e31e.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/floor_n.jpg"
-dest_files=["res://.godot/imported/floor_n.jpg-d23a32a3f700aa3aa332a538b939f570.ctex"]
+source_file="res://assets/gen/bark.png"
+dest_files=["res://.godot/imported/bark.png-0aa7406e891935aa12f92f139962e31e.ctex"]
 
 [params]
 

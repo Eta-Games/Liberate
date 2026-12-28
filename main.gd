@@ -120,7 +120,7 @@ func build_office():
 	add_child(camera)
 	torch.spot_range = 16
 	torch.spot_angle = 22
-	torch.light_energy = 5
+	torch.light_energy = 3
 	torch.shadow_enabled = true
 	torch.visible = false
 	camera.add_child(torch)

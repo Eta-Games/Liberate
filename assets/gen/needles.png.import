@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://crdy7uhl8iydd"
-path="res://.godot/imported/ceiling_n.jpg-8fe3d267e96a3c793e4d7515a9383fcf.ctex"
+uid="uid://cjt4is30ytlpg"
+path="res://.godot/imported/needles.png-bd43f2e9a5f0f3d5a1dc3e5e42cfe3e0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/ceiling_n.jpg"
-dest_files=["res://.godot/imported/ceiling_n.jpg-8fe3d267e96a3c793e4d7515a9383fcf.ctex"]
+source_file="res://assets/gen/needles.png"
+dest_files=["res://.godot/imported/needles.png-bd43f2e9a5f0f3d5a1dc3e5e42cfe3e0.ctex"]
 
 [params]
 

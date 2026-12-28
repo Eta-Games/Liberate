@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cygo8rytf54lk"
-path="res://.godot/imported/ceiling.jpg-73a33f8127149942cb45a146cf6b8f07.ctex"
+uid="uid://cxggmbv2mpt4n"
+path="res://.godot/imported/planks.png-1dfe324e27b3cb38c882c9bc09496168.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/ceiling.jpg"
-dest_files=["res://.godot/imported/ceiling.jpg-73a33f8127149942cb45a146cf6b8f07.ctex"]
+source_file="res://assets/gen/planks.png"
+dest_files=["res://.godot/imported/planks.png-1dfe324e27b3cb38c882c9bc09496168.ctex"]
 
 [params]
 
