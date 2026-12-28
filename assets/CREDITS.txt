@@ -1,5 +1,2 @@
-Modelli: KayKit Dungeon Remastered e Furniture Bits di Kay Lousberg, CC0
-https://github.com/KayKit-Game-Assets
-
 Texture: Poly Haven, CC0
 https://polyhaven.com

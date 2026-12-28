@@ -1,13 +1,13 @@
-# Centralinista in Godot
+# Liberate - La notte
 
-1. Avvia il server dal ramo `main`: `npm install`, poi `npm start`.
-2. Apri `project.godot` con Godot 4.4 o più recente e premi F5.
-3. Vai in REGIA, premi E, crea la lobby e invia il link ai telefoni.
+Sopravvivi dalle 12 alle 6 nella casetta nel bosco. Apri `project.godot` con Godot 4.4+ e premi F5.
 
-Comandi: WASD muovi, Shift corri, mouse guarda, E usa la postazione, ESC chiudi.
+- Mouse: guardati intorno
+- A / D: porta sinistra / destra
+- F o click sinistro (tenuto): torcia
+- Spazio: telecamere, 1-6 per cambiare
+- R: ricomincia a fine partita
 
-Le lampade rosse indicano la postazione che richiede attenzione.
+thisMen nelle telecamere si vede solo come nebbia bianca. Alle porte si ferma chiudendole; alla finestra va tenuto sotto la torcia.
 
-Non ancora presenti: chiamate vocali, briefing a distanza, collegamenti tra le prove, potenziamenti Impostore, impostazioni della lobby.
-
-Crediti di modelli e texture in `assets/CREDITS.txt`.
+Texture di Poly Haven (CC0), vedi `assets/CREDITS.txt`.
