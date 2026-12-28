@@ -1,22 +1,42 @@
 [gd_scene format=4]
 
 [ext_resource type="Script" path="res://game.gd" id="1_dg77c"]
-[ext_resource type="Texture2D" path="res://assets/gen/planks.png" id="2_ycdy4"]
+[ext_resource type="Texture2D" path="res://assets/gen/planks.jpg" id="2_ycdy4"]
 [ext_resource type="Texture2D" path="res://assets/gen/planks_n.png" id="3_w48qg"]
-[ext_resource type="Texture2D" path="res://assets/gen/bark.png" id="4_vivmo"]
-[ext_resource type="Texture2D" path="res://assets/gen/rust.png" id="4_yaehf"]
+[ext_resource type="Texture2D" path="res://assets/gen/bark.jpg" id="4_vivmo"]
+[ext_resource type="Texture2D" path="res://assets/gen/rust.jpg" id="4_yaehf"]
 [ext_resource type="Texture2D" path="res://assets/gen/bark_n.png" id="5_2cqfq"]
-[ext_resource type="Texture2D" path="res://assets/gen/ground.png" id="6_yaehf"]
+[ext_resource type="Texture2D" path="res://assets/gen/ground.jpg" id="6_yaehf"]
 [ext_resource type="Texture2D" path="res://assets/gen/ground_n.png" id="7_074og"]
 [ext_resource type="Texture2D" path="res://assets/gen/needles.png" id="8_cegan"]
 [ext_resource type="Texture2D" path="res://assets/gen/grass.png" id="9_82xsv"]
-[ext_resource type="Texture2D" path="res://assets/gen/asphalt.png" id="12_074og"]
+[ext_resource type="Texture2D" path="res://assets/gen/asphalt.jpg" id="12_074og"]
 [ext_resource type="AudioStream" path="res://assets/sfx/gen.wav" id="12_d13ii"]
-[ext_resource type="Texture2D" path="res://assets/gen/plaster.png" id="13_cegan"]
-[ext_resource type="Texture2D" path="res://assets/gen/tiles.png" id="14_82xsv"]
+[ext_resource type="Texture2D" path="res://assets/gen/plaster.jpg" id="13_cegan"]
+[ext_resource type="Texture2D" path="res://assets/gen/tiles.jpg" id="14_82xsv"]
 [ext_resource type="Texture2D" path="res://assets/gen/lattice.png" id="15_getpj"]
-[ext_resource type="Texture2D" path="res://assets/gen/shutter.png" id="16_ryguw"]
+[ext_resource type="Texture2D" path="res://assets/gen/shutter.jpg" id="16_ryguw"]
 [ext_resource type="Texture2D" path="res://assets/gen/fence.png" id="17_d13ii"]
+
+[ext_resource type="Texture2D" path="res://assets/gen/planks_n.png" id="mat_planks_n"]
+[ext_resource type="Texture2D" path="res://assets/gen/planks_r.jpg" id="mat_planks_r"]
+[ext_resource type="Texture2D" path="res://assets/gen/paint.jpg" id="mat_paint"]
+[ext_resource type="Texture2D" path="res://assets/gen/paint_n.png" id="mat_paint_n"]
+[ext_resource type="Texture2D" path="res://assets/gen/paint_r.jpg" id="mat_paint_r"]
+[ext_resource type="Texture2D" path="res://assets/gen/rust_n.png" id="mat_rust_n"]
+[ext_resource type="Texture2D" path="res://assets/gen/rust_r.jpg" id="mat_rust_r"]
+[ext_resource type="Texture2D" path="res://assets/gen/bark_n.png" id="mat_bark_n"]
+[ext_resource type="Texture2D" path="res://assets/gen/bark_r.jpg" id="mat_bark_r"]
+[ext_resource type="Texture2D" path="res://assets/gen/ground_n.png" id="mat_ground_n"]
+[ext_resource type="Texture2D" path="res://assets/gen/ground_r.jpg" id="mat_ground_r"]
+[ext_resource type="Texture2D" path="res://assets/gen/asphalt_n.png" id="mat_asphalt_n"]
+[ext_resource type="Texture2D" path="res://assets/gen/asphalt_r.jpg" id="mat_asphalt_r"]
+[ext_resource type="Texture2D" path="res://assets/gen/plaster_n.png" id="mat_plaster_n"]
+[ext_resource type="Texture2D" path="res://assets/gen/plaster_r.jpg" id="mat_plaster_r"]
+[ext_resource type="Texture2D" path="res://assets/gen/shutter_n.png" id="mat_shutter_n"]
+[ext_resource type="Texture2D" path="res://assets/gen/shutter_r.jpg" id="mat_shutter_r"]
+[ext_resource type="Texture2D" path="res://assets/gen/tiles_n.png" id="mat_tiles_n"]
+[ext_resource type="Texture2D" path="res://assets/gen/tiles_r.jpg" id="mat_tiles_r"]
 
 [sub_resource type="Environment" id="Environment_1u8w0"]
 background_mode = 1
@@ -24,8 +44,12 @@ background_color = Color(0.01, 0.015, 0.03, 1)
 ambient_light_source = 2
 ambient_light_color = Color(0.25, 0.3, 0.42, 1)
 ambient_light_energy = 0.35
-tonemap_mode = 2
+tonemap_mode = 3
+tonemap_exposure = 1.45
 ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 2.5
+ssil_enabled = true
 glow_enabled = true
 fog_enabled = true
 fog_light_color = Color(0.01, 0.015, 0.03, 1)
@@ -35,12 +59,15 @@ volumetric_fog_density = 0.025
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0odxb"]
 albedo_texture = ExtResource("2_ycdy4")
-roughness = 0.9
+roughness = 1.0
 normal_enabled = true
-normal_texture = ExtResource("3_w48qg")
+normal_texture = ExtResource("mat_planks_n")
 uv1_scale = Vector3(0.5, 0.5, 0.5)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 5
+roughness_texture = ExtResource("mat_planks_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_lswn8"]
 size = Vector3(8.4, 0.2, 6.4)
@@ -121,7 +148,17 @@ size = Vector3(0.2, 0.7, 1.6)
 size = Vector3(0.2, 0.7, 1.6)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_blkrb"]
-albedo_color = Color(0.1, 0.07, 0.05, 1)
+albedo_color = Color(0.110, 0.077, 0.055, 1)
+albedo_texture = ExtResource("mat_paint")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_paint_n")
+roughness = 1.0
+roughness_texture = ExtResource("mat_paint_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_abqjc"]
 size = Vector3(0.08, 1.5, 0.08)
@@ -130,7 +167,17 @@ size = Vector3(0.08, 1.5, 0.08)
 size = Vector3(0.08, 1.5, 0.08)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4w656"]
-albedo_color = Color(0.25, 0.15, 0.08, 1)
+albedo_color = Color(0.275, 0.165, 0.088, 1)
+albedo_texture = ExtResource("mat_paint")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_paint_n")
+roughness = 1.0
+roughness_texture = ExtResource("mat_paint_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_e71vb"]
 size = Vector3(2.4, 0.1, 0.9)
@@ -139,7 +186,17 @@ size = Vector3(2.4, 0.1, 0.9)
 size = Vector3(2.4, 0.1, 0.9)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_vke2r"]
-albedo_color = Color(0.3, 0.32, 0.34, 1)
+albedo_color = Color(0.330, 0.352, 0.374, 1)
+albedo_texture = ExtResource("mat_paint")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_paint_n")
+roughness = 1.0
+roughness_texture = ExtResource("mat_paint_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_uit24"]
 size = Vector3(0.25, 2.5, 1.65)
@@ -148,7 +205,17 @@ size = Vector3(0.25, 2.5, 1.65)
 size = Vector3(0.25, 2.5, 1.65)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rm4vd"]
-albedo_color = Color(0.3, 0.32, 0.34, 1)
+albedo_color = Color(0.330, 0.352, 0.374, 1)
+albedo_texture = ExtResource("mat_paint")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_paint_n")
+roughness = 1.0
+roughness_texture = ExtResource("mat_paint_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_pjyto"]
 size = Vector3(0.25, 2.5, 1.65)
@@ -158,10 +225,15 @@ size = Vector3(0.25, 2.5, 1.65)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1u8w0"]
 albedo_texture = ExtResource("4_yaehf")
-roughness = 0.9
+roughness = 1.0
 uv1_scale = Vector3(0.6, 0.6, 0.6)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_rust_n")
+roughness_texture = ExtResource("mat_rust_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_b17eg"]
 size = Vector3(4.9, 0.15, 7)
@@ -171,12 +243,15 @@ size = Vector3(4.9, 0.15, 7)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uatky"]
 albedo_texture = ExtResource("4_vivmo")
-roughness = 0.9
+roughness = 1.0
 normal_enabled = true
-normal_texture = ExtResource("5_2cqfq")
+normal_texture = ExtResource("mat_bark_n")
 uv1_scale = Vector3(0.5, 0.5, 0.5)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 5
+roughness_texture = ExtResource("mat_bark_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_rqtf5"]
 size = Vector3(0.3, 3.3, 0.3)
@@ -244,12 +319,15 @@ height = 1.7
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pjuso"]
 albedo_texture = ExtResource("6_yaehf")
-roughness = 0.9
+roughness = 1.0
 normal_enabled = true
-normal_texture = ExtResource("7_074og")
+normal_texture = ExtResource("mat_ground_n")
 uv1_scale = Vector3(0.35, 0.35, 0.35)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 5
+roughness_texture = ExtResource("mat_ground_r")
+roughness_texture_channel = 0
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_23xmf"]
 size = Vector2(300, 380)
@@ -257,7 +335,17 @@ size = Vector2(300, 380)
 [sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_swlj1"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wtu2d"]
-albedo_color = Color(0.3, 0.22, 0.05, 1)
+albedo_color = Color(0.330, 0.242, 0.055, 1)
+albedo_texture = ExtResource("mat_paint")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_paint_n")
+roughness = 1.0
+roughness_texture = ExtResource("mat_paint_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_58oct"]
 size = Vector3(1.6, 1.2, 0.9)
@@ -285,20 +373,30 @@ size = Vector3(265, 4, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_getpj"]
 albedo_texture = ExtResource("12_074og")
-roughness = 0.9
+roughness = 1.0
 uv1_scale = Vector3(0.3, 0.3, 0.3)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_asphalt_n")
+roughness_texture = ExtResource("mat_asphalt_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_ryguw"]
 size = Vector3(58, 0.01, 146)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d13ii"]
 albedo_texture = ExtResource("13_cegan")
-roughness = 0.9
+roughness = 1.0
 uv1_scale = Vector3(0.25, 0.25, 0.25)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_plaster_n")
+roughness_texture = ExtResource("mat_plaster_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_1u8w0"]
 size = Vector3(17, 6.8, 50)
@@ -318,6 +416,12 @@ albedo_texture = ExtResource("4_yaehf")
 uv1_scale = Vector3(0.5, 0.5, 0.5)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_rust_n")
+roughness = 1.0
+roughness_texture = ExtResource("mat_rust_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_seu75"]
 size = Vector3(17.4, 0.25, 50.4)
@@ -335,8 +439,17 @@ size = Vector3(2.8, 8, 0.8)
 size = Vector3(2.8, 8, 0.8)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_come4"]
-albedo_color = Color(0.1, 0.05, 0.04, 1)
-roughness = 0.9
+albedo_color = Color(0.110, 0.055, 0.044, 1)
+roughness = 1.0
+albedo_texture = ExtResource("mat_paint")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_paint_n")
+roughness_texture = ExtResource("mat_paint_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_4lmeg"]
 size = Vector3(2, 6.6, 0.05)
@@ -351,6 +464,7 @@ roughness = 0.9
 uv1_scale = Vector3(1.5, 1.5, 1.5)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 5
 
 [sub_resource type="BoxMesh" id="BoxMesh_d2t1y"]
 size = Vector3(2, 6.6, 0.02)
@@ -358,20 +472,30 @@ size = Vector3(2, 6.6, 0.02)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gngh3"]
 albedo_color = Color(0.6, 0.65, 0.7, 1)
 albedo_texture = ExtResource("16_ryguw")
-roughness = 0.9
+roughness = 1.0
 uv1_scale = Vector3(0.8, 0.8, 0.8)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_shutter_n")
+roughness_texture = ExtResource("mat_shutter_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_0n3wm"]
 size = Vector3(1.6, 2, 0.1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qnost"]
 albedo_texture = ExtResource("16_ryguw")
-roughness = 0.9
+roughness = 1.0
 uv1_scale = Vector3(0.8, 0.8, 0.8)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_shutter_n")
+roughness_texture = ExtResource("mat_shutter_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_wnkbs"]
 size = Vector3(1.3, 1.8, 0.1)
@@ -401,15 +525,33 @@ size = Vector3(1.3, 1.8, 0.1)
 size = Vector3(0.1, 1.9, 1.4)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pjyto"]
-albedo_color = Color(0.07, 0.09, 0.11, 1)
-roughness = 0.9
+albedo_color = Color(0.077, 0.099, 0.121, 1)
+roughness = 1.0
+albedo_texture = ExtResource("mat_paint")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_paint_n")
+roughness_texture = ExtResource("mat_paint_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_sm6fg"]
 size = Vector3(0.1, 0.9, 1.4)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b17eg"]
-albedo_color = Color(0.22, 0.34, 0.22, 1)
-roughness = 0.9
+albedo_color = Color(0.242, 0.374, 0.242, 1)
+roughness = 1.0
+albedo_texture = ExtResource("mat_paint")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_paint_n")
+roughness_texture = ExtResource("mat_paint_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_ntx8l"]
 size = Vector3(0.16, 6.8, 0.12)
@@ -519,17 +661,31 @@ size = Vector3(12, 5.2, 114)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ywjan"]
 albedo_color = Color(0.8, 0.8, 0.82, 1)
 albedo_texture = ExtResource("4_yaehf")
-roughness = 0.9
+roughness = 1.0
 uv1_scale = Vector3(0.8, 0.8, 0.8)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_rust_n")
+roughness_texture = ExtResource("mat_rust_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_m74q3"]
 size = Vector3(12.8, 0.35, 114.6)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tko6h"]
-albedo_color = Color(0.25, 0.26, 0.28, 1)
-roughness = 0.9
+albedo_color = Color(0.275, 0.286, 0.308, 1)
+roughness = 1.0
+albedo_texture = ExtResource("mat_paint")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_paint_n")
+roughness_texture = ExtResource("mat_paint_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_am8a1"]
 size = Vector3(12.9, 0.15, 0.3)
@@ -608,9 +764,14 @@ size = Vector3(18, 2.8, 0.35)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ldnlw"]
 albedo_texture = ExtResource("14_82xsv")
-roughness = 0.9
+roughness = 1.0
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_tiles_n")
+roughness_texture = ExtResource("mat_tiles_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_qe8ju"]
 size = Vector3(18.2, 0.2, 0.6)
@@ -627,10 +788,15 @@ size = Vector3(16.2, 0.2, 0.6)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xkvoa"]
 albedo_color = Color(0.6, 0.6, 0.58, 1)
 albedo_texture = ExtResource("13_cegan")
-roughness = 0.9
+roughness = 1.0
 uv1_scale = Vector3(0.6, 0.6, 0.6)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_plaster_n")
+roughness_texture = ExtResource("mat_plaster_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_t5kpo"]
 size = Vector3(0.4, 0.6, 46)
@@ -645,6 +811,7 @@ roughness = 0.9
 uv1_scale = Vector3(2, 2, 2)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 5
 
 [sub_resource type="BoxMesh" id="BoxMesh_37eu1"]
 size = Vector3(0.04, 1.3, 46)
@@ -703,10 +870,15 @@ size = Vector3(0.1, 1.4, 0.1)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_bil4k"]
 albedo_color = Color(1.5, 1.45, 1.4, 1)
 albedo_texture = ExtResource("12_074og")
-roughness = 0.9
+roughness = 1.0
 uv1_scale = Vector3(0.5, 0.5, 0.5)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_asphalt_n")
+roughness_texture = ExtResource("mat_asphalt_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_hnquj"]
 size = Vector3(1.6, 0.01, 170)
@@ -714,10 +886,15 @@ size = Vector3(1.6, 0.01, 170)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0h8y2"]
 albedo_color = Color(0.8, 0.8, 0.85, 1)
 albedo_texture = ExtResource("12_074og")
-roughness = 0.9
+roughness = 1.0
 uv1_scale = Vector3(0.3, 0.3, 0.3)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_asphalt_n")
+roughness_texture = ExtResource("mat_asphalt_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_nycv6"]
 size = Vector3(7, 0.01, 170)
@@ -728,10 +905,15 @@ size = Vector3(70, 0.01, 7)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_arf1h"]
 albedo_color = Color(0.85, 0.82, 0.65, 1)
 albedo_texture = ExtResource("13_cegan")
-roughness = 0.9
+roughness = 1.0
 uv1_scale = Vector3(0.4, 0.4, 0.4)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_plaster_n")
+roughness_texture = ExtResource("mat_plaster_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_s0om5"]
 size = Vector3(3, 2.4, 5)
@@ -742,17 +924,31 @@ size = Vector3(3, 2.4, 5)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4qxq8"]
 albedo_color = Color(0.55, 0.55, 0.55, 1)
 albedo_texture = ExtResource("4_yaehf")
-roughness = 0.9
+roughness = 1.0
 uv1_scale = Vector3(0.6, 0.6, 0.6)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_rust_n")
+roughness_texture = ExtResource("mat_rust_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_ryg4g"]
 size = Vector3(3.4, 0.18, 5.4)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oy6td"]
-albedo_color = Color(0.28, 0.3, 0.32, 1)
-roughness = 0.9
+albedo_color = Color(0.308, 0.330, 0.352, 1)
+roughness = 1.0
+albedo_texture = ExtResource("mat_paint")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_paint_n")
+roughness_texture = ExtResource("mat_paint_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_fe76k"]
 size = Vector3(1.1, 1.3, 1.6)
@@ -761,8 +957,17 @@ size = Vector3(1.1, 1.3, 1.6)
 size = Vector3(1.1, 1.3, 1.6)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oiuw5"]
-albedo_color = Color(0.04, 0.04, 0.04, 1)
-roughness = 0.9
+albedo_color = Color(0.044, 0.044, 0.044, 1)
+roughness = 1.0
+albedo_texture = ExtResource("mat_paint")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_paint_n")
+roughness_texture = ExtResource("mat_paint_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_mldrc"]
 size = Vector3(1.2, 0.22, 1.7)
@@ -774,8 +979,17 @@ size = Vector3(1.1, 1.3, 1.6)
 size = Vector3(1.1, 1.3, 1.6)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wghq8"]
-albedo_color = Color(0.75, 0.6, 0.05, 1)
-roughness = 0.9
+albedo_color = Color(0.825, 0.660, 0.055, 1)
+roughness = 1.0
+albedo_texture = ExtResource("mat_paint")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_paint_n")
+roughness_texture = ExtResource("mat_paint_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_k08w7"]
 size = Vector3(1.2, 0.22, 1.7)
@@ -787,15 +1001,33 @@ size = Vector3(1.1, 1.3, 1.6)
 size = Vector3(1.1, 1.3, 1.6)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lxb2r"]
-albedo_color = Color(0.05, 0.15, 0.6, 1)
-roughness = 0.9
+albedo_color = Color(0.055, 0.165, 0.660, 1)
+roughness = 1.0
+albedo_texture = ExtResource("mat_paint")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_paint_n")
+roughness_texture = ExtResource("mat_paint_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_ceu5l"]
 size = Vector3(1.2, 0.22, 1.7)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lv1ug"]
-albedo_color = Color(0.35, 0.36, 0.38, 1)
-roughness = 0.9
+albedo_color = Color(0.385, 0.396, 0.418, 1)
+roughness = 1.0
+albedo_texture = ExtResource("mat_paint")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_paint_n")
+roughness_texture = ExtResource("mat_paint_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_mofpq"]
 size = Vector3(0.18, 7, 0.18)
@@ -836,10 +1068,15 @@ size = Vector3(22, 6, 48)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_afgqn"]
 albedo_color = Color(0.45, 0.47, 0.52, 1)
 albedo_texture = ExtResource("4_yaehf")
-roughness = 0.9
+roughness = 1.0
 uv1_scale = Vector3(0.5, 0.5, 0.5)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_rust_n")
+roughness_texture = ExtResource("mat_rust_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_jvn2n"]
 size = Vector3(7, 0.3, 48.4)
@@ -847,10 +1084,15 @@ size = Vector3(7, 0.3, 48.4)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jegnu"]
 albedo_color = Color(0.75, 0.78, 0.85, 1)
 albedo_texture = ExtResource("4_yaehf")
-roughness = 0.9
+roughness = 1.0
 uv1_scale = Vector3(0.5, 0.5, 0.5)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_rust_n")
+roughness_texture = ExtResource("mat_rust_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_rx6mv"]
 size = Vector3(7, 0.35, 48.4)
@@ -858,10 +1100,15 @@ size = Vector3(7, 0.35, 48.4)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_31js7"]
 albedo_color = Color(1.1, 1.1, 1.1, 1)
 albedo_texture = ExtResource("13_cegan")
-roughness = 0.9
+roughness = 1.0
 uv1_scale = Vector3(0.5, 0.5, 0.5)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_plaster_n")
+roughness_texture = ExtResource("mat_plaster_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_0a4i0"]
 size = Vector3(8.4, 0.3, 48.4)
@@ -873,8 +1120,17 @@ size = Vector3(20, 5.2, 28)
 size = Vector3(20, 5.2, 28)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ft875"]
-albedo_color = Color(0.05, 0.09, 0.22, 1)
-roughness = 0.9
+albedo_color = Color(0.055, 0.099, 0.242, 1)
+roughness = 1.0
+albedo_texture = ExtResource("mat_paint")
+uv1_scale = Vector3(0.5, 0.5, 0.5)
+uv1_triplanar = true
+uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_paint_n")
+roughness_texture = ExtResource("mat_paint_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_6hmxt"]
 size = Vector3(2.2, 0.12, 26)
@@ -897,10 +1153,15 @@ size = Vector3(2.2, 0.12, 26)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_le5wj"]
 albedo_color = Color(0.9, 0.75, 0.65, 1)
 albedo_texture = ExtResource("13_cegan")
-roughness = 0.9
+roughness = 1.0
 uv1_scale = Vector3(0.4, 0.4, 0.4)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_plaster_n")
+roughness_texture = ExtResource("mat_plaster_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_2um21"]
 size = Vector3(20, 5.2, 22)
@@ -913,11 +1174,14 @@ size = Vector3(20.6, 0.4, 22.4)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yysqy"]
 albedo_texture = ExtResource("4_vivmo")
-roughness = 0.9
+roughness = 1.0
 normal_enabled = true
-normal_texture = ExtResource("5_2cqfq")
+normal_texture = ExtResource("mat_bark_n")
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 5
+roughness_texture = ExtResource("mat_bark_r")
+roughness_texture_channel = 0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_n5t1e"]
 transparency = 2
@@ -926,6 +1190,7 @@ alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("8_cegan")
 roughness = 0.9
+texture_filter = 5
 
 [sub_resource type="ArrayMesh" id="ArrayMesh_h6isl"]
 _surfaces = [{
@@ -1377,6 +1642,7 @@ alpha_antialiasing_mode = 0
 cull_mode = 2
 albedo_texture = ExtResource("9_82xsv")
 roughness = 0.9
+texture_filter = 5
 
 [sub_resource type="QuadMesh" id="QuadMesh_pb33p"]
 size = Vector2(0.7, 0.45)
@@ -1393,6 +1659,12 @@ albedo_color = Color(1.7, 1.45, 1.15, 1)
 albedo_texture = ExtResource("6_yaehf")
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 5
+normal_enabled = true
+normal_texture = ExtResource("mat_ground_n")
+roughness = 1.0
+roughness_texture = ExtResource("mat_ground_r")
+roughness_texture_channel = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_wat4s"]
 size = Vector3(2.4, 0.01, 42.047592)

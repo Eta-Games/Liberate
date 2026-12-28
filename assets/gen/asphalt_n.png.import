@@ -2,28 +2,29 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c8qa1tihrbrfg"
-path="res://.godot/imported/shutter.png-1bfe91e9fb7e3b74fc4d1c1974d5b504.ctex"
+uid="uid://6xa2ht8h03v4"
+path.s3tc="res://.godot/imported/asphalt_n.png-ee235b8aa8faae948b55786cb8d1aac9.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://assets/gen/shutter.png"
-dest_files=["res://.godot/imported/shutter.png-1bfe91e9fb7e3b74fc4d1c1974d5b504.ctex"]
+source_file="res://assets/gen/asphalt_n.png"
+dest_files=["res://.godot/imported/asphalt_n.png-ee235b8aa8faae948b55786cb8d1aac9.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=0
+compress/normal_map=1
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

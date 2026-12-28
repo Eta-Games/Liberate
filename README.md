@@ -7,4 +7,4 @@ Sopravvivi dalle 12 alle 6 nella casetta nel bosco. Apri `project.godot` con God
 - F: torcia. Puntata addosso a thisMen per due secondi lo scaccia
 - R: ricomincia a fine partita
 
-Il generatore è fuori, a destra in fondo. Suoni e texture in `assets/sfx` e `assets/gen` sono generati da script.
+Il generatore è fuori, a destra in fondo. Suoni e texture in `assets/sfx` e `assets/gen` sono generati da script. Le texture PBR 2048×2048 si rigenerano con `python3 tools/gen_textures.py`.

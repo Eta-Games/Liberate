@@ -2,20 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bgmajq7gh2pea"
-path="res://.godot/imported/plaster.png-e51d7a89a4bab7d6b94a0762f9b2622a.ctex"
+uid="uid://bvf7w8olaoojk"
+path.s3tc="res://.godot/imported/planks_r.jpg-e15a90141d5ea4f65da5c6d97689ebe9.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
-source_file="res://assets/gen/plaster.png"
-dest_files=["res://.godot/imported/plaster.png-e51d7a89a4bab7d6b94a0762f9b2622a.ctex"]
+source_file="res://assets/gen/planks_r.jpg"
+dest_files=["res://.godot/imported/planks_r.jpg-e15a90141d5ea4f65da5c6d97689ebe9.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -23,7 +24,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""
