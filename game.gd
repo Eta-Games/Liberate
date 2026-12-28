@@ -32,6 +32,8 @@ var sounds := {}
 var tip := Label.new()
 var step_wait := 0.0
 var beat := 0.0
+var glitch := 0.0
+var cam_base: Array[float] = []
 
 # la mappa è salvata in main.tscn: qui ci sono solo le regole del gioco
 @onready var player: CharacterBody3D = $Player
@@ -45,13 +47,15 @@ var beat := 0.0
 func _ready():
 	foes = [make_foe(8.0), make_foe(30.0)]
 	build_ui()
+	for c in cams:
+		cam_base.append(c.rotation.y)
 	camera.make_current()
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	for sound in find_children("Suono", "AudioStreamPlayer3D", true, false):
 		sound.stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
 		sound.stream.loop_end = int(sound.stream.get_length() * sound.stream.mix_rate)
 		sound.play()
-	for n in ["ambient", "step", "door", "click", "static", "heart", "scream", "knock"]:
+	for n in ["ambient", "step", "step_wood", "door", "click", "switch", "static", "heart", "scream", "knock"]:
 		var p := AudioStreamPlayer.new()
 		p.stream = stream(n, n in ["ambient", "static"])
 		add_child(p)
@@ -104,15 +108,8 @@ func reset_foe(foe: Dictionary, delay: float):
 func build_ui():
 	var layer := CanvasLayer.new()
 	add_child(layer)
-	var shader := Shader.new()
-	shader.code = """shader_type canvas_item;
-void fragment() {
-	float n = fract(sin(dot(floor(FRAGCOORD.xy / 3.0) + floor(TIME * 20.0), vec2(12.9898, 78.233))) * 43758.5453);
-	float line = step(0.5, fract(FRAGCOORD.y / 4.0));
-	COLOR = vec4(vec3(n * 0.6, n, n * 0.6), 0.07 + line * 0.05);
-}"""
 	var fx := ShaderMaterial.new()
-	fx.shader = shader
+	fx.shader = preload("res://crt.gdshader")
 	static_fx.material = fx
 	static_fx.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	static_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -128,7 +125,11 @@ void fragment() {
 	layer.add_child(center)
 
 func set_watching(value: bool):
+	var was := watching
 	_base_set_watching(value)
+	if sounds and (watching or was):
+		sounds.switch.play()
+		glitch = 1.0 if watching else 0.0
 	env.volumetric_fog_density = 0.008 if watching else 0.025
 	if sounds:
 		sounds.static.playing = watching
@@ -283,8 +284,9 @@ func _physics_process(delta):
 	step_wait -= delta
 	if move != Vector2.ZERO and step_wait <= 0:
 		step_wait = 0.3 if run else 0.5
-		sounds.step.pitch_scale = randf_range(0.8, 1.2)
-		sounds.step.play()
+		var step_sound: AudioStreamPlayer = sounds.step if outside() else sounds.step_wood
+		step_sound.pitch_scale = randf_range(0.88, 1.12)
+		step_sound.play()
 
 func _base_update_foe(foe: Dictionary, delta: float):
 	var route: Array = ROUTES[foe.route]
@@ -333,10 +335,19 @@ func jumpscare(foe: Dictionary):
 	tip.text = ""
 	sounds.scream.play()
 
+func update_cams(delta: float):
+	# le telecamere oscillano lentamente, ognuna con la sua fase
+	var now := Time.get_ticks_msec() / 1000.0
+	for i in cams.size():
+		cams[i].rotation.y = cam_base[i] + sin(now * 0.35 + i * 1.7) * 0.3
+	glitch = maxf(glitch - delta * 3.5, 0.0)
+	static_fx.material.set_shader_parameter("glitch", glitch)
+
 func _process(delta):
 	if over:
 		return
 	time += delta
+	update_cams(delta)
 	if time >= HOUR * 6:
 		over = true
 		set_watching(false)
@@ -372,7 +383,8 @@ func _process(delta):
 	var hour := int(time / HOUR)
 	hud.text = "%d:00    Energia %d%%    Consumo %s" % [12 if hour == 0 else hour, ceili(power), "|".repeat(use)]
 	if watching:
-		hud.text += "\nCAM %d - %s" % [cam_index + 1, CAMS[cam_index][0]]
+		var clock := int(time / HOUR * 3600)
+		hud.text += "\n%s REC   CAM %d - %s   %02d:%02d:%02d" % ["●" if int(time * 2) % 2 == 0 else "  ", cam_index + 1, CAMS[cam_index][0], (clock / 3600) if clock >= 3600 else 12, clock / 60 % 60, clock % 60]
 		tip.text = "[1-6] cambia   [E] esci"
 	else:
 		var hints := {"pc": "[E] telecamere", "porta_sx": "[E] porta", "porta_dx": "[E] porta", "gen": "Tieni [E] per ricaricare"}
