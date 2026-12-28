@@ -155,6 +155,13 @@ func update_foe(foe: Dictionary, delta: float):
 		if away < 1.1:
 			jumpscare(foe)
 		return
+	# lontano dalla baracca thisMen compare nei dintorni, mai troppo vicino, e arriva a piedi
+	if flat.length() > 32:
+		if away > 25 and randf() < delta * 0.2:
+			node.position = flat + Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU) * randf_range(14, 18)
+		node.position = node.position.move_toward(flat, 1.6 * delta)
+		node.rotation.y = atan2(flat.x - node.position.x, flat.z - node.position.z)
+		return
 	var route: Array = ROUTES[foe.route]
 	if foe.step == route.size() - 1:
 		if outside():
