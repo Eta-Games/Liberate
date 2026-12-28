@@ -27,40 +27,41 @@ var photos := VBoxContainer.new()
 var suspects := Label.new()
 var note := LineEdit.new()
 var wiring := ""
+const MENU_WIDTH := 340.0
+const SURFACE := Vector2(1.76, 1.16)   # sughero visibile, in metri
+var menu := PanelContainer.new()
 var next_id := 0
 var mirror := Node3D.new()   # quello che si vede appeso sulla bacheca vera
 var cork := cork_texture()
 
 func _ready():
 	layer = 2
-	var back := ColorRect.new()
-	back.color = Color(0.06, 0.05, 0.06, 0.96)
-	back.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(back)
-	var columns := HBoxContainer.new()
-	columns.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
-	back.add_child(columns)
-
-	var surface := StyleBoxTexture.new()
-	surface.texture = cork
-	surface.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
-	surface.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
-	area.add_theme_stylebox_override("panel", surface)
-	area.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# niente schermo pieno: l'area sta esattamente sopra la bacheca vera, il menu a destra
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
+	area.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	area.clip_contents = true
 	area.set_drag_forwarding(Callable(), can_drop, drop.bind(area))
 	area.gui_input.connect(click_wire)
-	columns.add_child(area)
+	root.add_child(area)
 	wires.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	wires.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	wires.z_index = 1
 	wires.draw.connect(draw_wires)
 	area.add_child(wires)
 
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.07, 0.05, 0.045, 0.93)
+	style.border_color = Color("8a603c")
+	style.border_width_left = 3
+	style.set_content_margin_all(14)
+	menu.add_theme_stylebox_override("panel", style)
+	root.add_child(menu)
 	var side := VBoxContainer.new()
-	side.custom_minimum_size.x = 320
-	columns.add_child(side)
-	text(side, "[Esc] chiudi    [TAB] taccuino")
+	menu.add_child(side)
+	text(side, "[E] o [Esc] chiudi    [TAB] taccuino").autowrap_mode = TextServer.AUTOWRAP_OFF
 	var tabs := TabContainer.new()
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	side.add_child(tabs)
@@ -81,7 +82,7 @@ func _ready():
 			pin({"kind": "note", "title": t.strip_edges()}, random_spot())
 			note.clear())
 	side.add_child(note)
-	text(side, "COSA POTREBBE ESSERE")
+	text(side, "COSA POTREBBE ESSERE").autowrap_mode = TextServer.AUTOWRAP_OFF
 	side.add_child(suspects)
 	update_suspects()
 	hide()
@@ -335,20 +336,45 @@ func build_wall() -> Node3D:
 	wall.add_child(mirror)
 	return wall
 
-# ricopia sulla bacheca vera le schede e i fili del tabellone
+# il tabellone si sovrappone al rettangolo che la bacheca occupa sullo schermo
+func open(rect: Rect2):
+	if area.size.x > 0 and area.size.y > 0:
+		for id in cards:
+			cards[id].node.position *= rect.size / area.size
+	area.position = rect.position
+	area.size = rect.size
+	mirror.hide()
+	show()
+	wires.queue_redraw()
+	# ancorato in altezza, entra scorrendo da destra
+	menu.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+	menu.offset_left = 0
+	menu.offset_right = MENU_WIDTH
+	var slide := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC)
+	slide.tween_property(menu, "offset_left", -MENU_WIDTH, 0.25)
+	slide.tween_property(menu, "offset_right", 0.0, 0.25)
+
+func close():
+	wiring = ""
+	hide()
+	update_wall()
+	mirror.show()
+
+# punto del tabellone 2D -> punto sulla bacheca vera
+func on_wall(at: Vector2) -> Vector2:
+	return (at / area.size.max(Vector2.ONE) - Vector2(0.5, 0.5)) * Vector2(SURFACE.x, -SURFACE.y)
+
+# ricopia sulla bacheca vera le schede e i fili, nello stesso punto e della stessa misura
 func update_wall():
 	for child in mirror.get_children():
 		child.queue_free()
-	var spots := {}
 	for id in cards:
 		var card: Control = cards[id].node
-		var at := (card.position + card.size / 2) / area.size.max(Vector2.ONE)
-		var spot := Vector2(lerpf(-0.68, 0.68, at.x), lerpf(0.22, -0.45, at.y))
-		spots[id] = spot
 		var picture: Texture2D = null
 		for child in card.find_children("*", "TextureRect", true, false):
 			picture = child.texture
 		var color := Color("9fb8c6") if cards[id].kind == "sign" else Color("e3d2ac")
-		paper(mirror, spot, Vector2(0.34, 0.22), color, cards[id].title, 0.0, picture)
+		var size := card.size / area.size.max(Vector2.ONE) * SURFACE
+		paper(mirror, on_wall(card.position + card.size / 2), size, color, cards[id].title, 0.0, picture)
 	for l in links:
-		thread(mirror, spots[l.a] + Vector2(0, 0.085), spots[l.b] + Vector2(0, 0.085), COLORS[l.rel])
+		thread(mirror, on_wall(pin_point(l.a, true)), on_wall(pin_point(l.b, false)), COLORS[l.rel])

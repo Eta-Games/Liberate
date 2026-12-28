@@ -68,7 +68,7 @@ size = Vector3(1.500545, 0.6, 1.6710333)
 [node name="Props" type="Node3D" unique_id=644850020]
 
 [node name="wooden_bookshelf_worn" type="Node3D" parent="." unique_id=709315187]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -1.9, 0, 2.75)
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, -2.6, 0, 2.75)
 
 [node name="wooden_bookshelf_worn2" type="Node3D" parent="wooden_bookshelf_worn" unique_id=1647953752 instance=ExtResource("1_lygkg")]
 transform = Transform3D(0.9692543, 0, 0, 0, 0.9692543, 0, 0, 0, 0.9692543, 0, 5.777206e-08, 0)

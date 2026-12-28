@@ -19,7 +19,9 @@ var torch_before := false
 var last_position := Vector3.ZERO
 var board := preload("res://board.gd").new()
 var notebook := preload("res://notebook.gd").new()
-const BOARD_AT := Vector3(-3.97, 1.65, 2.05)
+const BOARD_AT := Vector3(0, 1.65, 2.97)   # parete di fondo
+var wall: Node3D
+var torch_at_board := false
 var photo_count := 0
 var shooting := false
 var hud := Label.new()
@@ -57,9 +59,9 @@ func _ready():
 	smoke_texture = make_smoke_texture()
 	add_child(board)
 	add_child(notebook)
-	var wall: Node3D = board.build_wall()
+	wall = board.build_wall()
 	wall.position = BOARD_AT
-	wall.rotation.y = PI / 2
+	wall.rotation.y = PI
 	add_child(wall)
 	build_ui()
 	body.player = player
@@ -263,7 +265,7 @@ func _base_set_watching(value: bool):
 
 func spot() -> String:
 	var p := player.position * Vector3(1, 0, 1)
-	if p.x < -2.4 and p.x > -4.0 and p.z > 1.1 and p.z < 3.0:
+	if absf(p.x - BOARD_AT.x) < 1.2 and p.z > 1.6 and p.z < 3.0:
 		return "board"
 	for id in closed:
 		if p.distance_to(Vector3(4.1 * DOOR_SIDE[id], 0, 0)) < 1.6:
@@ -306,20 +308,46 @@ func toggle_notebook():
 	free_mouse(notebook.visible or board.visible)
 
 func toggle_board():
-	board.visible = not board.visible
-	board.wiring = ""
-	if not board.visible:
-		board.update_wall()
-	free_mouse(board.visible)
+	if board.visible:
+		close_board()
+	else:
+		use_board()
+
+func close_board():
+	board.close()
+	body.show()
+	torch.visible = torch_at_board and power > 0
+	create_tween().set_trans(Tween.TRANS_SINE).tween_property(camera, "h_offset", 0.0, 0.3)
+	free_mouse(notebook.visible)
 
 func free_mouse(value: bool):
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value else Input.MOUSE_MODE_CAPTURED
 
-# ci si mette davanti alla bacheca e poi la si usa
+# ci si avvicina, la visuale si sposta lasciando la bacheca a sinistra e compare il menu
 func use_board():
-	await walk_to(Vector3(-2.75, player.position.y, BOARD_AT.z), PI / 2, 0.6)
-	if not over:
-		toggle_board()
+	var screen := get_viewport().get_visible_rect().size
+	var half_view := tan(deg_to_rad(camera.fov / 2))
+	# pixel per metro: la bacheca deve stare nello spazio a sinistra del menu
+	var scale_px := minf(screen.y / (2.1 * half_view), (screen.x - board.MENU_WIDTH - 20) / 1.95)
+	var distance := screen.y / (2 * half_view * scale_px)
+	torch_at_board = torch.visible
+	torch.visible = false
+	body.hide()
+	await walk_to(Vector3(BOARD_AT.x, player.position.y, BOARD_AT.z - 0.02 - distance), PI, 0.8)
+	if over:
+		return
+	auto_walk = true
+	var tween := create_tween().set_trans(Tween.TRANS_SINE)
+	tween.tween_property(camera, "h_offset", board.MENU_WIDTH / 2 / scale_px, 0.4)
+	await tween.finished
+	auto_walk = false
+	if over:
+		return
+	var half: Vector2 = board.SURFACE / 2
+	var from := camera.unproject_position(wall.to_global(Vector3(-half.x, half.y, 0.02)))
+	var to := camera.unproject_position(wall.to_global(Vector3(half.x, -half.y, 0.02)))
+	board.open(Rect2(from, to - from))
+	free_mouse(true)
 
 # foto-prova: quello che vedi, senza scritte, finisce tra le foto del tabellone
 func take_photo():
@@ -426,7 +454,8 @@ func _process(delta):
 	if time >= HOUR * 6:
 		over = true
 		set_watching(false)
-		board.hide()
+		if board.visible:
+			close_board()
 		notebook.hide()
 		center.text = "6:00\nSei sopravvissuto\n[R] rigioca"
 		return
@@ -457,7 +486,9 @@ func _process(delta):
 		tip.text = hints.get(at, "WASD muovi   Shift corri   F torcia   C foto   TAB taccuino")
 		if closed.has(at) and outside():
 			tip.text = "[E] apri la porta" if closed[at] else ""
-		if peeking != "":
+		if board.visible:
+			tip.text = ""
+		elif peeking != "":
 			tip.text = "[E] esci   [Q] torna dentro"
 		elif auto_walk:
 			tip.text = ""

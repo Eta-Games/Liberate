@@ -8,7 +8,7 @@ Sopravvivi dalle 12 alle 6 nella casetta nel bosco. Apri `project.godot` con God
 - F: torcia
 - C: scatta una foto-prova
 - TAB: taccuino delle entità, ovunque (A/D per sfogliare)
-- E davanti alla bacheca sulla parete sinistra: tabellone prove (Esc chiude). Trascina indizi e foto, collega le schede dal pallino, clic sul filo per C’È / NON C’È / togli
+- E davanti alla bacheca sulla parete di fondo: ci si avvicina e compare il menu delle prove a destra (E o Esc chiude). Trascina indizi e foto, collega le schede dal pallino, clic sul filo per C’È / NON C’È / togli
 - R: ricomincia a fine partita
 
 I suoni si rigenerano con `python3 tools/gen_sfx.py`.
