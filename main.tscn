@@ -1674,6 +1674,55 @@ size = Vector3(2.4, 0.01, 42.047592)
 [sub_resource type="BoxMesh" id="BoxMesh_ywjan"]
 size = Vector3(2.4, 0.01, 48.373547)
 
+[sub_resource type="StandardMaterial3D" id="door_wood"]
+albedo_color = Color(0.95, 0.82, 0.68, 1)
+albedo_texture = ExtResource("2_ycdy4")
+normal_enabled = true
+normal_texture = ExtResource("mat_planks_n")
+roughness_texture = ExtResource("mat_planks_r")
+uv1_scale = Vector3(0.62, 0.62, 0.62)
+uv1_triplanar = true
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="door_brace"]
+albedo_color = Color(0.62, 0.5, 0.4, 1)
+albedo_texture = ExtResource("2_ycdy4")
+normal_enabled = true
+normal_texture = ExtResource("mat_planks_n")
+roughness_texture = ExtResource("mat_planks_r")
+uv1_scale = Vector3(0.9, 0.9, 0.9)
+uv1_triplanar = true
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="door_iron"]
+albedo_color = Color(0.09, 0.085, 0.08, 1)
+metallic = 0.8
+roughness = 0.45
+
+[sub_resource type="BoxMesh" id="door_rail"]
+material = SubResource("door_brace")
+size = Vector3(0.06, 0.2, 1.55)
+
+[sub_resource type="BoxMesh" id="door_diag"]
+material = SubResource("door_brace")
+size = Vector3(0.05, 2.0, 0.16)
+
+[sub_resource type="BoxMesh" id="door_hinge"]
+material = SubResource("door_iron")
+size = Vector3(0.02, 0.09, 0.6)
+
+[sub_resource type="BoxMesh" id="door_plate"]
+material = SubResource("door_iron")
+size = Vector3(0.02, 0.26, 0.09)
+
+[sub_resource type="BoxMesh" id="door_knob"]
+material = SubResource("door_iron")
+size = Vector3(0.07, 0.05, 0.16)
+
+[sub_resource type="BoxMesh" id="door_nail"]
+material = SubResource("door_iron")
+size = Vector3(0.02, 0.04, 0.04)
+
 [node name="Main" type="Node3D" unique_id=1469473751]
 script = ExtResource("1_dg77c")
 
@@ -1839,8 +1888,8 @@ shape = SubResource("BoxShape3D_rnkwl")
 
 [node name="PortaSx" type="MeshInstance3D" parent="." unique_id=1739499779]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 3.7, 0)
-material_override = SubResource("StandardMaterial3D_vke2r")
 mesh = SubResource("BoxMesh_uit24")
+material_override = SubResource("door_wood")
 
 [node name="@StaticBody3D@51" type="StaticBody3D" parent="PortaSx" unique_id=304785800]
 
@@ -1849,8 +1898,8 @@ shape = SubResource("BoxShape3D_ruth0")
 
 [node name="PortaDx" type="MeshInstance3D" parent="." unique_id=1945362829]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 3.7, 0)
-material_override = SubResource("StandardMaterial3D_rm4vd")
 mesh = SubResource("BoxMesh_pjyto")
+material_override = SubResource("door_wood")
 
 [node name="@StaticBody3D@54" type="StaticBody3D" parent="PortaDx" unique_id=370968888]
 
@@ -14507,3 +14556,243 @@ material_override = SubResource("StandardMaterial3D_h6isl")
 mesh = SubResource("BoxMesh_ywjan")
 
 [node name="Props" parent="." instance=ExtResource("props")]
+
+[node name="Rail1" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.155, -0.9, 0)
+mesh = SubResource("door_rail")
+
+[node name="Rail2" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.155, 0.9, 0)
+mesh = SubResource("door_rail")
+
+[node name="Diag3" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 0.7900, -0.6131, 0, 0.6131, 0.7900, -0.15, 0, 0)
+mesh = SubResource("door_diag")
+
+[node name="Hinge4" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.19, -0.9, -0.47)
+mesh = SubResource("door_hinge")
+
+[node name="Nail5" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.2, -0.9, -0.68)
+mesh = SubResource("door_nail")
+
+[node name="Nail6" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.2, -0.9, -0.4)
+mesh = SubResource("door_nail")
+
+[node name="Nail7" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.2, -0.9, 0.2)
+mesh = SubResource("door_nail")
+
+[node name="Nail8" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.2, -0.9, 0.66)
+mesh = SubResource("door_nail")
+
+[node name="Hinge9" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.19, 0.9, -0.47)
+mesh = SubResource("door_hinge")
+
+[node name="Nail10" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.2, 0.9, -0.68)
+mesh = SubResource("door_nail")
+
+[node name="Nail11" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.2, 0.9, -0.4)
+mesh = SubResource("door_nail")
+
+[node name="Nail12" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.2, 0.9, 0.2)
+mesh = SubResource("door_nail")
+
+[node name="Nail13" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.2, 0.9, 0.66)
+mesh = SubResource("door_nail")
+
+[node name="Plate14" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.14, 0.0, 0.62)
+mesh = SubResource("door_plate")
+
+[node name="Knob15" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.18, 0.02, 0.62)
+mesh = SubResource("door_knob")
+
+[node name="Rail16" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.155, -0.9, 0)
+mesh = SubResource("door_rail")
+
+[node name="Rail17" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.155, 0.9, 0)
+mesh = SubResource("door_rail")
+
+[node name="Diag18" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 0.7900, -0.6131, 0, 0.6131, 0.7900, 0.15, 0, 0)
+mesh = SubResource("door_diag")
+
+[node name="Hinge19" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.19, -0.9, -0.47)
+mesh = SubResource("door_hinge")
+
+[node name="Nail20" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.2, -0.9, -0.68)
+mesh = SubResource("door_nail")
+
+[node name="Nail21" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.2, -0.9, -0.4)
+mesh = SubResource("door_nail")
+
+[node name="Nail22" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.2, -0.9, 0.2)
+mesh = SubResource("door_nail")
+
+[node name="Nail23" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.2, -0.9, 0.66)
+mesh = SubResource("door_nail")
+
+[node name="Hinge24" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.19, 0.9, -0.47)
+mesh = SubResource("door_hinge")
+
+[node name="Nail25" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.2, 0.9, -0.68)
+mesh = SubResource("door_nail")
+
+[node name="Nail26" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.2, 0.9, -0.4)
+mesh = SubResource("door_nail")
+
+[node name="Nail27" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.2, 0.9, 0.2)
+mesh = SubResource("door_nail")
+
+[node name="Nail28" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.2, 0.9, 0.66)
+mesh = SubResource("door_nail")
+
+[node name="Plate29" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.14, 0.0, 0.62)
+mesh = SubResource("door_plate")
+
+[node name="Knob30" type="MeshInstance3D" parent="PortaSx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.18, 0.02, 0.62)
+mesh = SubResource("door_knob")
+
+[node name="Rail1" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.155, -0.9, 0)
+mesh = SubResource("door_rail")
+
+[node name="Rail2" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.155, 0.9, 0)
+mesh = SubResource("door_rail")
+
+[node name="Diag3" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 0.7900, -0.6131, 0, 0.6131, 0.7900, -0.15, 0, 0)
+mesh = SubResource("door_diag")
+
+[node name="Hinge4" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.19, -0.9, -0.47)
+mesh = SubResource("door_hinge")
+
+[node name="Nail5" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.2, -0.9, -0.68)
+mesh = SubResource("door_nail")
+
+[node name="Nail6" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.2, -0.9, -0.4)
+mesh = SubResource("door_nail")
+
+[node name="Nail7" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.2, -0.9, 0.2)
+mesh = SubResource("door_nail")
+
+[node name="Nail8" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.2, -0.9, 0.66)
+mesh = SubResource("door_nail")
+
+[node name="Hinge9" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.19, 0.9, -0.47)
+mesh = SubResource("door_hinge")
+
+[node name="Nail10" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.2, 0.9, -0.68)
+mesh = SubResource("door_nail")
+
+[node name="Nail11" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.2, 0.9, -0.4)
+mesh = SubResource("door_nail")
+
+[node name="Nail12" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.2, 0.9, 0.2)
+mesh = SubResource("door_nail")
+
+[node name="Nail13" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.2, 0.9, 0.66)
+mesh = SubResource("door_nail")
+
+[node name="Plate14" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.14, 0.0, 0.62)
+mesh = SubResource("door_plate")
+
+[node name="Knob15" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, -0.18, 0.02, 0.62)
+mesh = SubResource("door_knob")
+
+[node name="Rail16" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.155, -0.9, 0)
+mesh = SubResource("door_rail")
+
+[node name="Rail17" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.155, 0.9, 0)
+mesh = SubResource("door_rail")
+
+[node name="Diag18" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 0.7900, -0.6131, 0, 0.6131, 0.7900, 0.15, 0, 0)
+mesh = SubResource("door_diag")
+
+[node name="Hinge19" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.19, -0.9, -0.47)
+mesh = SubResource("door_hinge")
+
+[node name="Nail20" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.2, -0.9, -0.68)
+mesh = SubResource("door_nail")
+
+[node name="Nail21" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.2, -0.9, -0.4)
+mesh = SubResource("door_nail")
+
+[node name="Nail22" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.2, -0.9, 0.2)
+mesh = SubResource("door_nail")
+
+[node name="Nail23" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.2, -0.9, 0.66)
+mesh = SubResource("door_nail")
+
+[node name="Hinge24" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.19, 0.9, -0.47)
+mesh = SubResource("door_hinge")
+
+[node name="Nail25" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.2, 0.9, -0.68)
+mesh = SubResource("door_nail")
+
+[node name="Nail26" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.2, 0.9, -0.4)
+mesh = SubResource("door_nail")
+
+[node name="Nail27" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.2, 0.9, 0.2)
+mesh = SubResource("door_nail")
+
+[node name="Nail28" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.2, 0.9, 0.66)
+mesh = SubResource("door_nail")
+
+[node name="Plate29" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.14, 0.0, 0.62)
+mesh = SubResource("door_plate")
+
+[node name="Knob30" type="MeshInstance3D" parent="PortaDx"]
+transform = Transform3D(1, 0, 0, 0, 1.0000, -0.0000, 0, 0.0000, 1.0000, 0.18, 0.02, 0.62)
+mesh = SubResource("door_knob")
