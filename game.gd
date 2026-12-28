@@ -18,6 +18,8 @@ var peek_yaw := 0.0
 var torch_before := false
 var last_position := Vector3.ZERO
 var board := preload("res://board.gd").new()
+var notebook := preload("res://notebook.gd").new()
+const BOARD_AT := Vector3(-3.97, 1.65, 2.05)
 var photo_count := 0
 var shooting := false
 var hud := Label.new()
@@ -54,6 +56,11 @@ func _ready():
 		make_hinge(id)
 	smoke_texture = make_smoke_texture()
 	add_child(board)
+	add_child(notebook)
+	var wall: Node3D = board.build_wall()
+	wall.position = BOARD_AT
+	wall.rotation.y = PI / 2
+	add_child(wall)
 	build_ui()
 	body.player = player
 	body.torch = torch
@@ -256,6 +263,8 @@ func _base_set_watching(value: bool):
 
 func spot() -> String:
 	var p := player.position * Vector3(1, 0, 1)
+	if p.x < -2.4 and p.x > -4.0 and p.z > 1.1 and p.z < 3.0:
+		return "board"
 	for id in closed:
 		if p.distance_to(Vector3(4.1 * DOOR_SIDE[id], 0, 0)) < 1.6:
 			return id
@@ -266,18 +275,51 @@ func spot() -> String:
 func outside() -> bool:
 	return absf(player.position.x) > 4.2 or absf(player.position.z) > 3.2
 
+# TAB: il taccuino, l'unica cosa che si usa ovunque
 func _input(event):
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_TAB:
+	if not (event is InputEventKey and event.pressed and not event.echo):
+		return
+	var key: int = event.physical_keycode
+	if key == KEY_TAB:
 		if not over and not auto_walk:
-			toggle_board()
-		get_viewport().set_input_as_handled()
+			toggle_notebook()
+	elif notebook.visible:
+		if key == KEY_ESCAPE:
+			toggle_notebook()
+		elif key == KEY_A or key == KEY_LEFT:
+			notebook.turn(-1)
+		elif key == KEY_D or key == KEY_RIGHT:
+			notebook.turn(1)
+	elif board.visible and key == KEY_ESCAPE:
+		toggle_board()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+func toggle_notebook():
+	if notebook.visible:
+		notebook.hide()
+	else:
+		if watching:
+			set_watching(false)
+		notebook.open()
+	free_mouse(notebook.visible or board.visible)
 
 func toggle_board():
-	if watching:
-		set_watching(false)
 	board.visible = not board.visible
 	board.wiring = ""
-	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if board.visible else Input.MOUSE_MODE_CAPTURED
+	if not board.visible:
+		board.update_wall()
+	free_mouse(board.visible)
+
+func free_mouse(value: bool):
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value else Input.MOUSE_MODE_CAPTURED
+
+# ci si mette davanti alla bacheca e poi la si usa
+func use_board():
+	await walk_to(Vector3(-2.75, player.position.y, BOARD_AT.z), PI / 2, 0.6)
+	if not over:
+		toggle_board()
 
 # foto-prova: quello che vedi, senza scritte, finisce tra le foto del tabellone
 func take_photo():
@@ -297,7 +339,11 @@ func take_photo():
 		sounds.click.play()
 
 func _unhandled_input(event):
+	if notebook.visible:
+		return
 	if board.visible:
+		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
+			toggle_board()
 		return
 	if event is InputEventKey and event.pressed and not event.echo:
 		var key: int = event.physical_keycode
@@ -324,7 +370,9 @@ func _unhandled_input(event):
 			torch.visible = not torch.visible
 			sounds.click.play()
 		elif key == KEY_E:
-			if spot() == "pc":
+			if spot() == "board":
+				use_board()
+			elif spot() == "pc":
 				set_watching(true)
 			elif closed.has(spot()):
 				if not outside():
@@ -343,7 +391,7 @@ func _unhandled_input(event):
 
 func _physics_process(delta):
 	var move := Vector2.ZERO
-	if not watching and not over and not auto_walk and peeking == "" and not board.visible:
+	if not watching and not over and not auto_walk and peeking == "" and not board.visible and not notebook.visible:
 		move.x = float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A))
 		move.y = float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))
 	var run := Input.is_physical_key_pressed(KEY_SHIFT)
@@ -379,13 +427,14 @@ func _process(delta):
 		over = true
 		set_watching(false)
 		board.hide()
+		notebook.hide()
 		center.text = "6:00\nSei sopravvissuto\n[R] rigioca"
 		return
 	var use := 1
 	for on in [torch.visible, watching]:
 		use += int(on)
 	var at := spot()
-	var refuel := at == "gen" and not board.visible and Input.is_physical_key_pressed(KEY_E)
+	var refuel := at == "gen" and not board.visible and not notebook.visible and Input.is_physical_key_pressed(KEY_E)
 	if refuel:
 		power = minf(power + 7 * delta, 100)
 		lamp.visible = true
@@ -404,8 +453,8 @@ func _process(delta):
 		hud.text += "\n%s REC   CAM %d - %s   %02d:%02d:%02d" % ["●" if int(time * 2) % 2 == 0 else "  ", cam_index + 1, CAMS[cam_index][0], (clock / 3600) if clock >= 3600 else 12, clock / 60 % 60, clock % 60]
 		tip.text = ""
 	else:
-		var hints := {"pc": "[E] telecamere", "porta_sx": "[E] porta", "porta_dx": "[E] porta", "gen": "Tieni [E] per ricaricare"}
-		tip.text = hints.get(at, "WASD muovi   Shift corri   F torcia   C foto   TAB prove")
+		var hints := {"board": "[E] bacheca delle prove", "pc": "[E] telecamere", "porta_sx": "[E] porta", "porta_dx": "[E] porta", "gen": "Tieni [E] per ricaricare"}
+		tip.text = hints.get(at, "WASD muovi   Shift corri   F torcia   C foto   TAB taccuino")
 		if closed.has(at) and outside():
 			tip.text = "[E] apri la porta" if closed[at] else ""
 		if peeking != "":

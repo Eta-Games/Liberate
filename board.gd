@@ -28,6 +28,8 @@ var suspects := Label.new()
 var note := LineEdit.new()
 var wiring := ""
 var next_id := 0
+var mirror := Node3D.new()   # quello che si vede appeso sulla bacheca vera
+var cork := cork_texture()
 
 func _ready():
 	layer = 2
@@ -39,9 +41,11 @@ func _ready():
 	columns.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
 	back.add_child(columns)
 
-	var cork := StyleBoxFlat.new()
-	cork.bg_color = Color("382b26")
-	area.add_theme_stylebox_override("panel", cork)
+	var surface := StyleBoxTexture.new()
+	surface.texture = cork
+	surface.axis_stretch_horizontal = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	surface.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE
+	area.add_theme_stylebox_override("panel", surface)
 	area.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	area.clip_contents = true
 	area.set_drag_forwarding(Callable(), can_drop, drop.bind(area))
@@ -56,7 +60,7 @@ func _ready():
 	var side := VBoxContainer.new()
 	side.custom_minimum_size.x = 320
 	columns.add_child(side)
-	text(side, "[TAB] chiudi    [C] in gioco: foto-prova")
+	text(side, "[Esc] chiudi    [TAB] taccuino")
 	var tabs := TabContainer.new()
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	side.add_child(tabs)
@@ -258,3 +262,93 @@ func update_suspects():
 		var matched := yes.filter(func(s): return s in traits).size()
 		lines.append(("• " if possible else "✗ ") + entity + ("" if matched == 0 else "  (%d indizi)" % matched))
 	suspects.text = "\n".join(lines)
+
+func cork_texture() -> ImageTexture:
+	var noise := FastNoiseLite.new()
+	noise.frequency = 0.12
+	var image := Image.create_empty(256, 256, false, Image.FORMAT_RGBA8)
+	for y in 256:
+		for x in 256:
+			var n := noise.get_noise_2d(x, y)
+			image.set_pixel(x, y, Color("8a603c").lightened(maxf(n, 0) * 0.45).darkened(maxf(-n, 0) * 0.55))
+	image.generate_mipmaps()
+	return ImageTexture.create_from_image(image)
+
+func slab(parent: Node3D, size: Vector3, at: Vector3, color: Color, texture: Texture2D = null) -> MeshInstance3D:
+	var mesh := BoxMesh.new()
+	mesh.size = size
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.albedo_texture = texture
+	material.roughness = 0.95
+	if texture:
+		material.uv1_triplanar = true
+		material.uv1_scale = Vector3.ONE * 1.6
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.material_override = material
+	node.position = at
+	parent.add_child(node)
+	return node
+
+func paper(parent: Node3D, at: Vector2, size: Vector2, color: Color, title := "", tilt := 0.0, picture: Texture2D = null):
+	var sheet := slab(parent, Vector3(size.x, size.y, 0.006), Vector3(at.x, at.y, 0.03), color)
+	sheet.rotation.z = tilt
+	slab(sheet, Vector3(0.028, 0.028, 0.02), Vector3(0, size.y / 2 - 0.025, 0.012), Color("b3202c"))
+	if picture:
+		var photo := Sprite3D.new()
+		photo.texture = picture
+		photo.pixel_size = (size.x - 0.03) / picture.get_width()
+		photo.position = Vector3(0, -0.015, 0.006)
+		photo.shaded = true
+		sheet.add_child(photo)
+	elif title != "":
+		var label := Label3D.new()
+		label.text = title
+		label.font_size = 28
+		label.pixel_size = 0.001
+		label.width = size.x * 920
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.outline_size = 0
+		label.modulate = Color("241a14")
+		label.shaded = true
+		label.position.z = 0.006
+		sheet.add_child(label)
+
+func thread(parent: Node3D, a: Vector2, b: Vector2, color: Color):
+	var line := slab(parent, Vector3(a.distance_to(b), 0.008, 0.004), Vector3((a.x + b.x) / 2, (a.y + b.y) / 2, 0.045), color)
+	line.rotation.z = (b - a).angle()
+
+# bacheca appesa: sughero, cornice, carte di contorno e le schede fissate
+func build_wall() -> Node3D:
+	var wall := Node3D.new()
+	slab(wall, Vector3(1.8, 1.2, 0.04), Vector3.ZERO, Color.WHITE, cork)
+	for y in [-0.62, 0.62]:
+		slab(wall, Vector3(1.9, 0.07, 0.07), Vector3(0, y, 0.01), Color("3b2415"))
+	for x in [-0.92, 0.92]:
+		slab(wall, Vector3(0.07, 1.3, 0.07), Vector3(x, 0, 0.01), Color("3b2415"))
+	paper(wall, Vector2(0, 0.46), Vector2(0.5, 0.14), Color("e8dcc0"), "INDAGINE")
+	paper(wall, Vector2(-0.64, 0.38), Vector2(0.3, 0.26), Color("d9c58f"), "", 0.09)
+	paper(wall, Vector2(0.62, 0.4), Vector2(0.34, 0.24), Color("cfc8ba"), "", -0.07)
+	thread(wall, Vector2(-0.64, 0.48), Vector2(0, 0.5), Color("a3242c"))
+	thread(wall, Vector2(0, 0.5), Vector2(0.62, 0.49), Color("a3242c"))
+	wall.add_child(mirror)
+	return wall
+
+# ricopia sulla bacheca vera le schede e i fili del tabellone
+func update_wall():
+	for child in mirror.get_children():
+		child.queue_free()
+	var spots := {}
+	for id in cards:
+		var card: Control = cards[id].node
+		var at := (card.position + card.size / 2) / area.size.max(Vector2.ONE)
+		var spot := Vector2(lerpf(-0.68, 0.68, at.x), lerpf(0.22, -0.45, at.y))
+		spots[id] = spot
+		var picture: Texture2D = null
+		for child in card.find_children("*", "TextureRect", true, false):
+			picture = child.texture
+		var color := Color("9fb8c6") if cards[id].kind == "sign" else Color("e3d2ac")
+		paper(mirror, spot, Vector2(0.34, 0.22), color, cards[id].title, 0.0, picture)
+	for l in links:
+		thread(mirror, spots[l.a] + Vector2(0, 0.085), spots[l.b] + Vector2(0, 0.085), COLORS[l.rel])
