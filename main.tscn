@@ -813,49 +813,6 @@ size = Vector3(0.18, 7, 0.18)
 [sub_resource type="BoxMesh" id="BoxMesh_oy6td"]
 size = Vector3(0.25, 0.15, 1.4)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fe76k"]
-albedo_color = Color(0.28, 0.3, 0.32, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="BoxMesh_p5pln"]
-size = Vector3(1.6, 1.3, 1.1)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_oiuw5"]
-size = Vector3(1.6, 1.3, 1.1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mldrc"]
-albedo_color = Color(0.04, 0.04, 0.04, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="BoxMesh_1tiwm"]
-size = Vector3(1.7, 0.22, 1.2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_xxpw2"]
-size = Vector3(1.6, 1.3, 1.1)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_wghq8"]
-size = Vector3(1.6, 1.3, 1.1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k08w7"]
-albedo_color = Color(0.75, 0.6, 0.05, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="BoxMesh_hp4ct"]
-size = Vector3(1.7, 0.22, 1.2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_suf1q"]
-size = Vector3(1.6, 1.3, 1.1)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_lxb2r"]
-size = Vector3(1.6, 1.3, 1.1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ceu5l"]
-albedo_color = Color(0.05, 0.15, 0.6, 1)
-roughness = 0.9
-
-[sub_resource type="BoxMesh" id="BoxMesh_lv1ug"]
-size = Vector3(1.7, 0.22, 1.2)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_mofpq"]
 size = Vector3(1, 4, 80)
 
@@ -867,6 +824,390 @@ size = Vector3(1, 4, 80)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_uor2d"]
 size = Vector3(92, 4, 1)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yaehf"]
+albedo_texture = ExtResource("13_cegan")
+roughness = 0.9
+uv1_scale = Vector3(0.25, 0.25, 0.25)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_074og"]
+size = Vector3(4, 7.2, 10)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cegan"]
+size = Vector3(4, 7.2, 10)
+
+[sub_resource type="BoxMesh" id="BoxMesh_82xsv"]
+size = Vector3(6, 6.8, 38)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_getpj"]
+size = Vector3(6, 6.8, 38)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ryguw"]
+albedo_color = Color(0.55, 0.55, 0.55, 1)
+albedo_texture = ExtResource("14_82xsv")
+roughness = 0.9
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_d13ii"]
+size = Vector3(6.6, 0.18, 38.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1u8w0"]
+size = Vector3(6, 5.8, 12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0odxb"]
+size = Vector3(6, 5.8, 12)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a6jrf"]
+albedo_texture = ExtResource("16_ryguw")
+roughness = 0.9
+uv1_scale = Vector3(0.8, 0.8, 0.8)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_seu75"]
+size = Vector3(0.1, 1.9, 1.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_htxhm"]
+albedo_color = Color(0.07, 0.09, 0.11, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_facbu"]
+size = Vector3(0.1, 0.9, 1.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b1qrp"]
+albedo_color = Color(0.6, 0.6, 0.55, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_sn1fb"]
+size = Vector3(0.14, 0.9, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_inymm"]
+size = Vector3(0.1, 1.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0arob"]
+size = Vector3(0.1, 0.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_dij0e"]
+size = Vector3(0.14, 0.9, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wat4s"]
+size = Vector3(0.1, 1.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ywjan"]
+size = Vector3(0.1, 0.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tko6h"]
+size = Vector3(0.14, 0.9, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_htgcl"]
+size = Vector3(0.1, 1.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_f3y11"]
+size = Vector3(0.1, 0.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mnw77"]
+size = Vector3(0.14, 0.9, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_d5iia"]
+size = Vector3(0.1, 1.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_asu84"]
+size = Vector3(0.1, 0.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_off2o"]
+size = Vector3(0.14, 0.9, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1iygd"]
+size = Vector3(0.1, 1.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_g5xqc"]
+size = Vector3(0.1, 0.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7mmqq"]
+size = Vector3(0.14, 0.9, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3exxq"]
+size = Vector3(0.1, 1.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bmvma"]
+size = Vector3(0.1, 0.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_shlp4"]
+size = Vector3(0.14, 0.9, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_86lig"]
+size = Vector3(0.1, 1.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ldnlw"]
+size = Vector3(0.1, 0.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bnk2o"]
+size = Vector3(0.14, 0.9, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_oosfy"]
+size = Vector3(0.1, 1.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_t5kpo"]
+size = Vector3(0.1, 0.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_37eu1"]
+size = Vector3(0.14, 0.9, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bil4k"]
+size = Vector3(0.1, 1.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0h8y2"]
+size = Vector3(0.1, 0.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_x4ftd"]
+size = Vector3(0.14, 0.9, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s0om5"]
+size = Vector3(0.1, 1.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ryg4g"]
+size = Vector3(0.1, 0.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fe76k"]
+size = Vector3(0.14, 0.9, 0.07)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p5pln"]
+albedo_color = Color(0.22, 0.3, 0.18, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_oiuw5"]
+size = Vector3(0.16, 6.8, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mldrc"]
+size = Vector3(0.16, 6.8, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_1tiwm"]
+size = Vector3(0.16, 6.8, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xxpw2"]
+size = Vector3(0.16, 6.8, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wghq8"]
+size = Vector3(0.16, 6.8, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_k08w7"]
+size = Vector3(0.16, 6.8, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_hp4ct"]
+size = Vector3(0.1, 1.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_suf1q"]
+size = Vector3(0.1, 0.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lxb2r"]
+size = Vector3(0.14, 0.9, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ceu5l"]
+size = Vector3(0.1, 1.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lv1ug"]
+size = Vector3(0.1, 0.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mofpq"]
+size = Vector3(0.14, 0.9, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6kttw"]
+size = Vector3(0.1, 1.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_oqmj5"]
+size = Vector3(0.1, 0.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_uor2d"]
+size = Vector3(0.14, 0.9, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bdw5g"]
+size = Vector3(0.1, 1.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_j6smb"]
+size = Vector3(0.1, 0.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xp7cv"]
+size = Vector3(0.14, 0.9, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6ff2c"]
+size = Vector3(0.1, 1.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ly5pk"]
+size = Vector3(0.1, 0.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s0u5n"]
+size = Vector3(0.14, 0.9, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8lrju"]
+size = Vector3(0.1, 1.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5kegx"]
+size = Vector3(0.1, 0.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_afgqn"]
+size = Vector3(0.14, 0.9, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jvn2n"]
+size = Vector3(0.1, 1.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jegnu"]
+size = Vector3(0.1, 0.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rx6mv"]
+size = Vector3(0.14, 0.9, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_31js7"]
+size = Vector3(0.1, 1.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0a4i0"]
+size = Vector3(0.1, 0.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_i0xsp"]
+size = Vector3(0.14, 0.9, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kll2q"]
+size = Vector3(0.1, 1.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ft875"]
+size = Vector3(0.1, 0.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6hmxt"]
+size = Vector3(0.14, 0.9, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rhlye"]
+size = Vector3(0.1, 1.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pqvsh"]
+size = Vector3(0.1, 0.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3qj4k"]
+size = Vector3(0.14, 0.9, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mo8hc"]
+size = Vector3(0.1, 1.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gbg58"]
+size = Vector3(0.1, 0.9, 1.4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_le5wj"]
+size = Vector3(0.14, 0.9, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_2um21"]
+size = Vector3(0.16, 6.8, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ak6tq"]
+size = Vector3(0.16, 6.8, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_w7qqv"]
+size = Vector3(0.16, 6.8, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3gvdc"]
+size = Vector3(0.16, 6.8, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_h0sjo"]
+size = Vector3(0.16, 6.8, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_uqsbb"]
+size = Vector3(0.16, 6.8, 0.12)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gfi32"]
+albedo_color = Color(0.55, 0.52, 0.45, 1)
+albedo_texture = ExtResource("13_cegan")
+roughness = 0.9
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_12204"]
+size = Vector3(0.06, 0.9, 52)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_trkoe"]
+albedo_color = Color(0.85, 0.82, 0.65, 1)
+albedo_texture = ExtResource("13_cegan")
+roughness = 0.9
+uv1_scale = Vector3(0.4, 0.4, 0.4)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_bvlej"]
+size = Vector3(3, 2.4, 5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ycw8e"]
+size = Vector3(3, 2.4, 5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2gd4m"]
+albedo_color = Color(0.55, 0.55, 0.55, 1)
+albedo_texture = ExtResource("4_yaehf")
+roughness = 0.9
+uv1_scale = Vector3(0.6, 0.6, 0.6)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_61bol"]
+size = Vector3(3.4, 0.18, 5.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lix4w"]
+albedo_color = Color(0.02, 0.02, 0.02, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_kmrid"]
+size = Vector3(0.05, 0.8, 2.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c6fgv"]
+albedo_color = Color(0.85, 0.85, 0.9, 1)
+albedo_texture = ExtResource("12_074og")
+roughness = 0.9
+uv1_scale = Vector3(0.3, 0.3, 0.3)
+uv1_triplanar = true
+uv1_world_triplanar = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_fd6dt"]
+size = Vector3(6, 0.01, 62)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gttkg"]
+albedo_color = Color(0.28, 0.3, 0.32, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_hiwvf"]
+size = Vector3(1.1, 1.3, 1.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ed5de"]
+size = Vector3(1.1, 1.3, 1.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e31mi"]
+albedo_color = Color(0.04, 0.04, 0.04, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_mq14a"]
+size = Vector3(1.2, 0.22, 1.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_yf6j3"]
+size = Vector3(1.1, 1.3, 1.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_e4ynb"]
+size = Vector3(1.1, 1.3, 1.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a1n43"]
+albedo_color = Color(0.75, 0.6, 0.05, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_dfxmq"]
+size = Vector3(1.2, 0.22, 1.7)
+
+[sub_resource type="BoxMesh" id="BoxMesh_kcoi7"]
+size = Vector3(1.1, 1.3, 1.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rkju4"]
+size = Vector3(1.1, 1.3, 1.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_um25j"]
+albedo_color = Color(0.05, 0.15, 0.6, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_7dysq"]
+size = Vector3(1.2, 0.22, 1.7)
 
 [node name="Main" type="Node3D" unique_id=1469473751]
 script = ExtResource("1_dg77c")
@@ -1178,16 +1519,6 @@ shape = SubResource("WorldBoundaryShape3D_swlj1")
 
 [node name="Alberi" type="Node3D" parent="." unique_id=1026774201]
 
-[node name="Albero0" type="MeshInstance3D" parent="Alberi" unique_id=1430702174]
-transform = Transform3D(0.9688764, 0, 0.12635335, 0, 0.9770807, 0, -0.12635335, 0, 0.9688764, 29.39579, 0, -22.420849)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero0" unique_id=574467678]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero0/_StaticBody3D_91" unique_id=833838218]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero1" type="MeshInstance3D" parent="Alberi" unique_id=1691385253]
 transform = Transform3D(-0.70391375, 0, -1.091808, 0, 1.2990532, 0, 1.091808, 0, -0.70391375, -36.518044, 0, -18.351564)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -1196,16 +1527,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero1/_StaticBody3D_91" unique_id=805340312]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero2" type="MeshInstance3D" parent="Alberi" unique_id=1521224064]
-transform = Transform3D(0.54986864, 0, 1.1311984, 0, 1.2577621, 0, -1.1311984, 0, 0.54986864, 33.189262, 0, -1.8295097)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero2" unique_id=1495996674]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero2/_StaticBody3D_91" unique_id=671458850]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero3" type="MeshInstance3D" parent="Alberi" unique_id=1697431854]
@@ -1248,16 +1569,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero6/_StaticBody3D_91" unique_id=1228277541]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero7" type="MeshInstance3D" parent="Alberi" unique_id=761597080]
-transform = Transform3D(-0.9899678, 0, 0.82543004, 0, 1.2889419, 0, -0.82543004, 0, -0.9899678, 38.787277, 0, -25.52587)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero7" unique_id=888923742]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero7/_StaticBody3D_91" unique_id=1749069031]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero8" type="MeshInstance3D" parent="Alberi" unique_id=70417579]
 transform = Transform3D(-0.17089139, 0, -0.92171925, 0, 0.93742746, 0, 0.92171925, 0, -0.17089139, 42.752388, 0, -42.05262)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -1266,26 +1577,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero8/_StaticBody3D_91" unique_id=1459114764]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero9" type="MeshInstance3D" parent="Alberi" unique_id=615452367]
-transform = Transform3D(-0.44838706, 0, -1.0098971, 0, 1.104963, 0, 1.0098971, 0, -0.44838706, 28.334496, 0, -7.2522697)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero9" unique_id=1450385476]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero9/_StaticBody3D_91" unique_id=611441373]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero10" type="MeshInstance3D" parent="Alberi" unique_id=314772501]
-transform = Transform3D(0.50764763, 0, -0.9260947, 0, 1.0561049, 0, 0.9260947, 0, 0.50764763, 27.5486, 0, -16.690968)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero10" unique_id=624638854]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero10/_StaticBody3D_91" unique_id=762760892]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero11" type="MeshInstance3D" parent="Alberi" unique_id=542245561]
@@ -1308,16 +1599,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero12/_StaticBody3D_91" unique_id=97547944]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero13" type="MeshInstance3D" parent="Alberi" unique_id=812106936]
-transform = Transform3D(0.34277546, 0, 0.83762574, 0, 0.905048, 0, -0.83762574, 0, 0.34277546, 30.395477, 0, -9.82262)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero13" unique_id=413100494]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero13/_StaticBody3D_91" unique_id=1804675174]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero14" type="MeshInstance3D" parent="Alberi" unique_id=908556454]
 transform = Transform3D(-0.1254828, 0, -1.3907512, 0, 1.3964007, 0, 1.3907512, 0, -0.1254828, -27.092363, 0, -22.726206)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -1338,16 +1619,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero15/_StaticBody3D_91" unique_id=446143533]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero16" type="MeshInstance3D" parent="Alberi" unique_id=701854035]
-transform = Transform3D(-0.14164673, 0, -1.2370044, 0, 1.2450879, 0, 1.2370044, 0, -0.14164673, 29.337128, 0, -10.04459)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero16" unique_id=1606510147]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero16/_StaticBody3D_91" unique_id=398214542]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero17" type="MeshInstance3D" parent="Alberi" unique_id=1739146302]
 transform = Transform3D(-1.065957, 0, 0.20706102, 0, 1.0858815, 0, -0.20706102, 0, -1.065957, 43.43377, 0, -20.821472)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -1356,16 +1627,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero17/_StaticBody3D_91" unique_id=2136092891]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero18" type="MeshInstance3D" parent="Alberi" unique_id=452992047]
-transform = Transform3D(-1.0273641, 0, 0.16926758, 0, 1.041215, 0, -0.16926758, 0, -1.0273641, 33.089508, 0, -38.10238)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero18" unique_id=643615495]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero18/_StaticBody3D_91" unique_id=498025113]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero19" type="MeshInstance3D" parent="Alberi" unique_id=1290627967]
@@ -1388,26 +1649,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero20/_StaticBody3D_91" unique_id=650788955]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero21" type="MeshInstance3D" parent="Alberi" unique_id=1662454671]
-transform = Transform3D(0.36738524, 0, 0.7115972, 0, 0.8008386, 0, -0.7115972, 0, 0.36738524, 32.60974, 0, -40.46835)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero21" unique_id=1854958689]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero21/_StaticBody3D_91" unique_id=1005789775]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero22" type="MeshInstance3D" parent="Alberi" unique_id=616714448]
-transform = Transform3D(0.7937595, 0, -0.39524606, 0, 0.8867207, 0, 0.39524606, 0, 0.7937595, 31.384964, 0, 7.336754)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero22" unique_id=1850494732]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero22/_StaticBody3D_91" unique_id=1824813030]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero23" type="MeshInstance3D" parent="Alberi" unique_id=1804773721]
 transform = Transform3D(-0.8581499, 0, 0.5829543, 0, 1.037428, 0, -0.5829543, 0, -0.8581499, 41.202576, 0, -12.3667145)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -1416,16 +1657,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero23/_StaticBody3D_91" unique_id=430339084]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero24" type="MeshInstance3D" parent="Alberi" unique_id=2094619595]
-transform = Transform3D(-1.0880464, 0, -0.28384867, 0, 1.1244621, 0, 0.28384867, 0, -1.0880464, 36.326904, 0, 4.7912445)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero24" unique_id=949064476]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero24/_StaticBody3D_91" unique_id=2629461]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero25" type="MeshInstance3D" parent="Alberi" unique_id=2119784241]
@@ -1458,16 +1689,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero27/_StaticBody3D_91" unique_id=1295258409]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero28" type="MeshInstance3D" parent="Alberi" unique_id=1909412859]
-transform = Transform3D(-1.0025176, 0, -0.16251291, 0, 1.0156043, 0, 0.16251291, 0, -1.0025176, 36.011703, 0, -18.086226)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero28" unique_id=1514043828]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero28/_StaticBody3D_91" unique_id=1926955629]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero29" type="MeshInstance3D" parent="Alberi" unique_id=987948117]
 transform = Transform3D(0.40585795, 0, 1.1998428, 0, 1.2666268, 0, -1.1998428, 0, 0.40585795, -33.885002, 0, -9.813736)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -1476,16 +1697,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero29/_StaticBody3D_91" unique_id=1469025136]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero30" type="MeshInstance3D" parent="Alberi" unique_id=1697024816]
-transform = Transform3D(-0.49747816, 0, 0.7543787, 0, 0.90364355, 0, -0.7543787, 0, -0.49747816, 27.34127, 0, -9.721489)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero30" unique_id=2134915686]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero30/_StaticBody3D_91" unique_id=331877231]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero31" type="MeshInstance3D" parent="Alberi" unique_id=1243887242]
@@ -1506,16 +1717,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero32/_StaticBody3D_91" unique_id=701037475]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero33" type="MeshInstance3D" parent="Alberi" unique_id=519757268]
-transform = Transform3D(-0.010056754, 0, 1.2075201, 0, 1.207562, 0, -1.2075201, 0, -0.010056754, 35.134804, 0, -6.618923)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero33" unique_id=1994732925]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero33/_StaticBody3D_91" unique_id=1601919239]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero34" type="MeshInstance3D" parent="Alberi" unique_id=1829844130]
@@ -1578,16 +1779,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero39/_StaticBody3D_91" unique_id=2108872407]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero40" type="MeshInstance3D" parent="Alberi" unique_id=73860456]
-transform = Transform3D(0.94702905, 0, -0.31903005, 0, 0.9993219, 0, 0.31903005, 0, 0.94702905, 38.484398, 0, -17.789373)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero40" unique_id=258911143]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero40/_StaticBody3D_91" unique_id=1487731093]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero41" type="MeshInstance3D" parent="Alberi" unique_id=1724711763]
 transform = Transform3D(1.1602607, 0, -0.7143562, 0, 1.3625379, 0, 0.7143562, 0, 1.1602607, -31.709286, 0, 7.92712)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -1596,16 +1787,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero41/_StaticBody3D_91" unique_id=647472629]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero42" type="MeshInstance3D" parent="Alberi" unique_id=663428228]
-transform = Transform3D(1.0120242, 0, 0.23863754, 0, 1.0397792, 0, -0.23863754, 0, 1.0120242, 33.564804, 0, -41.282043)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero42" unique_id=39423601]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero42/_StaticBody3D_91" unique_id=2034178585]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero43" type="MeshInstance3D" parent="Alberi" unique_id=277505403]
@@ -1658,26 +1839,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero47/_StaticBody3D_91" unique_id=1562276737]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero48" type="MeshInstance3D" parent="Alberi" unique_id=735603248]
-transform = Transform3D(-0.68322855, 0, 0.9724362, 0, 1.1884584, 0, -0.9724362, 0, -0.68322855, 30.588562, 0, -13.56868)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero48" unique_id=568107204]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero48/_StaticBody3D_91" unique_id=1711847348]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero49" type="MeshInstance3D" parent="Alberi" unique_id=1248330251]
-transform = Transform3D(1.2541549, 0, 0.6169983, 0, 1.3977094, 0, -0.6169983, 0, 1.2541549, 37.88166, 0, -10.16769)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero49" unique_id=1479890949]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero49/_StaticBody3D_91" unique_id=1243959560]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero50" type="MeshInstance3D" parent="Alberi" unique_id=16237585]
 transform = Transform3D(-0.46936673, 0, -1.2949517, 0, 1.3773906, 0, 1.2949517, 0, -0.46936673, -33.49006, 0, -3.654499)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -1696,16 +1857,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero51/_StaticBody3D_91" unique_id=557630255]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero52" type="MeshInstance3D" parent="Alberi" unique_id=1181385073]
-transform = Transform3D(-0.6685715, 0, -0.61606985, 0, 0.9091369, 0, 0.61606985, 0, -0.6685715, 33.397636, 0, -28.896631)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero52" unique_id=742837692]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero52/_StaticBody3D_91" unique_id=2144435282]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero53" type="MeshInstance3D" parent="Alberi" unique_id=568775850]
@@ -1748,26 +1899,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero56/_StaticBody3D_91" unique_id=1363521891]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero57" type="MeshInstance3D" parent="Alberi" unique_id=2079711328]
-transform = Transform3D(-1.1204442, 0, 0.24535887, 0, 1.1469944, 0, -0.24535887, 0, -1.1204442, 37.592323, 0, -22.781166)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero57" unique_id=1754866936]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero57/_StaticBody3D_91" unique_id=2136256878]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero58" type="MeshInstance3D" parent="Alberi" unique_id=684036323]
-transform = Transform3D(-1.1411817, 0, 0.09518177, 0, 1.1451442, 0, -0.09518177, 0, -1.1411817, 30.582115, 0, -34.044193)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero58" unique_id=587034484]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero58/_StaticBody3D_91" unique_id=1571556174]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero59" type="MeshInstance3D" parent="Alberi" unique_id=2138061090]
 transform = Transform3D(0.39656925, 0, -0.8119074, 0, 0.9035822, 0, 0.8119074, 0, 0.39656925, 42.83828, 0, -29.310434)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -1788,16 +1919,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero60/_StaticBody3D_91" unique_id=168996241]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero61" type="MeshInstance3D" parent="Alberi" unique_id=1780923557]
-transform = Transform3D(-0.8260983, 0, -0.33809456, 0, 0.8926065, 0, 0.33809456, 0, -0.8260983, 33.674606, 0, -41.60894)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero61" unique_id=949891179]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero61/_StaticBody3D_91" unique_id=1258994615]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero62" type="MeshInstance3D" parent="Alberi" unique_id=2038157979]
 transform = Transform3D(-0.78681016, 0, -0.7528004, 0, 1.0889347, 0, 0.7528004, 0, -0.78681016, -27.080135, 0, -44.649223)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -1806,16 +1927,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero62/_StaticBody3D_91" unique_id=1449256127]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero63" type="MeshInstance3D" parent="Alberi" unique_id=222916084]
-transform = Transform3D(-0.38665143, 0, 0.76303405, 0, 0.8554065, 0, -0.76303405, 0, -0.38665143, 27.18753, 0, -41.013664)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero63" unique_id=1706565583]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero63/_StaticBody3D_91" unique_id=1892635608]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero64" type="MeshInstance3D" parent="Alberi" unique_id=588677939]
@@ -1838,16 +1949,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero65/_StaticBody3D_91" unique_id=1065744643]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero66" type="MeshInstance3D" parent="Alberi" unique_id=1896953109]
-transform = Transform3D(0.9038187, 0, 0.33854368, 0, 0.96514255, 0, -0.33854368, 0, 0.9038187, 29.95642, 0, 1.5213242)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero66" unique_id=1718675118]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero66/_StaticBody3D_91" unique_id=2122744951]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero67" type="MeshInstance3D" parent="Alberi" unique_id=55965148]
 transform = Transform3D(1.0663763, 0, 0.13113347, 0, 1.0744089, 0, -0.13113347, 0, 1.0663763, 3.8490677, 0, -44.85451)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -1866,46 +1967,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero68/_StaticBody3D_91" unique_id=1790510539]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero69" type="MeshInstance3D" parent="Alberi" unique_id=1252555543]
-transform = Transform3D(-0.100456156, 0, -0.97522324, 0, 0.9803835, 0, 0.97522324, 0, -0.100456156, 36.776054, 0, 6.670166)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero69" unique_id=505688888]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero69/_StaticBody3D_91" unique_id=461435781]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero70" type="MeshInstance3D" parent="Alberi" unique_id=97439557]
-transform = Transform3D(0.24782489, 0, -1.1762253, 0, 1.2020496, 0, 1.1762253, 0, 0.24782489, 35.66188, 0, -1.8048401)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero70" unique_id=443150641]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero70/_StaticBody3D_91" unique_id=532272846]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero71" type="MeshInstance3D" parent="Alberi" unique_id=331143497]
-transform = Transform3D(1.1504515, 0, -0.76129514, 0, 1.3795322, 0, 0.76129514, 0, 1.1504515, 32.449966, 0, -19.421291)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero71" unique_id=629117842]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero71/_StaticBody3D_91" unique_id=2017490546]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero72" type="MeshInstance3D" parent="Alberi" unique_id=1965970078]
-transform = Transform3D(0.4535558, 0, -0.7811232, 0, 0.9032532, 0, 0.7811232, 0, 0.4535558, 33.68801, 0, -20.1957)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero72" unique_id=455876579]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero72/_StaticBody3D_91" unique_id=154857885]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero73" type="MeshInstance3D" parent="Alberi" unique_id=623895754]
@@ -1978,36 +2039,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero79/_StaticBody3D_91" unique_id=23091805]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero80" type="MeshInstance3D" parent="Alberi" unique_id=57686523]
-transform = Transform3D(-1.314832, 0, 0.17594308, 0, 1.3265516, 0, -0.17594308, 0, -1.314832, 27.494347, 0, -41.258938)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero80" unique_id=472738705]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero80/_StaticBody3D_91" unique_id=314989183]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero81" type="MeshInstance3D" parent="Alberi" unique_id=737893519]
-transform = Transform3D(-0.13451532, 0, 1.0654359, 0, 1.0738939, 0, -1.0654359, 0, -0.13451532, 34.552803, 0, -44.88548)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero81" unique_id=186805325]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero81/_StaticBody3D_91" unique_id=961259006]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero82" type="MeshInstance3D" parent="Alberi" unique_id=555790885]
-transform = Transform3D(-0.4705329, 0, 1.0858576, 0, 1.1834221, 0, -1.0858576, 0, -0.4705329, 38.181343, 0, 4.2366676)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero82" unique_id=445461142]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero82/_StaticBody3D_91" unique_id=1370653975]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero83" type="MeshInstance3D" parent="Alberi" unique_id=1610236220]
 transform = Transform3D(0.34803846, 0, -1.3270159, 0, 1.3718972, 0, 1.3270159, 0, 0.34803846, -10.522999, 0, -46.097202)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -2038,16 +2069,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero85/_StaticBody3D_91" unique_id=549604434]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero86" type="MeshInstance3D" parent="Alberi" unique_id=2103694909]
-transform = Transform3D(-0.52947944, 0, 0.981239, 0, 1.1149791, 0, -0.981239, 0, -0.52947944, 27.795883, 0, -7.992279)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero86" unique_id=66526158]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero86/_StaticBody3D_91" unique_id=340265308]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero87" type="MeshInstance3D" parent="Alberi" unique_id=945789301]
 transform = Transform3D(1.0596756, 0, 0.35332665, 0, 1.1170282, 0, -0.35332665, 0, 1.0596756, -28.803972, 0, -9.969818)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -2056,36 +2077,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero87/_StaticBody3D_91" unique_id=997344257]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero88" type="MeshInstance3D" parent="Alberi" unique_id=48727518]
-transform = Transform3D(0.6981347, 0, 0.8828431, 0, 1.1255239, 0, -0.8828431, 0, 0.6981347, 33.95717, 0, -12.415588)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero88" unique_id=934510056]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero88/_StaticBody3D_91" unique_id=143382928]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero89" type="MeshInstance3D" parent="Alberi" unique_id=362958403]
-transform = Transform3D(0.9665883, 0, -0.15039203, 0, 0.97821814, 0, 0.15039203, 0, 0.9665883, 30.791435, 0, -42.330124)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero89" unique_id=1539447875]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero89/_StaticBody3D_91" unique_id=742690111]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero90" type="MeshInstance3D" parent="Alberi" unique_id=1110471610]
-transform = Transform3D(-1.3420016, 0, -0.10366788, 0, 1.3459997, 0, 0.10366788, 0, -1.3420016, 39.924744, 0, 0.27864456)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero90" unique_id=554914979]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero90/_StaticBody3D_91" unique_id=401850025]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero91" type="MeshInstance3D" parent="Alberi" unique_id=1338393831]
@@ -2168,16 +2159,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero98/_StaticBody3D_91" unique_id=373106106]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero99" type="MeshInstance3D" parent="Alberi" unique_id=806714957]
-transform = Transform3D(0.7327249, 0, 1.1138438, 0, 1.3332418, 0, -1.1138438, 0, 0.7327249, 29.341293, 0, 4.5514565)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero99" unique_id=222362695]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero99/_StaticBody3D_91" unique_id=1224167182]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero100" type="MeshInstance3D" parent="Alberi" unique_id=1980034989]
 transform = Transform3D(0.9681046, 0, 0.5726412, 0, 1.1247864, 0, -0.5726412, 0, 0.9681046, -30.796753, 0, -0.1873436)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -2198,36 +2179,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero101/_StaticBody3D_91" unique_id=230580078]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero102" type="MeshInstance3D" parent="Alberi" unique_id=1926673400]
-transform = Transform3D(-0.062120013, 0, 0.95829433, 0, 0.96030563, 0, -0.95829433, 0, -0.062120013, 34.54293, 0, 7.059414)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero102" unique_id=1783207897]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero102/_StaticBody3D_91" unique_id=885745545]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero103" type="MeshInstance3D" parent="Alberi" unique_id=1649350492]
-transform = Transform3D(0.39495704, 0, 0.83672684, 0, 0.9252583, 0, -0.83672684, 0, 0.39495704, 27.833878, 0, -46.821674)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero103" unique_id=864443683]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero103/_StaticBody3D_91" unique_id=846583504]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero104" type="MeshInstance3D" parent="Alberi" unique_id=1126031623]
-transform = Transform3D(-0.8033822, 0, -0.6672925, 0, 1.044367, 0, 0.6672925, 0, -0.8033822, 34.43519, 0, -38.439976)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero104" unique_id=1243156327]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero104/_StaticBody3D_91" unique_id=2008816501]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero105" type="MeshInstance3D" parent="Alberi" unique_id=690308245]
 transform = Transform3D(1.0155697, 0, 0.105934836, 0, 1.0210798, 0, -0.105934836, 0, 1.0155697, -43.52348, 0, -11.151985)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -2236,16 +2187,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero105/_StaticBody3D_91" unique_id=1220578169]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero106" type="MeshInstance3D" parent="Alberi" unique_id=1747096838]
-transform = Transform3D(-1.1658297, 0, -0.058568094, 0, 1.1672999, 0, 0.058568094, 0, -1.1658297, 29.518936, 0, 7.8436546)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero106" unique_id=31519422]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero106/_StaticBody3D_91" unique_id=798456587]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero107" type="MeshInstance3D" parent="Alberi" unique_id=712346622]
@@ -2368,26 +2309,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero118/_StaticBody3D_91" unique_id=895274791]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero119" type="MeshInstance3D" parent="Alberi" unique_id=1031372770]
-transform = Transform3D(-0.113912724, 0, -1.2013894, 0, 1.2067778, 0, 1.2013894, 0, -0.113912724, 28.735954, 0, 12.324463)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero119" unique_id=1219491427]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero119/_StaticBody3D_91" unique_id=178064127]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero120" type="MeshInstance3D" parent="Alberi" unique_id=1537386191]
-transform = Transform3D(-0.98455197, 0, 0.55223393, 0, 1.1288512, 0, -0.55223393, 0, -0.98455197, 38.612717, 0, -9.216869)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero120" unique_id=862733892]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero120/_StaticBody3D_91" unique_id=1721343218]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero121" type="MeshInstance3D" parent="Alberi" unique_id=255071019]
 transform = Transform3D(0.076317616, 0, -0.9707897, 0, 0.97378486, 0, 0.9707897, 0, 0.076317616, -36.77142, 0, -6.0111465)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -2428,16 +2349,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero124/_StaticBody3D_91" unique_id=665830771]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero125" type="MeshInstance3D" parent="Alberi" unique_id=150472596]
-transform = Transform3D(0.9837739, 0, -0.63938177, 0, 1.1732945, 0, 0.63938177, 0, 0.9837739, 33.931458, 0, -26.999275)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero125" unique_id=691238146]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero125/_StaticBody3D_91" unique_id=2008768545]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero126" type="MeshInstance3D" parent="Alberi" unique_id=1121207431]
 transform = Transform3D(0.44945022, 0, 1.0111829, 0, 1.1065696, 0, -1.0111829, 0, 0.44945022, -41.734486, 0, -31.437498)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -2446,16 +2357,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero126/_StaticBody3D_91" unique_id=137152742]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero127" type="MeshInstance3D" parent="Alberi" unique_id=1813760518]
-transform = Transform3D(-0.9417456, 0, -0.5063697, 0, 1.0692497, 0, 0.5063697, 0, -0.9417456, 26.333748, 0, -2.4281235)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero127" unique_id=2053656118]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero127/_StaticBody3D_91" unique_id=1361246266]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero128" type="MeshInstance3D" parent="Alberi" unique_id=350372208]
@@ -2498,16 +2399,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero131/_StaticBody3D_91" unique_id=1482127931]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero132" type="MeshInstance3D" parent="Alberi" unique_id=1273153105]
-transform = Transform3D(0.7313765, 0, 0.8832419, 0, 1.1467466, 0, -0.8832419, 0, 0.7313765, 37.70656, 0, -10.050411)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero132" unique_id=1851440199]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero132/_StaticBody3D_91" unique_id=2032588850]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero133" type="MeshInstance3D" parent="Alberi" unique_id=1416657728]
 transform = Transform3D(-0.9755583, 0, -0.4004844, 0, 1.0545623, 0, 0.4004844, 0, -0.9755583, -30.527622, 0, -6.7554626)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -2516,26 +2407,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero133/_StaticBody3D_91" unique_id=1781515510]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero134" type="MeshInstance3D" parent="Alberi" unique_id=1176441224]
-transform = Transform3D(-0.38718516, 0, 0.9423243, 0, 1.0187676, 0, -0.9423243, 0, -0.38718516, 37.03058, 0, -20.989525)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero134" unique_id=1186030567]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero134/_StaticBody3D_91" unique_id=888643610]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero135" type="MeshInstance3D" parent="Alberi" unique_id=309486559]
-transform = Transform3D(-0.59076405, 0, 1.0968229, 0, 1.2458019, 0, -1.0968229, 0, -0.59076405, 35.910507, 0, -26.146568)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero135" unique_id=1433901335]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero135/_StaticBody3D_91" unique_id=1732424677]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero136" type="MeshInstance3D" parent="Alberi" unique_id=1471346583]
@@ -2556,16 +2427,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero137/_StaticBody3D_91" unique_id=223085031]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero138" type="MeshInstance3D" parent="Alberi" unique_id=379958195]
-transform = Transform3D(-0.3731742, 0, -0.80679303, 0, 0.8889173, 0, 0.80679303, 0, -0.3731742, 33.612564, 0, 4.587036)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero138" unique_id=469169310]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero138/_StaticBody3D_91" unique_id=2014378469]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero139" type="MeshInstance3D" parent="Alberi" unique_id=640937642]
@@ -2598,16 +2459,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero141/_StaticBody3D_91" unique_id=413846]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero142" type="MeshInstance3D" parent="Alberi" unique_id=131875610]
-transform = Transform3D(-0.21403833, 0, -1.2434645, 0, 1.2617513, 0, 1.2434645, 0, -0.21403833, 27.116814, 0, 8.440796)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero142" unique_id=1704128854]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero142/_StaticBody3D_91" unique_id=1259804028]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero143" type="MeshInstance3D" parent="Alberi" unique_id=1181394503]
 transform = Transform3D(0.8689719, 0, 0.4132429, 0, 0.9622276, 0, -0.4132429, 0, 0.8689719, -36.54062, 0, -37.173283)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -2638,16 +2489,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero145/_StaticBody3D_91" unique_id=616951729]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero146" type="MeshInstance3D" parent="Alberi" unique_id=248360414]
-transform = Transform3D(0.17185965, 0, 0.9776456, 0, 0.9926362, 0, -0.9776456, 0, 0.17185965, 38.89463, 0, -20.539394)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero146" unique_id=486462524]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero146/_StaticBody3D_91" unique_id=46289364]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero147" type="MeshInstance3D" parent="Alberi" unique_id=1278800334]
 transform = Transform3D(1.1077117, 0, 0.63300115, 0, 1.2758195, 0, -0.63300115, 0, 1.1077117, -32.5328, 0, -8.148964)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -2668,16 +2509,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero148/_StaticBody3D_91" unique_id=905335393]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero149" type="MeshInstance3D" parent="Alberi" unique_id=1067224700]
-transform = Transform3D(0.53143996, 0, -0.9508812, 0, 1.0893133, 0, 0.9508812, 0, 0.53143996, 29.918526, 0, -23.977648)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero149" unique_id=1472182890]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero149/_StaticBody3D_91" unique_id=1540894467]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero150" type="MeshInstance3D" parent="Alberi" unique_id=743807541]
 transform = Transform3D(0.4305051, 0, 1.0250114, 0, 1.1117477, 0, -1.0250114, 0, 0.4305051, -38.51722, 0, -15.094461)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -2686,26 +2517,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero150/_StaticBody3D_91" unique_id=498298369]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero151" type="MeshInstance3D" parent="Alberi" unique_id=2087779921]
-transform = Transform3D(-0.8395393, 0, 0.6456509, 0, 1.0590993, 0, -0.6456509, 0, -0.8395393, 31.239021, 0, 7.6150665)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero151" unique_id=455792787]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero151/_StaticBody3D_91" unique_id=832898624]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero152" type="MeshInstance3D" parent="Alberi" unique_id=605087436]
-transform = Transform3D(-0.75758994, 0, 0.6908728, 0, 1.0253037, 0, -0.6908728, 0, -0.75758994, 38.017204, 0, -19.997257)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero152" unique_id=959948224]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero152/_StaticBody3D_91" unique_id=555045176]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero153" type="MeshInstance3D" parent="Alberi" unique_id=55968247]
@@ -2778,16 +2589,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero159/_StaticBody3D_91" unique_id=657605306]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero160" type="MeshInstance3D" parent="Alberi" unique_id=12321008]
-transform = Transform3D(-0.7717919, 0, 0.9661368, 0, 1.236561, 0, -0.9661368, 0, -0.7717919, 27.31562, 0, 11.561985)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero160" unique_id=1663790653]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero160/_StaticBody3D_91" unique_id=499560718]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero161" type="MeshInstance3D" parent="Alberi" unique_id=1977846638]
 transform = Transform3D(0.29113975, 0, 0.85640836, 0, 0.90454274, 0, -0.85640836, 0, 0.29113975, 41.38064, 0, -14.754295)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -2808,16 +2609,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero162/_StaticBody3D_91" unique_id=1981474522]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero163" type="MeshInstance3D" parent="Alberi" unique_id=1327859437]
-transform = Transform3D(0.09193711, 0, -0.8992638, 0, 0.9039512, 0, 0.8992638, 0, 0.09193711, 27.734818, 0, -31.417301)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero163" unique_id=1924738909]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero163/_StaticBody3D_91" unique_id=1754446368]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero164" type="MeshInstance3D" parent="Alberi" unique_id=1344113867]
 transform = Transform3D(0.15408123, 0, 1.2748185, 0, 1.2840964, 0, -1.2748185, 0, 0.15408123, -30.207125, 0, 3.7495575)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -2826,16 +2617,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero164/_StaticBody3D_91" unique_id=2118882511]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero165" type="MeshInstance3D" parent="Alberi" unique_id=1943494572]
-transform = Transform3D(-0.1918396, 0, 1.022491, 0, 1.0403318, 0, -1.022491, 0, -0.1918396, 38.84887, 0, -0.2491417)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero165" unique_id=1815845982]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero165/_StaticBody3D_91" unique_id=1118669328]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero166" type="MeshInstance3D" parent="Alberi" unique_id=1147870312]
@@ -2848,26 +2629,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero166/_StaticBody3D_91" unique_id=29958905]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero167" type="MeshInstance3D" parent="Alberi" unique_id=660776034]
-transform = Transform3D(-0.05040805, 0, 1.0836798, 0, 1.0848515, 0, -1.0836798, 0, -0.05040805, 35.447586, 0, -44.05753)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero167" unique_id=177274178]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero167/_StaticBody3D_91" unique_id=933933611]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero168" type="MeshInstance3D" parent="Alberi" unique_id=1291350801]
-transform = Transform3D(-1.0639604, 0, -0.43332016, 0, 1.148816, 0, 0.43332016, 0, -1.0639604, 29.358017, 0, -26.893412)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero168" unique_id=618447196]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero168/_StaticBody3D_91" unique_id=314560130]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero169" type="MeshInstance3D" parent="Alberi" unique_id=2018576711]
 transform = Transform3D(0.98553455, 0, 0.59591645, 0, 1.1516922, 0, -0.59591645, 0, 0.98553455, -44.069397, 0, -4.2316628)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -2876,26 +2637,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero169/_StaticBody3D_91" unique_id=1035825061]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero170" type="MeshInstance3D" parent="Alberi" unique_id=1279709223]
-transform = Transform3D(-0.6581257, 0, 0.7214034, 0, 0.97650003, 0, -0.7214034, 0, -0.6581257, 35.856377, 0, 4.7399597)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero170" unique_id=1897297582]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero170/_StaticBody3D_91" unique_id=722612224]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero171" type="MeshInstance3D" parent="Alberi" unique_id=1840441789]
-transform = Transform3D(0.6786671, 0, 0.82636344, 0, 1.0693295, 0, -0.82636344, 0, 0.6786671, 34.57904, 0, -12.072208)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero171" unique_id=29689409]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero171/_StaticBody3D_91" unique_id=265146897]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero172" type="MeshInstance3D" parent="Alberi" unique_id=1198194308]
@@ -2916,16 +2657,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero173/_StaticBody3D_91" unique_id=2065653457]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero174" type="MeshInstance3D" parent="Alberi" unique_id=1163785777]
-transform = Transform3D(1.3696405, 0, 0.13946073, 0, 1.3767223, 0, -0.13946073, 0, 1.3696405, 38.03266, 0, -16.98567)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero174" unique_id=56974707]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero174/_StaticBody3D_91" unique_id=920342706]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero175" type="MeshInstance3D" parent="Alberi" unique_id=1503355606]
@@ -2968,16 +2699,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero178/_StaticBody3D_91" unique_id=737170720]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero179" type="MeshInstance3D" parent="Alberi" unique_id=816077809]
-transform = Transform3D(-0.6117736, 0, 0.6408193, 0, 0.88595504, 0, -0.6408193, 0, -0.6117736, 26.070984, 0, -21.643108)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero179" unique_id=19038833]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero179/_StaticBody3D_91" unique_id=1158635663]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero180" type="MeshInstance3D" parent="Alberi" unique_id=1952985441]
 transform = Transform3D(1.005872, 0, 0.32274145, 0, 1.0563809, 0, -0.32274145, 0, 1.005872, -42.045616, 0, 10.6036)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -2986,16 +2707,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero180/_StaticBody3D_91" unique_id=1480579649]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero181" type="MeshInstance3D" parent="Alberi" unique_id=174161924]
-transform = Transform3D(-0.52244866, 0, 1.1586312, 0, 1.2709756, 0, -1.1586312, 0, -0.52244866, 34.25374, 0, -7.3810234)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero181" unique_id=616287577]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero181/_StaticBody3D_91" unique_id=2070690127]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero182" type="MeshInstance3D" parent="Alberi" unique_id=900202637]
@@ -3058,16 +2769,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero187/_StaticBody3D_91" unique_id=513831624]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero188" type="MeshInstance3D" parent="Alberi" unique_id=227623337]
-transform = Transform3D(0.8910652, 0, -0.58745044, 0, 1.067284, 0, 0.58745044, 0, 0.8910652, 27.583427, 0, 5.8820877)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero188" unique_id=1034486892]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero188/_StaticBody3D_91" unique_id=17901010]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero189" type="MeshInstance3D" parent="Alberi" unique_id=282258938]
 transform = Transform3D(-1.3112869, 0, 0.33033967, 0, 1.3522565, 0, -0.33033967, 0, -1.3112869, -10.382683, 0, -46.072636)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -3108,16 +2809,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero192/_StaticBody3D_91" unique_id=912448378]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero193" type="MeshInstance3D" parent="Alberi" unique_id=191899689]
-transform = Transform3D(0.6734918, 0, -0.8485864, 0, 1.0833697, 0, 0.8485864, 0, 0.6734918, 28.698479, 0, -3.6917381)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero193" unique_id=397535429]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero193/_StaticBody3D_91" unique_id=174249237]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero194" type="MeshInstance3D" parent="Alberi" unique_id=2056708532]
 transform = Transform3D(-0.89680165, 0, 0.32368684, 0, 0.95342875, 0, -0.32368684, 0, -0.89680165, -38.063454, 0, -17.6808)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -3126,16 +2817,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero194/_StaticBody3D_91" unique_id=525042916]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero195" type="MeshInstance3D" parent="Alberi" unique_id=1925408087]
-transform = Transform3D(0.43438518, 0, 1.0653654, 0, 1.150519, 0, -1.0653654, 0, 0.43438518, 27.274292, 0, 6.405674)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero195" unique_id=342903388]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero195/_StaticBody3D_91" unique_id=1934043733]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero196" type="MeshInstance3D" parent="Alberi" unique_id=999840984]
@@ -3158,16 +2839,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero197/_StaticBody3D_91" unique_id=392547911]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero198" type="MeshInstance3D" parent="Alberi" unique_id=207801914]
-transform = Transform3D(0.22574863, 0, 1.139933, 0, 1.1620712, 0, -1.139933, 0, 0.22574863, 27.57624, 0, -6.681057)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero198" unique_id=744485593]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero198/_StaticBody3D_91" unique_id=1047078623]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero199" type="MeshInstance3D" parent="Alberi" unique_id=633928056]
 transform = Transform3D(1.3035471, 0, -0.45986262, 0, 1.3822839, 0, 0.45986262, 0, 1.3035471, -35.065422, 0, -18.703148)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -3176,16 +2847,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero199/_StaticBody3D_91" unique_id=6498473]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero200" type="MeshInstance3D" parent="Alberi" unique_id=465051067]
-transform = Transform3D(1.235914, 0, 0.12289839, 0, 1.2420094, 0, -0.12289839, 0, 1.235914, 32.30458, 0, -20.86998)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero200" unique_id=1368500188]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero200/_StaticBody3D_91" unique_id=1889604889]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero201" type="MeshInstance3D" parent="Alberi" unique_id=641144199]
@@ -3228,26 +2889,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero204/_StaticBody3D_91" unique_id=1355796651]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero205" type="MeshInstance3D" parent="Alberi" unique_id=1275625080]
-transform = Transform3D(0.84991837, 0, 0.13913907, 0, 0.8612322, 0, -0.13913907, 0, 0.84991837, 26.39325, 0, 6.2084656)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero205" unique_id=1395339479]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero205/_StaticBody3D_91" unique_id=97300775]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero206" type="MeshInstance3D" parent="Alberi" unique_id=1236495643]
-transform = Transform3D(-0.7043252, 0, 0.9861304, 0, 1.211828, 0, -0.9861304, 0, -0.7043252, 36.091164, 0, 1.6789055)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero206" unique_id=1255102227]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero206/_StaticBody3D_91" unique_id=2030600456]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero207" type="MeshInstance3D" parent="Alberi" unique_id=479432043]
 transform = Transform3D(0.5329694, 0, 0.71140975, 0, 0.8889096, 0, -0.71140975, 0, 0.5329694, -43.3505, 0, -42.105022)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -3276,26 +2917,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero209/_StaticBody3D_91" unique_id=1146267801]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero210" type="MeshInstance3D" parent="Alberi" unique_id=727664969]
-transform = Transform3D(1.028889, 0, 0.31819594, 0, 1.0769684, 0, -0.31819594, 0, 1.028889, 35.14569, 0, 3.3128815)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero210" unique_id=272514831]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero210/_StaticBody3D_91" unique_id=1471086387]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero211" type="MeshInstance3D" parent="Alberi" unique_id=960979940]
-transform = Transform3D(-1.0459567, 0, -0.35779512, 0, 1.1054605, 0, 0.35779512, 0, -1.0459567, 31.956085, 0, -4.9844055)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero211" unique_id=304008555]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero211/_StaticBody3D_91" unique_id=331169950]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero212" type="MeshInstance3D" parent="Alberi" unique_id=659547100]
@@ -3358,16 +2979,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero217/_StaticBody3D_91" unique_id=145220515]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero218" type="MeshInstance3D" parent="Alberi" unique_id=157422693]
-transform = Transform3D(0.9886962, 0, 0.66388094, 0, 1.1909064, 0, -0.66388094, 0, 0.9886962, 35.028023, 0, -15.368824)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero218" unique_id=1355190714]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero218/_StaticBody3D_91" unique_id=932538667]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero219" type="MeshInstance3D" parent="Alberi" unique_id=1027877132]
 transform = Transform3D(0.8379206, 0, 0.51062113, 0, 0.9812466, 0, -0.51062113, 0, 0.8379206, -40.2814, 0, -31.997347)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -3428,16 +3039,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero224/_StaticBody3D_91" unique_id=1190903132]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero225" type="MeshInstance3D" parent="Alberi" unique_id=944102740]
-transform = Transform3D(0.055252016, 0, 1.1613833, 0, 1.1626968, 0, -1.1613833, 0, 0.055252016, 36.978813, 0, -31.206345)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero225" unique_id=835203697]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero225/_StaticBody3D_91" unique_id=572733437]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero226" type="MeshInstance3D" parent="Alberi" unique_id=559794336]
 transform = Transform3D(0.9536651, 0, -0.72501606, 0, 1.1979672, 0, 0.72501606, 0, 0.9536651, -36.928993, 0, -28.032158)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -3448,16 +3049,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero226/_StaticBody3D_91" unique_id=263915645]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero227" type="MeshInstance3D" parent="Alberi" unique_id=728212743]
-transform = Transform3D(-0.713545, 0, 0.6279313, 0, 0.95049685, 0, -0.6279313, 0, -0.713545, 28.065704, 0, -14.364044)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero227" unique_id=1130875409]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero227/_StaticBody3D_91" unique_id=320325420]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero228" type="MeshInstance3D" parent="Alberi" unique_id=2020017307]
 transform = Transform3D(-0.9050623, 0, -0.8679634, 0, 1.2539929, 0, 0.8679634, 0, -0.9050623, 44.052994, 0, 3.1600761)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -3466,26 +3057,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero228/_StaticBody3D_91" unique_id=520381078]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero229" type="MeshInstance3D" parent="Alberi" unique_id=1839849748]
-transform = Transform3D(-0.281482, 0, 1.1540947, 0, 1.1879253, 0, -1.1540947, 0, -0.281482, 37.281265, 0, -26.544382)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero229" unique_id=2042883475]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero229/_StaticBody3D_91" unique_id=1836142168]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero230" type="MeshInstance3D" parent="Alberi" unique_id=1783800029]
-transform = Transform3D(-0.97664493, 0, -0.53379613, 0, 1.1130021, 0, 0.53379613, 0, -0.97664493, 32.0577, 0, -28.10251)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero230" unique_id=1191424071]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero230/_StaticBody3D_91" unique_id=871140130]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero231" type="MeshInstance3D" parent="Alberi" unique_id=1996847229]
@@ -3508,36 +3079,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero232/_StaticBody3D_91" unique_id=511006045]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero233" type="MeshInstance3D" parent="Alberi" unique_id=1118653424]
-transform = Transform3D(0.83956087, 0, 0.15321645, 0, 0.85342705, 0, -0.15321645, 0, 0.83956087, 36.242027, 0, 10.829781)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero233" unique_id=943442688]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero233/_StaticBody3D_91" unique_id=1459152668]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero234" type="MeshInstance3D" parent="Alberi" unique_id=857139636]
-transform = Transform3D(0.42299208, 0, -1.2108319, 0, 1.2825897, 0, 1.2108319, 0, 0.42299208, 32.006065, 0, 4.344368)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero234" unique_id=1341172261]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero234/_StaticBody3D_91" unique_id=2006319739]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero235" type="MeshInstance3D" parent="Alberi" unique_id=1706065306]
-transform = Transform3D(0.103661135, 0, -1.207354, 0, 1.2117959, 0, 1.207354, 0, 0.103661135, 29.051216, 0, -44.777225)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero235" unique_id=1258616341]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero235/_StaticBody3D_91" unique_id=523776786]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero236" type="MeshInstance3D" parent="Alberi" unique_id=1359525927]
 transform = Transform3D(-0.95397574, 0, 0.21934548, 0, 0.97886777, 0, -0.21934548, 0, -0.95397574, -44.653725, 0, -35.955833)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -3558,26 +3099,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero237/_StaticBody3D_91" unique_id=82236519]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero238" type="MeshInstance3D" parent="Alberi" unique_id=184219623]
-transform = Transform3D(-0.27334458, 0, 0.77523935, 0, 0.8220178, 0, -0.77523935, 0, -0.27334458, 31.198715, 0, 9.205624)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero238" unique_id=1906973573]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero238/_StaticBody3D_91" unique_id=630591013]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero239" type="MeshInstance3D" parent="Alberi" unique_id=419573449]
-transform = Transform3D(0.8969687, 0, -0.17888054, 0, 0.91463166, 0, 0.17888054, 0, 0.8969687, 30.450844, 0, -2.393135)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero239" unique_id=287070772]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero239/_StaticBody3D_91" unique_id=1389263238]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero240" type="MeshInstance3D" parent="Alberi" unique_id=1368259243]
 transform = Transform3D(0.63851196, 0, 0.5434461, 0, 0.83846956, 0, -0.5434461, 0, 0.63851196, -38.204216, 0, -15.90834)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -3586,16 +3107,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero240/_StaticBody3D_91" unique_id=281388330]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero241" type="MeshInstance3D" parent="Alberi" unique_id=358622292]
-transform = Transform3D(0.6098801, 0, -0.9801867, 0, 1.1544348, 0, 0.9801867, 0, 0.6098801, 27.178284, 0, 0.1698227)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero241" unique_id=1231442672]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero241/_StaticBody3D_91" unique_id=1012101104]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero242" type="MeshInstance3D" parent="Alberi" unique_id=955685848]
@@ -3638,16 +3149,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero245/_StaticBody3D_91" unique_id=2059731145]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero246" type="MeshInstance3D" parent="Alberi" unique_id=1251964641]
-transform = Transform3D(-1.1705743, 0, 0.16012701, 0, 1.1814756, 0, -0.16012701, 0, -1.1705743, 30.972916, 0, -34.6826)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero246" unique_id=563362521]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero246/_StaticBody3D_91" unique_id=1368925437]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero247" type="MeshInstance3D" parent="Alberi" unique_id=1955064886]
 transform = Transform3D(0.09483636, 0, 1.2935418, 0, 1.2970136, 0, -1.2935418, 0, 0.09483636, -6.671707, 0, -46.62102)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -3656,26 +3157,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero247/_StaticBody3D_91" unique_id=1678344898]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero248" type="MeshInstance3D" parent="Alberi" unique_id=1827488837]
-transform = Transform3D(0.21245092, 0, 0.882903, 0, 0.9081041, 0, -0.882903, 0, 0.21245092, 31.882584, 0, -15.1465645)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero248" unique_id=1300630167]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero248/_StaticBody3D_91" unique_id=204647484]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero249" type="MeshInstance3D" parent="Alberi" unique_id=1570349428]
-transform = Transform3D(-0.030353133, 0, -0.9769061, 0, 0.97737753, 0, 0.9769061, 0, -0.030353133, 33.25154, 0, -4.274605)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero249" unique_id=162863978]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero249/_StaticBody3D_91" unique_id=1827600933]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero250" type="MeshInstance3D" parent="Alberi" unique_id=615393977]
@@ -3688,16 +3169,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero250/_StaticBody3D_91" unique_id=1047346721]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero251" type="MeshInstance3D" parent="Alberi" unique_id=967173485]
-transform = Transform3D(0.37302822, 0, -1.1487536, 0, 1.2078017, 0, 1.1487536, 0, 0.37302822, 27.518265, 0, -31.621628)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero251" unique_id=1149263259]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero251/_StaticBody3D_91" unique_id=527641287]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero252" type="MeshInstance3D" parent="Alberi" unique_id=987065659]
 transform = Transform3D(-0.9767248, 0, 0.4197185, 0, 1.0630875, 0, -0.4197185, 0, -0.9767248, 42.02704, 0, -35.240906)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -3706,16 +3177,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero252/_StaticBody3D_91" unique_id=1065140254]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero253" type="MeshInstance3D" parent="Alberi" unique_id=1154982581]
-transform = Transform3D(0.8850084, 0, 0.5022393, 0, 1.0175874, 0, -0.5022393, 0, 0.8850084, 38.6494, 0, -40.97891)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero253" unique_id=1420771303]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero253/_StaticBody3D_91" unique_id=1588758404]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero254" type="MeshInstance3D" parent="Alberi" unique_id=1973539999]
@@ -3768,16 +3229,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero258/_StaticBody3D_91" unique_id=668999187]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero259" type="MeshInstance3D" parent="Alberi" unique_id=1894585519]
-transform = Transform3D(-1.299381, 0, 0.49570313, 0, 1.3907238, 0, -0.49570313, 0, -1.299381, 26.491905, 0, -31.416046)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero259" unique_id=440449573]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero259/_StaticBody3D_91" unique_id=282703127]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero260" type="MeshInstance3D" parent="Alberi" unique_id=777714968]
 transform = Transform3D(0.8858817, 0, -0.35405037, 0, 0.95401156, 0, 0.35405037, 0, 0.8858817, -44.79132, 0, -46.390377)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -3806,16 +3257,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero262/_StaticBody3D_91" unique_id=1974496774]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero263" type="MeshInstance3D" parent="Alberi" unique_id=1275808659]
-transform = Transform3D(-0.7237468, 0, 0.52074385, 0, 0.8916185, 0, -0.52074385, 0, -0.7237468, 33.26027, 0, -17.538832)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero263" unique_id=82229394]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero263/_StaticBody3D_91" unique_id=1963871622]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero264" type="MeshInstance3D" parent="Alberi" unique_id=1756365867]
@@ -3866,16 +3307,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero268/_StaticBody3D_91" unique_id=1026150331]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero269" type="MeshInstance3D" parent="Alberi" unique_id=808394548]
-transform = Transform3D(-0.7685906, 0, 0.96524155, 0, 1.233865, 0, -0.96524155, 0, -0.7685906, 29.04589, 0, -16.196556)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero269" unique_id=1902072709]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero269/_StaticBody3D_91" unique_id=1849912498]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero270" type="MeshInstance3D" parent="Alberi" unique_id=391412954]
@@ -3938,46 +3369,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero275/_StaticBody3D_91" unique_id=1216642116]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero276" type="MeshInstance3D" parent="Alberi" unique_id=826344244]
-transform = Transform3D(0.3226462, 0, -0.961766, 0, 1.0144429, 0, 0.961766, 0, 0.3226462, 39.62919, 0, -13.202892)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero276" unique_id=1623478995]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero276/_StaticBody3D_91" unique_id=213025554]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero277" type="MeshInstance3D" parent="Alberi" unique_id=1238685143]
-transform = Transform3D(0.83057725, 0, 0.77785295, 0, 1.1379428, 0, -0.77785295, 0, 0.83057725, 29.814613, 0, 12.845348)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero277" unique_id=936998448]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero277/_StaticBody3D_91" unique_id=409093825]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero278" type="MeshInstance3D" parent="Alberi" unique_id=147174710]
-transform = Transform3D(1.1660484, 0, -0.42130056, 0, 1.2398238, 0, 0.42130056, 0, 1.1660484, 26.361038, 0, 6.804077)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero278" unique_id=183319286]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero278/_StaticBody3D_91" unique_id=1285234070]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero279" type="MeshInstance3D" parent="Alberi" unique_id=1404019732]
-transform = Transform3D(-0.26622343, 0, -1.3602668, 0, 1.3860738, 0, 1.3602668, 0, -0.26622343, 29.645294, 0, -14.069126)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero279" unique_id=401393932]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero279/_StaticBody3D_91" unique_id=957756670]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero280" type="MeshInstance3D" parent="Alberi" unique_id=1911909643]
 transform = Transform3D(-0.2453083, 0, -0.8190354, 0, 0.85498255, 0, 0.8190354, 0, -0.2453083, -28.874563, 0, -34.841522)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -3996,16 +3387,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero281/_StaticBody3D_91" unique_id=2113855103]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero282" type="MeshInstance3D" parent="Alberi" unique_id=443131746]
-transform = Transform3D(0.78815, 0, 0.5929429, 0, 0.9862868, 0, -0.5929429, 0, 0.78815, 36.68943, 0, -3.4392815)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero282" unique_id=1255869635]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero282/_StaticBody3D_91" unique_id=1348243830]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero283" type="MeshInstance3D" parent="Alberi" unique_id=633964725]
@@ -4078,16 +3459,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero289/_StaticBody3D_91" unique_id=1091929362]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero290" type="MeshInstance3D" parent="Alberi" unique_id=949762003]
-transform = Transform3D(-0.666071, 0, -1.0303124, 0, 1.2268636, 0, 1.0303124, 0, -0.666071, 35.605553, 0, -12.327042)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero290" unique_id=1543607110]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero290/_StaticBody3D_91" unique_id=659148788]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero291" type="MeshInstance3D" parent="Alberi" unique_id=1630741979]
 transform = Transform3D(0.9616838, 0, 0.030910911, 0, 0.96218044, 0, -0.030910911, 0, 0.9616838, -29.967514, 0, -34.885548)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -4138,16 +3509,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero295/_StaticBody3D_91" unique_id=11575091]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero296" type="MeshInstance3D" parent="Alberi" unique_id=815363376]
-transform = Transform3D(-0.41155824, 0, 0.79282695, 0, 0.8932831, 0, -0.79282695, 0, -0.41155824, 38.827866, 0, 1.191082)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero296" unique_id=1510258730]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero296/_StaticBody3D_91" unique_id=766413665]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero297" type="MeshInstance3D" parent="Alberi" unique_id=1909932323]
 transform = Transform3D(-0.70328504, 0, 0.72184306, 0, 1.0078032, 0, -0.72184306, 0, -0.70328504, -40.723927, 0, -40.915245)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -4158,36 +3519,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero297/_StaticBody3D_91" unique_id=837271017]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero298" type="MeshInstance3D" parent="Alberi" unique_id=1644011261]
-transform = Transform3D(0.037602633, 0, -1.1023177, 0, 1.1029589, 0, 1.1023177, 0, 0.037602633, 27.831978, 0, -9.969521)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero298" unique_id=1587572721]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero298/_StaticBody3D_91" unique_id=84172790]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero299" type="MeshInstance3D" parent="Alberi" unique_id=1161608490]
-transform = Transform3D(-1.2107476, 0, -0.061426602, 0, 1.2123048, 0, 0.061426602, 0, -1.2107476, 35.999603, 0, -23.81702)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero299" unique_id=1140869074]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero299/_StaticBody3D_91" unique_id=217300685]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero300" type="MeshInstance3D" parent="Alberi" unique_id=1942392180]
-transform = Transform3D(0.7995911, 0, -0.77898955, 0, 1.1163201, 0, 0.77898955, 0, 0.7995911, 30.226265, 0, -20.79127)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero300" unique_id=142416347]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero300/_StaticBody3D_91" unique_id=1915161361]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero301" type="MeshInstance3D" parent="Alberi" unique_id=2130594595]
 transform = Transform3D(0.5407307, 0, 0.6840398, 0, 0.87195194, 0, -0.6840398, 0, 0.5407307, 16.92107, 0, -46.285904)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -4196,36 +3527,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero301/_StaticBody3D_91" unique_id=1766360757]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero302" type="MeshInstance3D" parent="Alberi" unique_id=1438799433]
-transform = Transform3D(-0.22904529, 0, 0.9890448, 0, 1.0152198, 0, -0.9890448, 0, -0.22904529, 38.287666, 0, 4.6788216)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero302" unique_id=1207224071]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero302/_StaticBody3D_91" unique_id=69892657]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero303" type="MeshInstance3D" parent="Alberi" unique_id=2118810499]
-transform = Transform3D(0.6140825, 0, 0.99291486, 0, 1.1674662, 0, -0.99291486, 0, 0.6140825, 27.631172, 0, 2.7403069)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero303" unique_id=1427842674]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero303/_StaticBody3D_91" unique_id=1719736040]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero304" type="MeshInstance3D" parent="Alberi" unique_id=257614978]
-transform = Transform3D(-0.11115712, 0, 1.08463, 0, 1.090311, 0, -1.08463, 0, -0.11115712, 37.79902, 0, 6.9128532)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero304" unique_id=1729822121]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero304/_StaticBody3D_91" unique_id=240673203]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero305" type="MeshInstance3D" parent="Alberi" unique_id=153270964]
@@ -4246,16 +3547,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero306/_StaticBody3D_91" unique_id=2019822330]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero307" type="MeshInstance3D" parent="Alberi" unique_id=1393660380]
-transform = Transform3D(0.9695593, 0, 0.87542325, 0, 1.3062967, 0, -0.87542325, 0, 0.9695593, 28.0447, 0, 10.333012)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero307" unique_id=1731449467]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero307/_StaticBody3D_91" unique_id=1163856292]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero308" type="MeshInstance3D" parent="Alberi" unique_id=1458310653]
@@ -4348,16 +3639,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero316/_StaticBody3D_91" unique_id=2046876052]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero317" type="MeshInstance3D" parent="Alberi" unique_id=119669252]
-transform = Transform3D(-0.82445705, 0, 0.5339549, 0, 0.9822613, 0, -0.5339549, 0, -0.82445705, 33.06875, 0, -40.30978)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero317" unique_id=849256342]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero317/_StaticBody3D_91" unique_id=1890976964]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero318" type="MeshInstance3D" parent="Alberi" unique_id=1232229271]
 transform = Transform3D(-0.25880665, 0, 0.91233134, 0, 0.94832975, 0, -0.91233134, 0, -0.25880665, -33.128265, 0, -27.534681)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -4376,36 +3657,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero319/_StaticBody3D_91" unique_id=1489306917]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero320" type="MeshInstance3D" parent="Alberi" unique_id=60032550]
-transform = Transform3D(1.2297682, 0, -0.5124004, 0, 1.3322477, 0, 0.5124004, 0, 1.2297682, 31.77813, 0, -13.589882)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero320" unique_id=1979477743]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero320/_StaticBody3D_91" unique_id=2111234517]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero321" type="MeshInstance3D" parent="Alberi" unique_id=241079219]
-transform = Transform3D(-1.0851613, 0, -0.554324, 0, 1.2185442, 0, 0.554324, 0, -1.0851613, 27.581001, 0, -24.680994)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero321" unique_id=1403063503]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero321/_StaticBody3D_91" unique_id=2108788594]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero322" type="MeshInstance3D" parent="Alberi" unique_id=210756756]
-transform = Transform3D(0.010892825, 0, 0.8135632, 0, 0.8136362, 0, -0.8135632, 0, 0.010892825, 28.071938, 0, -41.93446)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero322" unique_id=960232545]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero322/_StaticBody3D_91" unique_id=859320168]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero323" type="MeshInstance3D" parent="Alberi" unique_id=1540337897]
@@ -4508,16 +3759,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero332/_StaticBody3D_91" unique_id=988804587]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero333" type="MeshInstance3D" parent="Alberi" unique_id=1561733016]
-transform = Transform3D(-0.14007588, 0, 0.86526096, 0, 0.876526, 0, -0.86526096, 0, -0.14007588, 37.28882, 0, -26.618206)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero333" unique_id=857522777]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero333/_StaticBody3D_91" unique_id=1560650299]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero334" type="MeshInstance3D" parent="Alberi" unique_id=1002706963]
 transform = Transform3D(-1.1864178, 0, 0.14666355, 0, 1.1954486, 0, -0.14666355, 0, -1.1864178, -27.89146, 0, -45.41145)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -4526,36 +3767,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero334/_StaticBody3D_91" unique_id=268022555]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero335" type="MeshInstance3D" parent="Alberi" unique_id=1126263837]
-transform = Transform3D(0.8843083, 0, -0.11404141, 0, 0.89163136, 0, 0.11404141, 0, 0.8843083, 26.956245, 0, -23.541544)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero335" unique_id=1224007424]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero335/_StaticBody3D_91" unique_id=773233605]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero336" type="MeshInstance3D" parent="Alberi" unique_id=515753971]
-transform = Transform3D(0.3713385, 0, 1.0922264, 0, 1.153625, 0, -1.0922264, 0, 0.3713385, 36.41742, 0, -13.789619)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero336" unique_id=1846390402]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero336/_StaticBody3D_91" unique_id=642426199]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero337" type="MeshInstance3D" parent="Alberi" unique_id=1930268298]
-transform = Transform3D(0.27135172, 0, 1.1706036, 0, 1.2016425, 0, -1.1706036, 0, 0.27135172, 35.89525, 0, -23.567244)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero337" unique_id=1928055812]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero337/_StaticBody3D_91" unique_id=1855761012]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero338" type="MeshInstance3D" parent="Alberi" unique_id=1965616031]
@@ -4608,16 +3819,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero342/_StaticBody3D_91" unique_id=837607322]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero343" type="MeshInstance3D" parent="Alberi" unique_id=843115041]
-transform = Transform3D(0.99193966, 0, -0.26475123, 0, 1.0266633, 0, 0.26475123, 0, 0.99193966, 28.141365, 0, -35.045547)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero343" unique_id=97427406]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero343/_StaticBody3D_91" unique_id=824896996]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero344" type="MeshInstance3D" parent="Alberi" unique_id=2054435963]
 transform = Transform3D(-0.73573583, 0, -1.0159327, 0, 1.254363, 0, 1.0159327, 0, -0.73573583, -44.67947, 0, -25.744019)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -4636,16 +3837,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero345/_StaticBody3D_91" unique_id=1399392684]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero346" type="MeshInstance3D" parent="Alberi" unique_id=1141517018]
-transform = Transform3D(1.3642604, 0, -0.20853312, 0, 1.380106, 0, 0.20853312, 0, 1.3642604, 32.860313, 0, -44.165318)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero346" unique_id=727064037]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero346/_StaticBody3D_91" unique_id=825245178]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero347" type="MeshInstance3D" parent="Alberi" unique_id=852798695]
@@ -4676,26 +3867,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero349/_StaticBody3D_91" unique_id=1176811813]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero350" type="MeshInstance3D" parent="Alberi" unique_id=1897958594]
-transform = Transform3D(-0.5139096, 0, 0.6814896, 0, 0.85354036, 0, -0.6814896, 0, -0.5139096, 36.8321, 0, -6.701008)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero350" unique_id=638953831]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero350/_StaticBody3D_91" unique_id=311599712]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero351" type="MeshInstance3D" parent="Alberi" unique_id=1691717325]
-transform = Transform3D(0.35920897, 0, -0.8873875, 0, 0.9573337, 0, 0.8873875, 0, 0.35920897, 27.047905, 0, -39.73168)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero351" unique_id=331074038]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero351/_StaticBody3D_91" unique_id=1194299202]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero352" type="MeshInstance3D" parent="Alberi" unique_id=52970989]
@@ -4736,26 +3907,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero355/_StaticBody3D_91" unique_id=456996056]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero356" type="MeshInstance3D" parent="Alberi" unique_id=1059669993]
-transform = Transform3D(0.81145257, 0, 0.7621725, 0, 1.1132665, 0, -0.7621725, 0, 0.81145257, 35.201935, 0, -14.779545)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero356" unique_id=1365062258]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero356/_StaticBody3D_91" unique_id=195001632]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero357" type="MeshInstance3D" parent="Alberi" unique_id=1395986231]
-transform = Transform3D(0.7220789, 0, 0.55712324, 0, 0.91202205, 0, -0.55712324, 0, 0.7220789, 26.266243, 0, -4.9980354)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero357" unique_id=2144031763]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero357/_StaticBody3D_91" unique_id=735209324]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero358" type="MeshInstance3D" parent="Alberi" unique_id=1232658737]
@@ -4806,16 +3957,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero362/_StaticBody3D_91" unique_id=850097499]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero363" type="MeshInstance3D" parent="Alberi" unique_id=1970561489]
-transform = Transform3D(-0.5430016, 0, 0.7234912, 0, 0.90459394, 0, -0.7234912, 0, -0.5430016, 32.124565, 0, -20.418379)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero363" unique_id=107299141]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero363/_StaticBody3D_91" unique_id=49026534]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero364" type="MeshInstance3D" parent="Alberi" unique_id=1676002450]
@@ -4928,26 +4069,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero374/_StaticBody3D_91" unique_id=187131640]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero375" type="MeshInstance3D" parent="Alberi" unique_id=785518118]
-transform = Transform3D(0.66734946, 0, 0.9690372, 0, 1.1766003, 0, -0.9690372, 0, 0.66734946, 29.901917, 0, -26.408106)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero375" unique_id=1055272183]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero375/_StaticBody3D_91" unique_id=1238103418]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero376" type="MeshInstance3D" parent="Alberi" unique_id=2030665309]
-transform = Transform3D(-0.9013131, 0, -0.43820348, 0, 1.0021914, 0, 0.43820348, 0, -0.9013131, 31.515404, 0, -10.387154)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero376" unique_id=326806766]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero376/_StaticBody3D_91" unique_id=1705720940]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero377" type="MeshInstance3D" parent="Alberi" unique_id=286170258]
 transform = Transform3D(-1.108857, 0, 0.70499015, 0, 1.313992, 0, -0.70499015, 0, -1.108857, -37.4909, 0, -31.831915)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -4988,26 +4109,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero380/_StaticBody3D_91" unique_id=2144926021]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero381" type="MeshInstance3D" parent="Alberi" unique_id=1444244068]
-transform = Transform3D(0.5442353, 0, 1.0695398, 0, 1.2000448, 0, -1.0695398, 0, 0.5442353, 35.92428, 0, -16.1176)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero381" unique_id=650674426]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero381/_StaticBody3D_91" unique_id=375845720]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero382" type="MeshInstance3D" parent="Alberi" unique_id=1428695243]
-transform = Transform3D(-0.8057543, 0, -0.6395471, 0, 1.0287179, 0, 0.6395471, 0, -0.8057543, 25.75061, 0, -45.119137)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero382" unique_id=2089000685]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero382/_StaticBody3D_91" unique_id=984173564]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero383" type="MeshInstance3D" parent="Alberi" unique_id=761533201]
 transform = Transform3D(-0.42646685, 0, 1.1309178, 0, 1.208656, 0, -1.1309178, 0, -0.42646685, -34.7476, 0, -2.6592293)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -5018,16 +4119,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero383/_StaticBody3D_91" unique_id=1442780533]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero384" type="MeshInstance3D" parent="Alberi" unique_id=218887569]
-transform = Transform3D(0.14532544, 0, -0.8227386, 0, 0.83547485, 0, 0.8227386, 0, 0.14532544, 38.53694, 0, -11.483055)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero384" unique_id=1011469659]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero384/_StaticBody3D_91" unique_id=1568240095]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero385" type="MeshInstance3D" parent="Alberi" unique_id=596238323]
 transform = Transform3D(-0.002496342, 0, -1.0627742, 0, 1.062777, 0, 1.0627742, 0, -0.002496342, -32.01275, 0, 2.9912338)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -5036,16 +4127,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero385/_StaticBody3D_91" unique_id=2497641]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero386" type="MeshInstance3D" parent="Alberi" unique_id=1608313912]
-transform = Transform3D(0.8568392, 0, -1.051754, 0, 1.3565986, 0, 1.051754, 0, 0.8568392, 30.974625, 0, -21.167253)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero386" unique_id=1685199585]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero386/_StaticBody3D_91" unique_id=989098757]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero387" type="MeshInstance3D" parent="Alberi" unique_id=1714238494]
@@ -5156,16 +4237,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero397/_StaticBody3D_91" unique_id=1875361649]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero398" type="MeshInstance3D" parent="Alberi" unique_id=686796576]
-transform = Transform3D(-1.2111536, 0, 0.54189306, 0, 1.3268539, 0, -0.54189306, 0, -1.2111536, 38.192955, 0, -0.6178894)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero398" unique_id=776720180]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero398/_StaticBody3D_91" unique_id=409000569]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero399" type="MeshInstance3D" parent="Alberi" unique_id=676955835]
@@ -5298,16 +4369,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero411/_StaticBody3D_91" unique_id=1808915126]
 shape = SubResource("CylinderShape3D_53bls")
 
-[node name="Albero412" type="MeshInstance3D" parent="Alberi" unique_id=714383143]
-transform = Transform3D(-1.0436037, 0, 0.76070714, 0, 1.291427, 0, -0.76070714, 0, -1.0436037, 39.122902, 0, -31.366123)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero412" unique_id=489926127]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero412/_StaticBody3D_91" unique_id=40238267]
-shape = SubResource("CylinderShape3D_53bls")
-
 [node name="Albero413" type="MeshInstance3D" parent="Alberi" unique_id=2114832302]
 transform = Transform3D(-0.20145155, 0, 0.8547534, 0, 0.878172, 0, -0.8547534, 0, -0.20145155, -26.129972, 0, -33.074284)
 mesh = SubResource("ArrayMesh_h6isl")
@@ -5316,16 +4377,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero413/_StaticBody3D_91" unique_id=287047389]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero414" type="MeshInstance3D" parent="Alberi" unique_id=1812437427]
-transform = Transform3D(0.388597, 0, 0.9917206, 0, 1.0651373, 0, -0.9917206, 0, 0.388597, 21.020592, 0, -44.09851)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero414" unique_id=2136828708]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero414/_StaticBody3D_91" unique_id=2313731]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero415" type="MeshInstance3D" parent="Alberi" unique_id=240453279]
@@ -5346,26 +4397,6 @@ mesh = SubResource("ArrayMesh_h6isl")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
 
 [node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero416/_StaticBody3D_91" unique_id=1104846227]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero417" type="MeshInstance3D" parent="Alberi" unique_id=961901749]
-transform = Transform3D(-0.6839757, 0, 0.96220803, 0, 1.1805367, 0, -0.96220803, 0, -0.6839757, 21.274979, 0, -44.18791)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero417" unique_id=1950347081]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero417/_StaticBody3D_91" unique_id=136888297]
-shape = SubResource("CylinderShape3D_53bls")
-
-[node name="Albero418" type="MeshInstance3D" parent="Alberi" unique_id=432391252]
-transform = Transform3D(-0.8542557, 0, -0.35262105, 0, 0.9241723, 0, 0.35262105, 0, -0.8542557, 26.091347, 0, -19.9136)
-mesh = SubResource("ArrayMesh_h6isl")
-
-[node name="_StaticBody3D_91" type="StaticBody3D" parent="Alberi/Albero418" unique_id=919244883]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 0)
-
-[node name="_CollisionShape3D_90" type="CollisionShape3D" parent="Alberi/Albero418/_StaticBody3D_91" unique_id=1795153154]
 shape = SubResource("CylinderShape3D_53bls")
 
 [node name="Albero419" type="MeshInstance3D" parent="Alberi" unique_id=840539115]
@@ -5995,51 +5026,6 @@ light_color = Color(1, 0.6, 0.25, 1)
 light_energy = 3.0
 omni_range = 16.0
 
-[node name="Blocco7" type="MeshInstance3D" parent="Strada" unique_id=2116864703]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0.65, 17)
-material_override = SubResource("StandardMaterial3D_fe76k")
-mesh = SubResource("BoxMesh_p5pln")
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Strada/Blocco7" unique_id=1786791477]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Strada/Blocco7/StaticBody3D" unique_id=359151435]
-shape = SubResource("BoxShape3D_oiuw5")
-
-[node name="Blocco8" type="MeshInstance3D" parent="Strada" unique_id=860479584]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 1.4, 17)
-material_override = SubResource("StandardMaterial3D_mldrc")
-mesh = SubResource("BoxMesh_1tiwm")
-
-[node name="Blocco9" type="MeshInstance3D" parent="Strada" unique_id=1295366929]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 0.65, 17)
-material_override = SubResource("StandardMaterial3D_fe76k")
-mesh = SubResource("BoxMesh_xxpw2")
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Strada/Blocco9" unique_id=299791162]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Strada/Blocco9/StaticBody3D" unique_id=1791417731]
-shape = SubResource("BoxShape3D_wghq8")
-
-[node name="Blocco10" type="MeshInstance3D" parent="Strada" unique_id=436110673]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 1.4, 17)
-material_override = SubResource("StandardMaterial3D_k08w7")
-mesh = SubResource("BoxMesh_hp4ct")
-
-[node name="Blocco11" type="MeshInstance3D" parent="Strada" unique_id=1770752215]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.8, 0.65, 17)
-material_override = SubResource("StandardMaterial3D_fe76k")
-mesh = SubResource("BoxMesh_suf1q")
-
-[node name="StaticBody3D" type="StaticBody3D" parent="Strada/Blocco11" unique_id=483005910]
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Strada/Blocco11/StaticBody3D" unique_id=1315830810]
-shape = SubResource("BoxShape3D_lxb2r")
-
-[node name="Blocco12" type="MeshInstance3D" parent="Strada" unique_id=1686218887]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.8, 1.4, 17)
-material_override = SubResource("StandardMaterial3D_ceu5l")
-mesh = SubResource("BoxMesh_lv1ug")
-
 [node name="Confini" type="Node3D" parent="." unique_id=621623183]
 
 [node name="Blocco" type="MeshInstance3D" parent="Confini" unique_id=1816796089]
@@ -6078,4 +5064,563 @@ shape = SubResource("BoxShape3D_uor2d")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 6, -27)
 light_color = Color(0.5, 0.65, 1, 1)
 light_energy = 1.2
+omni_range = 14.0
+
+[node name="AlaEst" type="Node3D" parent="." unique_id=1913352794]
+
+[node name="Blocco" type="MeshInstance3D" parent="AlaEst" unique_id=135900830]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 3.6, -37)
+material_override = SubResource("StandardMaterial3D_yaehf")
+mesh = SubResource("BoxMesh_074og")
+
+[node name="Corpo" type="StaticBody3D" parent="AlaEst/Blocco" unique_id=972366977]
+
+[node name="Forma" type="CollisionShape3D" parent="AlaEst/Blocco/Corpo" unique_id=757102806]
+shape = SubResource("BoxShape3D_cegan")
+
+[node name="Blocco2" type="MeshInstance3D" parent="AlaEst" unique_id=876835156]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 3.4, -23)
+material_override = SubResource("StandardMaterial3D_yaehf")
+mesh = SubResource("BoxMesh_82xsv")
+
+[node name="Corpo" type="StaticBody3D" parent="AlaEst/Blocco2" unique_id=1960632830]
+
+[node name="Forma" type="CollisionShape3D" parent="AlaEst/Blocco2/Corpo" unique_id=1422472705]
+shape = SubResource("BoxShape3D_getpj")
+
+[node name="Blocco3" type="MeshInstance3D" parent="AlaEst" unique_id=75986117]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 6.9, -23)
+material_override = SubResource("StandardMaterial3D_ryguw")
+mesh = SubResource("BoxMesh_d13ii")
+
+[node name="Blocco4" type="MeshInstance3D" parent="AlaEst" unique_id=1582607632]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 25, 2.9, 2)
+material_override = SubResource("StandardMaterial3D_yaehf")
+mesh = SubResource("BoxMesh_1u8w0")
+
+[node name="Corpo" type="StaticBody3D" parent="AlaEst/Blocco4" unique_id=469265203]
+
+[node name="Forma" type="CollisionShape3D" parent="AlaEst/Blocco4/Corpo" unique_id=1227782952]
+shape = SubResource("BoxShape3D_0odxb")
+
+[node name="Blocco5" type="MeshInstance3D" parent="AlaEst" unique_id=1982063074]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 4.8, -39.5)
+material_override = SubResource("StandardMaterial3D_a6jrf")
+mesh = SubResource("BoxMesh_seu75")
+
+[node name="Blocco6" type="MeshInstance3D" parent="AlaEst" unique_id=744343567]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 1.9, -39.5)
+material_override = SubResource("StandardMaterial3D_htxhm")
+mesh = SubResource("BoxMesh_facbu")
+
+[node name="Blocco7" type="MeshInstance3D" parent="AlaEst" unique_id=176805966]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 1.9, -39.5)
+material_override = SubResource("StandardMaterial3D_b1qrp")
+mesh = SubResource("BoxMesh_sn1fb")
+
+[node name="Blocco8" type="MeshInstance3D" parent="AlaEst" unique_id=955169395]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 4.8, -36.2)
+material_override = SubResource("StandardMaterial3D_a6jrf")
+mesh = SubResource("BoxMesh_inymm")
+
+[node name="Blocco9" type="MeshInstance3D" parent="AlaEst" unique_id=456243215]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 1.9, -36.2)
+material_override = SubResource("StandardMaterial3D_htxhm")
+mesh = SubResource("BoxMesh_0arob")
+
+[node name="Blocco10" type="MeshInstance3D" parent="AlaEst" unique_id=1286964508]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 1.9, -36.2)
+material_override = SubResource("StandardMaterial3D_b1qrp")
+mesh = SubResource("BoxMesh_dij0e")
+
+[node name="Blocco11" type="MeshInstance3D" parent="AlaEst" unique_id=1875757269]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 4.8, -32.9)
+material_override = SubResource("StandardMaterial3D_a6jrf")
+mesh = SubResource("BoxMesh_wat4s")
+
+[node name="Blocco12" type="MeshInstance3D" parent="AlaEst" unique_id=727551871]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 1.9, -32.9)
+material_override = SubResource("StandardMaterial3D_htxhm")
+mesh = SubResource("BoxMesh_ywjan")
+
+[node name="Blocco13" type="MeshInstance3D" parent="AlaEst" unique_id=392339250]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 1.9, -32.9)
+material_override = SubResource("StandardMaterial3D_b1qrp")
+mesh = SubResource("BoxMesh_tko6h")
+
+[node name="Blocco14" type="MeshInstance3D" parent="AlaEst" unique_id=349299606]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 4.8, -29.6)
+material_override = SubResource("StandardMaterial3D_a6jrf")
+mesh = SubResource("BoxMesh_htgcl")
+
+[node name="Blocco15" type="MeshInstance3D" parent="AlaEst" unique_id=92615156]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 1.9, -29.6)
+material_override = SubResource("StandardMaterial3D_htxhm")
+mesh = SubResource("BoxMesh_f3y11")
+
+[node name="Blocco16" type="MeshInstance3D" parent="AlaEst" unique_id=1759238268]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 1.9, -29.6)
+material_override = SubResource("StandardMaterial3D_b1qrp")
+mesh = SubResource("BoxMesh_mnw77")
+
+[node name="Blocco17" type="MeshInstance3D" parent="AlaEst" unique_id=317958594]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 4.8, -26.3)
+material_override = SubResource("StandardMaterial3D_a6jrf")
+mesh = SubResource("BoxMesh_d5iia")
+
+[node name="Blocco18" type="MeshInstance3D" parent="AlaEst" unique_id=750365324]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 1.9, -26.3)
+material_override = SubResource("StandardMaterial3D_htxhm")
+mesh = SubResource("BoxMesh_asu84")
+
+[node name="Blocco19" type="MeshInstance3D" parent="AlaEst" unique_id=1600671532]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 1.9, -26.3)
+material_override = SubResource("StandardMaterial3D_b1qrp")
+mesh = SubResource("BoxMesh_off2o")
+
+[node name="Blocco20" type="MeshInstance3D" parent="AlaEst" unique_id=299259709]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 4.8, -23)
+material_override = SubResource("StandardMaterial3D_a6jrf")
+mesh = SubResource("BoxMesh_1iygd")
+
+[node name="Blocco21" type="MeshInstance3D" parent="AlaEst" unique_id=1248160139]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 1.9, -23)
+material_override = SubResource("StandardMaterial3D_htxhm")
+mesh = SubResource("BoxMesh_g5xqc")
+
+[node name="Blocco22" type="MeshInstance3D" parent="AlaEst" unique_id=1293429653]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 1.9, -23)
+material_override = SubResource("StandardMaterial3D_b1qrp")
+mesh = SubResource("BoxMesh_7mmqq")
+
+[node name="Blocco23" type="MeshInstance3D" parent="AlaEst" unique_id=2123428737]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 4.8, -19.7)
+material_override = SubResource("StandardMaterial3D_a6jrf")
+mesh = SubResource("BoxMesh_3exxq")
+
+[node name="Blocco24" type="MeshInstance3D" parent="AlaEst" unique_id=211825212]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 1.9, -19.7)
+material_override = SubResource("StandardMaterial3D_htxhm")
+mesh = SubResource("BoxMesh_bmvma")
+
+[node name="Blocco25" type="MeshInstance3D" parent="AlaEst" unique_id=246453829]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 1.9, -19.7)
+material_override = SubResource("StandardMaterial3D_b1qrp")
+mesh = SubResource("BoxMesh_shlp4")
+
+[node name="Blocco26" type="MeshInstance3D" parent="AlaEst" unique_id=610535813]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 4.8, -16.4)
+material_override = SubResource("StandardMaterial3D_a6jrf")
+mesh = SubResource("BoxMesh_86lig")
+
+[node name="Blocco27" type="MeshInstance3D" parent="AlaEst" unique_id=629124326]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 1.9, -16.4)
+material_override = SubResource("StandardMaterial3D_htxhm")
+mesh = SubResource("BoxMesh_ldnlw")
+
+[node name="Blocco28" type="MeshInstance3D" parent="AlaEst" unique_id=1650651146]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 1.9, -16.4)
+material_override = SubResource("StandardMaterial3D_b1qrp")
+mesh = SubResource("BoxMesh_bnk2o")
+
+[node name="Blocco29" type="MeshInstance3D" parent="AlaEst" unique_id=1775279597]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 4.8, -13.1)
+material_override = SubResource("StandardMaterial3D_a6jrf")
+mesh = SubResource("BoxMesh_oosfy")
+
+[node name="Blocco30" type="MeshInstance3D" parent="AlaEst" unique_id=97825953]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 1.9, -13.1)
+material_override = SubResource("StandardMaterial3D_htxhm")
+mesh = SubResource("BoxMesh_t5kpo")
+
+[node name="Blocco31" type="MeshInstance3D" parent="AlaEst" unique_id=727891377]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 1.9, -13.1)
+material_override = SubResource("StandardMaterial3D_b1qrp")
+mesh = SubResource("BoxMesh_37eu1")
+
+[node name="Blocco32" type="MeshInstance3D" parent="AlaEst" unique_id=1541439910]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 4.8, -9.8)
+material_override = SubResource("StandardMaterial3D_a6jrf")
+mesh = SubResource("BoxMesh_bil4k")
+
+[node name="Blocco33" type="MeshInstance3D" parent="AlaEst" unique_id=865571349]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 1.9, -9.8)
+material_override = SubResource("StandardMaterial3D_htxhm")
+mesh = SubResource("BoxMesh_0h8y2")
+
+[node name="Blocco34" type="MeshInstance3D" parent="AlaEst" unique_id=1972751113]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 1.9, -9.8)
+material_override = SubResource("StandardMaterial3D_b1qrp")
+mesh = SubResource("BoxMesh_x4ftd")
+
+[node name="Blocco35" type="MeshInstance3D" parent="AlaEst" unique_id=32311079]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 4.8, -6.5)
+material_override = SubResource("StandardMaterial3D_a6jrf")
+mesh = SubResource("BoxMesh_s0om5")
+
+[node name="Blocco36" type="MeshInstance3D" parent="AlaEst" unique_id=95140875]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 1.9, -6.5)
+material_override = SubResource("StandardMaterial3D_htxhm")
+mesh = SubResource("BoxMesh_ryg4g")
+
+[node name="Blocco37" type="MeshInstance3D" parent="AlaEst" unique_id=350310804]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 1.9, -6.5)
+material_override = SubResource("StandardMaterial3D_b1qrp")
+mesh = SubResource("BoxMesh_fe76k")
+
+[node name="Blocco38" type="MeshInstance3D" parent="AlaEst" unique_id=1537593709]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 3.4, -41)
+material_override = SubResource("StandardMaterial3D_p5pln")
+mesh = SubResource("BoxMesh_oiuw5")
+
+[node name="Blocco39" type="MeshInstance3D" parent="AlaEst" unique_id=1467854885]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 3.4, -31.2)
+material_override = SubResource("StandardMaterial3D_p5pln")
+mesh = SubResource("BoxMesh_mldrc")
+
+[node name="Blocco40" type="MeshInstance3D" parent="AlaEst" unique_id=238004880]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 3.4, -21.3)
+material_override = SubResource("StandardMaterial3D_p5pln")
+mesh = SubResource("BoxMesh_1tiwm")
+
+[node name="Blocco41" type="MeshInstance3D" parent="AlaEst" unique_id=172707753]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 3.4, -11.4)
+material_override = SubResource("StandardMaterial3D_p5pln")
+mesh = SubResource("BoxMesh_xxpw2")
+
+[node name="Blocco42" type="MeshInstance3D" parent="AlaEst" unique_id=437420730]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 3.4, -4.2)
+material_override = SubResource("StandardMaterial3D_p5pln")
+mesh = SubResource("BoxMesh_wghq8")
+
+[node name="Blocco43" type="MeshInstance3D" parent="AlaEst" unique_id=329443136]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 21.95, 3.4, 7.6)
+material_override = SubResource("StandardMaterial3D_p5pln")
+mesh = SubResource("BoxMesh_k08w7")
+
+[node name="Blocco44" type="MeshInstance3D" parent="AlaEst" unique_id=390012068]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 4.8, -39.5)
+material_override = SubResource("StandardMaterial3D_a6jrf")
+mesh = SubResource("BoxMesh_hp4ct")
+
+[node name="Blocco45" type="MeshInstance3D" parent="AlaEst" unique_id=441880111]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 1.9, -39.5)
+material_override = SubResource("StandardMaterial3D_htxhm")
+mesh = SubResource("BoxMesh_suf1q")
+
+[node name="Blocco46" type="MeshInstance3D" parent="AlaEst" unique_id=765249394]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 1.9, -39.5)
+material_override = SubResource("StandardMaterial3D_b1qrp")
+mesh = SubResource("BoxMesh_lxb2r")
+
+[node name="Blocco47" type="MeshInstance3D" parent="AlaEst" unique_id=2121185124]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 4.8, -36.2)
+material_override = SubResource("StandardMaterial3D_a6jrf")
+mesh = SubResource("BoxMesh_ceu5l")
+
+[node name="Blocco48" type="MeshInstance3D" parent="AlaEst" unique_id=906781586]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 1.9, -36.2)
+material_override = SubResource("StandardMaterial3D_htxhm")
+mesh = SubResource("BoxMesh_lv1ug")
+
+[node name="Blocco49" type="MeshInstance3D" parent="AlaEst" unique_id=323227159]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 1.9, -36.2)
+material_override = SubResource("StandardMaterial3D_b1qrp")
+mesh = SubResource("BoxMesh_mofpq")
+
+[node name="Blocco50" type="MeshInstance3D" parent="AlaEst" unique_id=1651886016]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 4.8, -32.9)
+material_override = SubResource("StandardMaterial3D_a6jrf")
+mesh = SubResource("BoxMesh_6kttw")
+
+[node name="Blocco51" type="MeshInstance3D" parent="AlaEst" unique_id=799776829]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 1.9, -32.9)
+material_override = SubResource("StandardMaterial3D_htxhm")
+mesh = SubResource("BoxMesh_oqmj5")
+
+[node name="Blocco52" type="MeshInstance3D" parent="AlaEst" unique_id=271314103]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 1.9, -32.9)
+material_override = SubResource("StandardMaterial3D_b1qrp")
+mesh = SubResource("BoxMesh_uor2d")
+
+[node name="Blocco53" type="MeshInstance3D" parent="AlaEst" unique_id=1095254699]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 4.8, -29.6)
+material_override = SubResource("StandardMaterial3D_a6jrf")
+mesh = SubResource("BoxMesh_bdw5g")
+
+[node name="Blocco54" type="MeshInstance3D" parent="AlaEst" unique_id=602758244]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 1.9, -29.6)
+material_override = SubResource("StandardMaterial3D_htxhm")
+mesh = SubResource("BoxMesh_j6smb")
+
+[node name="Blocco55" type="MeshInstance3D" parent="AlaEst" unique_id=967435328]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 1.9, -29.6)
+material_override = SubResource("StandardMaterial3D_b1qrp")
+mesh = SubResource("BoxMesh_xp7cv")
+
+[node name="Blocco56" type="MeshInstance3D" parent="AlaEst" unique_id=104050739]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 4.8, -26.3)
+material_override = SubResource("StandardMaterial3D_a6jrf")
+mesh = SubResource("BoxMesh_6ff2c")
+
+[node name="Blocco57" type="MeshInstance3D" parent="AlaEst" unique_id=501312301]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 1.9, -26.3)
+material_override = SubResource("StandardMaterial3D_htxhm")
+mesh = SubResource("BoxMesh_ly5pk")
+
+[node name="Blocco58" type="MeshInstance3D" parent="AlaEst" unique_id=1207121084]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 1.9, -26.3)
+material_override = SubResource("StandardMaterial3D_b1qrp")
+mesh = SubResource("BoxMesh_s0u5n")
+
+[node name="Blocco59" type="MeshInstance3D" parent="AlaEst" unique_id=1022196692]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 4.8, -23)
+material_override = SubResource("StandardMaterial3D_a6jrf")
+mesh = SubResource("BoxMesh_8lrju")
+
+[node name="Blocco60" type="MeshInstance3D" parent="AlaEst" unique_id=851221741]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 1.9, -23)
+material_override = SubResource("StandardMaterial3D_htxhm")
+mesh = SubResource("BoxMesh_5kegx")
+
+[node name="Blocco61" type="MeshInstance3D" parent="AlaEst" unique_id=1629467729]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 1.9, -23)
+material_override = SubResource("StandardMaterial3D_b1qrp")
+mesh = SubResource("BoxMesh_afgqn")
+
+[node name="Blocco62" type="MeshInstance3D" parent="AlaEst" unique_id=1329987824]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 4.8, -19.7)
+material_override = SubResource("StandardMaterial3D_a6jrf")
+mesh = SubResource("BoxMesh_jvn2n")
+
+[node name="Blocco63" type="MeshInstance3D" parent="AlaEst" unique_id=626540598]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 1.9, -19.7)
+material_override = SubResource("StandardMaterial3D_htxhm")
+mesh = SubResource("BoxMesh_jegnu")
+
+[node name="Blocco64" type="MeshInstance3D" parent="AlaEst" unique_id=96640490]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 1.9, -19.7)
+material_override = SubResource("StandardMaterial3D_b1qrp")
+mesh = SubResource("BoxMesh_rx6mv")
+
+[node name="Blocco65" type="MeshInstance3D" parent="AlaEst" unique_id=1304627318]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 4.8, -16.4)
+material_override = SubResource("StandardMaterial3D_a6jrf")
+mesh = SubResource("BoxMesh_31js7")
+
+[node name="Blocco66" type="MeshInstance3D" parent="AlaEst" unique_id=714547394]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 1.9, -16.4)
+material_override = SubResource("StandardMaterial3D_htxhm")
+mesh = SubResource("BoxMesh_0a4i0")
+
+[node name="Blocco67" type="MeshInstance3D" parent="AlaEst" unique_id=474117686]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 1.9, -16.4)
+material_override = SubResource("StandardMaterial3D_b1qrp")
+mesh = SubResource("BoxMesh_i0xsp")
+
+[node name="Blocco68" type="MeshInstance3D" parent="AlaEst" unique_id=1304421257]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 4.8, -13.1)
+material_override = SubResource("StandardMaterial3D_a6jrf")
+mesh = SubResource("BoxMesh_kll2q")
+
+[node name="Blocco69" type="MeshInstance3D" parent="AlaEst" unique_id=1436701628]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 1.9, -13.1)
+material_override = SubResource("StandardMaterial3D_htxhm")
+mesh = SubResource("BoxMesh_ft875")
+
+[node name="Blocco70" type="MeshInstance3D" parent="AlaEst" unique_id=188182891]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 1.9, -13.1)
+material_override = SubResource("StandardMaterial3D_b1qrp")
+mesh = SubResource("BoxMesh_6hmxt")
+
+[node name="Blocco71" type="MeshInstance3D" parent="AlaEst" unique_id=543954024]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 4.8, -9.8)
+material_override = SubResource("StandardMaterial3D_a6jrf")
+mesh = SubResource("BoxMesh_rhlye")
+
+[node name="Blocco72" type="MeshInstance3D" parent="AlaEst" unique_id=1465674185]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 1.9, -9.8)
+material_override = SubResource("StandardMaterial3D_htxhm")
+mesh = SubResource("BoxMesh_pqvsh")
+
+[node name="Blocco73" type="MeshInstance3D" parent="AlaEst" unique_id=1970260653]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 1.9, -9.8)
+material_override = SubResource("StandardMaterial3D_b1qrp")
+mesh = SubResource("BoxMesh_3qj4k")
+
+[node name="Blocco74" type="MeshInstance3D" parent="AlaEst" unique_id=1915176906]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 4.8, -6.5)
+material_override = SubResource("StandardMaterial3D_a6jrf")
+mesh = SubResource("BoxMesh_mo8hc")
+
+[node name="Blocco75" type="MeshInstance3D" parent="AlaEst" unique_id=1988964233]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 1.9, -6.5)
+material_override = SubResource("StandardMaterial3D_htxhm")
+mesh = SubResource("BoxMesh_gbg58")
+
+[node name="Blocco76" type="MeshInstance3D" parent="AlaEst" unique_id=146469639]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 1.9, -6.5)
+material_override = SubResource("StandardMaterial3D_b1qrp")
+mesh = SubResource("BoxMesh_le5wj")
+
+[node name="Blocco77" type="MeshInstance3D" parent="AlaEst" unique_id=1066936492]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 3.4, -41)
+material_override = SubResource("StandardMaterial3D_p5pln")
+mesh = SubResource("BoxMesh_2um21")
+
+[node name="Blocco78" type="MeshInstance3D" parent="AlaEst" unique_id=1374356971]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 3.4, -31.2)
+material_override = SubResource("StandardMaterial3D_p5pln")
+mesh = SubResource("BoxMesh_ak6tq")
+
+[node name="Blocco79" type="MeshInstance3D" parent="AlaEst" unique_id=1988294704]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 3.4, -21.3)
+material_override = SubResource("StandardMaterial3D_p5pln")
+mesh = SubResource("BoxMesh_w7qqv")
+
+[node name="Blocco80" type="MeshInstance3D" parent="AlaEst" unique_id=338583772]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 3.4, -11.4)
+material_override = SubResource("StandardMaterial3D_p5pln")
+mesh = SubResource("BoxMesh_3gvdc")
+
+[node name="Blocco81" type="MeshInstance3D" parent="AlaEst" unique_id=1103505386]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 3.4, -4.2)
+material_override = SubResource("StandardMaterial3D_p5pln")
+mesh = SubResource("BoxMesh_h0sjo")
+
+[node name="Blocco82" type="MeshInstance3D" parent="AlaEst" unique_id=789517269]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 3.4, 7.6)
+material_override = SubResource("StandardMaterial3D_p5pln")
+mesh = SubResource("BoxMesh_uqsbb")
+
+[node name="Blocco83" type="MeshInstance3D" parent="AlaEst" unique_id=1166865039]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.05, 0.45, -18)
+material_override = SubResource("StandardMaterial3D_gfi32")
+mesh = SubResource("BoxMesh_12204")
+
+[node name="Blocco84" type="MeshInstance3D" parent="AlaEst" unique_id=1697130948]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.6, 1.2, -9)
+material_override = SubResource("StandardMaterial3D_trkoe")
+mesh = SubResource("BoxMesh_bvlej")
+
+[node name="Corpo" type="StaticBody3D" parent="AlaEst/Blocco84" unique_id=1763072914]
+
+[node name="Forma" type="CollisionShape3D" parent="AlaEst/Blocco84/Corpo" unique_id=1069833261]
+shape = SubResource("BoxShape3D_ycw8e")
+
+[node name="Blocco85" type="MeshInstance3D" parent="AlaEst" unique_id=603014295]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.6, 2.5, -9)
+material_override = SubResource("StandardMaterial3D_2gd4m")
+mesh = SubResource("BoxMesh_61bol")
+
+[node name="Blocco86" type="MeshInstance3D" parent="AlaEst" unique_id=972096879]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.12, 1.75, -9)
+material_override = SubResource("StandardMaterial3D_lix4w")
+mesh = SubResource("BoxMesh_kmrid")
+
+[node name="Blocco87" type="MeshInstance3D" parent="AlaEst" unique_id=1505665182]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33.5, -0.011, -14)
+material_override = SubResource("StandardMaterial3D_c6fgv")
+mesh = SubResource("BoxMesh_fd6dt")
+
+[node name="Blocco88" type="MeshInstance3D" parent="AlaEst" unique_id=85723268]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.1, 0.65, 0.5)
+material_override = SubResource("StandardMaterial3D_gttkg")
+mesh = SubResource("BoxMesh_hiwvf")
+
+[node name="Corpo" type="StaticBody3D" parent="AlaEst/Blocco88" unique_id=1577367308]
+
+[node name="Forma" type="CollisionShape3D" parent="AlaEst/Blocco88/Corpo" unique_id=926954860]
+shape = SubResource("BoxShape3D_ed5de")
+
+[node name="Blocco89" type="MeshInstance3D" parent="AlaEst" unique_id=822109503]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.1, 1.4, 0.5)
+material_override = SubResource("StandardMaterial3D_e31mi")
+mesh = SubResource("BoxMesh_mq14a")
+
+[node name="Blocco90" type="MeshInstance3D" parent="AlaEst" unique_id=913783363]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.1, 0.65, 2.8)
+material_override = SubResource("StandardMaterial3D_gttkg")
+mesh = SubResource("BoxMesh_yf6j3")
+
+[node name="Corpo" type="StaticBody3D" parent="AlaEst/Blocco90" unique_id=1426055476]
+
+[node name="Forma" type="CollisionShape3D" parent="AlaEst/Blocco90/Corpo" unique_id=147245009]
+shape = SubResource("BoxShape3D_e4ynb")
+
+[node name="Blocco91" type="MeshInstance3D" parent="AlaEst" unique_id=610213725]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.1, 1.4, 2.8)
+material_override = SubResource("StandardMaterial3D_a1n43")
+mesh = SubResource("BoxMesh_dfxmq")
+
+[node name="Blocco92" type="MeshInstance3D" parent="AlaEst" unique_id=757769728]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.1, 0.65, 5.1)
+material_override = SubResource("StandardMaterial3D_gttkg")
+mesh = SubResource("BoxMesh_kcoi7")
+
+[node name="Corpo" type="StaticBody3D" parent="AlaEst/Blocco92" unique_id=541929035]
+
+[node name="Forma" type="CollisionShape3D" parent="AlaEst/Blocco92/Corpo" unique_id=1173961193]
+shape = SubResource("BoxShape3D_rkju4")
+
+[node name="Blocco93" type="MeshInstance3D" parent="AlaEst" unique_id=394159279]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.1, 1.4, 5.1)
+material_override = SubResource("StandardMaterial3D_um25j")
+mesh = SubResource("BoxMesh_7dysq")
+
+[node name="Graffito" type="Label3D" parent="AlaEst" unique_id=19253018]
+transform = Transform3D(-4.3639975e-08, -2.4976314e-09, 1, -0.057139147, 0.99836624, 0, -0.99836624, -0.057139147, -4.371139e-08, 28.12, 1.5, -30)
+pixel_size = 0.007
+shaded = true
+modulate = Color(0.45, 0.05, 0.05, 1)
+text = "ZOE"
+font_size = 96
+outline_size = 0
+
+[node name="Graffito2" type="Label3D" parent="AlaEst" unique_id=257992702]
+transform = Transform3D(-4.367793e-08, 1.7099804e-09, 1, 0.03911979, 0.99923456, 0, -0.99923456, 0.03911979, -4.371139e-08, 28.12, 1.3, -21)
+pixel_size = 0.007
+shaded = true
+modulate = Color(0.05, 0.05, 0.06, 1)
+text = "thisMen"
+font_size = 96
+outline_size = 0
+
+[node name="Graffito3" type="Label3D" parent="AlaEst" unique_id=153456585]
+transform = Transform3D(-4.3527386e-08, 4.0064942e-09, 1, 0.09165791, 0.99579054, 0, -0.99579054, 0.09165791, -4.371139e-08, 28.12, 1.7, -14)
+pixel_size = 0.007
+shaded = true
+modulate = Color(0.08, 0.15, 0.4, 1)
+text = "NON APRIRE"
+font_size = 96
+outline_size = 0
+
+[node name="Graffito4" type="Label3D" parent="AlaEst" unique_id=1008862941]
+transform = Transform3D(-4.371026e-08, -3.1396688e-10, 1, -0.0071827252, 0.9999742, 0, -0.9999742, -0.0071827252, -4.371139e-08, 28.12, 1.4, -3)
+pixel_size = 0.007
+shaded = true
+modulate = Color(0.45, 0.05, 0.05, 1)
+text = "CIRO"
+font_size = 96
+outline_size = 0
+
+[node name="Graffito5" type="Label3D" parent="AlaEst" unique_id=283958870]
+transform = Transform3D(-4.370165e-08, -9.225833e-10, 1, -0.021106245, 0.99977726, 0, -0.99977726, -0.021106245, -4.371139e-08, 28.12, 2, 5)
+pixel_size = 0.007
+shaded = true
+modulate = Color(0.05, 0.05, 0.06, 1)
+text = "LIBERATE"
+font_size = 96
+outline_size = 0
+
+[node name="Luce" type="OmniLight3D" parent="AlaEst" unique_id=652552518]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 6, -24)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 2.5
+omni_range = 14.0
+
+[node name="Luce2" type="OmniLight3D" parent="AlaEst" unique_id=1357358121]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 33, 6, 4)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 2.5
 omni_range = 14.0
