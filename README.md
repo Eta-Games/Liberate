@@ -3,7 +3,8 @@
 Sopravvivi dalle 12 alle 6 nella casetta nel bosco. Apri `project.godot` con Godot 4.7+ e premi F5. La mappa è in `main.tscn`, modificabile nell’editor.
 
 - WASD muovi, Shift corri, mouse guarda
-- E: usa porte (pulsanti rossi), telecamere (schermo sul tavolo); tienilo premuto al generatore per ricaricare
+- E davanti a una porta: ci si avvicina, la socchiude e punta la torcia; poi E per uscire o Q per tornare dentro. Al rientro la porta si chiude da sola
+- E: usa telecamere (schermo sul tavolo); tienilo premuto al generatore per ricaricare
 - F: torcia. Puntata addosso a thisMen per due secondi lo scaccia
 - R: ricomincia a fine partita
 

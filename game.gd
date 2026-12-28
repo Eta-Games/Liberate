@@ -16,7 +16,18 @@ const ROUTES := [
 const CAMS := [["EDIFICIO", "radura"], ["CORTILE OVEST", "ovest"], ["CORTILE EST", "est"],
 	["LATO SINISTRO", "sx"], ["LATO DESTRO", "dx"], ["DAVANTI", "fronte"]]
 
-var closed := {"porta_sx": false, "porta_dx": false}
+const HALF_OPEN := 0.8    # radianti (circa 45 gradi)
+const FULL_OPEN := 1.66   # radianti (circa 95 gradi)
+
+var closed := {"porta_sx": true, "porta_dx": true}
+var hinges := {}
+var door_tweens := {}
+var peeking := ""         # porta socchiusa da cui si sta guardando fuori
+var auto_walk := false    # il personaggio si muove da solo
+var walk_tween: Tween
+var peek_yaw := 0.0
+var torch_before := false
+var last_position := Vector3.ZERO
 var foes: Array = []
 var hud := Label.new()
 var center := Label.new()
@@ -49,6 +60,8 @@ var cam_base: Array[float] = []
 @onready var doors := {"porta_sx": $PortaSx, "porta_dx": $PortaDx}
 
 func _ready():
+	for id in doors:
+		make_hinge(id)
 	foes = [make_foe(8.0), make_foe(30.0)]
 	build_ui()
 	body.player = player
@@ -185,10 +198,84 @@ func set_watching(value: bool):
 	if sounds:
 		sounds.static.playing = watching
 
-func toggle_door(id: String):
-	if power > 0:
-		_base_toggle_door(id)
-		sounds.door.play()
+# il cardine sta sul bordo opposto al pomello: la porta si apre verso fuori
+func make_hinge(id: String):
+	var door: Node3D = doors[id]
+	var hinge := Node3D.new()
+	hinge.position = Vector3(door.position.x, door.position.y, door.position.z - 0.825)
+	add_child(hinge)
+	door.reparent(hinge)
+	hinges[id] = hinge
+
+func swing(id: String, angle: float):
+	closed[id] = angle == 0.0
+	if door_tweens.has(id):
+		door_tweens[id].kill()
+	# mentre si muove non deve spingere o incastrare il giocatore
+	var shapes: Array[Node] = doors[id].find_children("*", "CollisionShape3D", true, false)
+	for shape in shapes:
+		shape.disabled = true
+	var tween := create_tween().set_trans(Tween.TRANS_SINE)
+	tween.tween_property(hinges[id], "rotation:y", angle * signf(SPOTS[id].x), 0.6)
+	tween.tween_callback(func():
+		for shape in shapes:
+			shape.disabled = false)
+	door_tweens[id] = tween
+	sounds.door.play()
+
+func walk_to(to: Vector3, yaw: float, seconds: float):
+	auto_walk = true
+	last_position = player.position
+	var from_yaw := player.rotation.y
+	walk_tween = create_tween().set_parallel().set_process_mode(Tween.TWEEN_PROCESS_PHYSICS)
+	walk_tween.tween_property(player, "position", to, seconds)
+	walk_tween.tween_property(camera, "rotation:x", 0.0, seconds)
+	walk_tween.tween_method(func(t: float): player.rotation.y = lerp_angle(from_yaw, yaw, t), 0.0, 1.0, minf(seconds, 0.5))
+	await walk_tween.finished
+	auto_walk = false
+
+# va alla porta, la socchiude e punta la torcia nello spiraglio
+func peek(id: String):
+	var side := signf(SPOTS[id].x)
+	peek_yaw = atan2(-side * cos(0.15), -sin(0.15))
+	await walk_to(Vector3(3.2 * side, player.position.y, 0.5), peek_yaw, 0.8)
+	if over:
+		return
+	peeking = id
+	torch_before = torch.visible
+	torch.visible = power > 0
+	# se thisMen è già lì, lascia il tempo di reagire
+	for foe in foes:
+		if ROUTES[foe.route][foe.step] == id:
+			foe.wait = maxf(foe.wait, 3.0)
+	swing(id, HALF_OPEN)
+
+func go_back():
+	swing(peeking, 0.0)
+	peeking = ""
+	torch.visible = torch_before and power > 0
+
+func go_out():
+	var id := peeking
+	var side := signf(SPOTS[id].x)
+	peeking = ""
+	swing(id, FULL_OPEN)
+	auto_walk = true
+	await get_tree().create_timer(0.6).timeout
+	if not over:
+		walk_to(Vector3(5.6 * side, player.position.y, 0.2), atan2(-side, 0.0), 1.2)
+
+# appena si è di nuovo dentro, le porte aperte si richiudono da sole
+func close_behind():
+	if peeking != "" or auto_walk or outside() or absf(player.position.x) > 3.6:
+		return
+	for id in closed:
+		if not closed[id]:
+			swing(id, 0.0)
+
+# con la porta aperta thisMen si mette nello spiraglio, non dentro l'anta
+func foe_target(id: String) -> Vector3:
+	return SPOTS[id] + (Vector3(0.1, 0, 0.55) if closed.has(id) and not closed[id] else Vector3.ZERO)
 
 func update_foe(foe: Dictionary, delta: float):
 	var node: Node3D = foe.node
@@ -219,7 +306,7 @@ func update_foe(foe: Dictionary, delta: float):
 		if outside():
 			reset_foe(foe, randf_range(8, 12))
 			return
-		if closed.has(route[foe.step]) and not foe.get("knocked", false) and node.position.distance_to(SPOTS[route[foe.step]]) < 0.2:
+		if closed.get(route[foe.step], false) and not foe.get("knocked", false) and node.position.distance_to(SPOTS[route[foe.step]]) < 0.2:
 			foe.knocked = true
 			sounds.knock.play()
 	else:
@@ -345,16 +432,10 @@ func _base_set_watching(value: bool):
 	else:
 		camera.make_current()
 
-func _base_toggle_door(id: String):
-	if power <= 0:
-		return
-	closed[id] = not closed[id]
-	create_tween().tween_property(doors[id], "position:y", 1.25 if closed[id] else 3.7, 0.25)
-
 func spot() -> String:
 	var p := player.position * Vector3(1, 0, 1)
 	for id in closed:
-		if p.distance_to(Vector3(3.9 * signf(SPOTS[id].x), 0, 1.1)) < 1.4:
+		if p.distance_to(Vector3(4.1 * signf(SPOTS[id].x), 0, 0)) < 1.6:
 			return id
 	if p.distance_to(Vector3(0, 0, -0.3)) < 1.8:
 		return "pc"
@@ -377,6 +458,12 @@ func _unhandled_input(event):
 			elif key >= KEY_1 and key <= KEY_6:
 				cam_index = key - KEY_1
 				set_watching(true)
+		elif auto_walk:
+			return
+		elif peeking != "" and key == KEY_E:
+			go_out()
+		elif peeking != "" and (key == KEY_Q or key == KEY_S):
+			go_back()
 		elif key == KEY_F and power > 0:
 			torch.visible = not torch.visible
 			sounds.click.play()
@@ -384,21 +471,34 @@ func _unhandled_input(event):
 			if spot() == "pc":
 				set_watching(true)
 			elif closed.has(spot()):
-				toggle_door(spot())
+				if not outside():
+					peek(spot())
+				elif closed[spot()]:
+					swing(spot(), FULL_OPEN)
 	elif event is InputEventMouseButton and event.pressed and not watching:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not watching and not over:
+	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not watching and not over and not auto_walk:
 		player.rotate_y(-event.relative.x * 0.003)
 		camera.rotation.x = clampf(camera.rotation.x - event.relative.y * 0.003, -1.3, 1.3)
+		if peeking != "":
+			# dalla porta socchiusa si muove solo di poco testa e torcia
+			player.rotation.y = peek_yaw + clampf(angle_difference(peek_yaw, player.rotation.y), -0.35, 0.35)
+			camera.rotation.x = clampf(camera.rotation.x, -0.5, 0.4)
 
 func _physics_process(delta):
 	var move := Vector2.ZERO
-	if not watching and not over:
+	if not watching and not over and not auto_walk and peeking == "":
 		move.x = float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A))
 		move.y = float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))
 	var run := Input.is_physical_key_pressed(KEY_SHIFT)
 	player.velocity = player.basis * Vector3(move.x, 0, move.y).normalized() * (5.0 if run else 2.8)
-	player.move_and_slide()
+	if auto_walk:
+		player.velocity = (player.position - last_position) / delta
+		last_position = player.position
+		move = Vector2(player.velocity.x, player.velocity.z).limit_length(1)
+		run = false
+	else:
+		player.move_and_slide()
 	step_wait -= delta
 	if move != Vector2.ZERO and step_wait <= 0:
 		step_wait = 0.3 if run else 0.5
@@ -410,9 +510,10 @@ func _base_update_foe(foe: Dictionary, delta: float):
 	var route: Array = ROUTES[foe.route]
 	var id: String = route[foe.step]
 	var node: Node3D = foe.node
-	node.position = node.position.move_toward(SPOTS[id], 4.0 * delta)
+	var target := foe_target(id)
+	node.position = node.position.move_toward(target, 4.0 * delta)
 	node.rotation.y = atan2(-node.position.x, 1.1 - node.position.z)
-	if node.position.distance_to(SPOTS[id]) > 0.1:
+	if node.position.distance_to(target) > 0.1:
 		return
 	foe.wait -= delta
 	if id == "finestra" and torch.visible:
@@ -442,6 +543,9 @@ func _base_update_foe(foe: Dictionary, delta: float):
 
 func jumpscare(foe: Dictionary):
 	over = true
+	peeking = ""
+	if walk_tween:
+		walk_tween.kill()
 	set_watching(false)
 	torch.visible = true
 	camera.rotation.x = 0
@@ -472,7 +576,7 @@ func _process(delta):
 		center.text = "6:00\nSei sopravvissuto\n[R] rigioca"
 		return
 	var use := 1
-	for on in [torch.visible, watching, closed.porta_sx, closed.porta_dx]:
+	for on in [torch.visible, watching]:
 		use += int(on)
 	var at := spot()
 	var refuel := at == "gen" and Input.is_physical_key_pressed(KEY_E)
@@ -482,12 +586,10 @@ func _process(delta):
 	elif power > 0:
 		power = maxf(power - delta * (0.15 + 0.22 * (use - 1)), 0)
 		if power == 0:
-			for id in closed:
-				closed[id] = false
-				doors[id].position.y = 3.7
 			lamp.visible = false
 			torch.visible = false
 			set_watching(false)
+	close_behind()
 	var closest := 99.0
 	for foe in foes:
 		update_foe(foe, delta)
@@ -508,3 +610,9 @@ func _process(delta):
 	else:
 		var hints := {"pc": "[E] telecamere", "porta_sx": "[E] porta", "porta_dx": "[E] porta", "gen": "Tieni [E] per ricaricare"}
 		tip.text = hints.get(at, "WASD muovi   Shift corri   F torcia")
+		if closed.has(at) and outside():
+			tip.text = "[E] apri la porta" if closed[at] else ""
+		if peeking != "":
+			tip.text = "[E] esci   [Q] torna dentro"
+		elif auto_walk:
+			tip.text = ""

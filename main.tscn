@@ -1887,7 +1887,7 @@ mesh = SubResource("BoxMesh_e71vb")
 shape = SubResource("BoxShape3D_rnkwl")
 
 [node name="PortaSx" type="MeshInstance3D" parent="." unique_id=1739499779]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 3.7, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 1.25, 0)
 mesh = SubResource("BoxMesh_uit24")
 material_override = SubResource("door_wood")
 
@@ -1897,7 +1897,7 @@ material_override = SubResource("door_wood")
 shape = SubResource("BoxShape3D_ruth0")
 
 [node name="PortaDx" type="MeshInstance3D" parent="." unique_id=1945362829]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 3.7, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 1.25, 0)
 mesh = SubResource("BoxMesh_pjyto")
 material_override = SubResource("door_wood")
 
