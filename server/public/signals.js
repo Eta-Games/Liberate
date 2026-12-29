@@ -249,14 +249,26 @@ async function handle(m){
  if(m.type==='call_end'){if(call?.id===m.id){cleanup();log(m.reason)}return}
  if(m.type==='error'){log('Errore · '+m.error);if($('phoneFeedback'))$('phoneFeedback').textContent=m.error;if($('lobbyStatus'))$('lobbyStatus').textContent=m.error;if(call&&!call.id)cleanup()}
 }
+function linkProblem(text){
+ let bar=$('linkProblem');
+ if(!text){bar?.remove();return}
+ if(!bar){bar=Object.assign(document.createElement('div'),{id:'linkProblem'});bar.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:1500;padding:14px;background:#a40f1f;color:#fff;text-align:center;border-radius:8px';document.body.append(bar)}
+ bar.textContent=text;
+}
+function watchSocket(s){
+ let got=false;
+ s.addEventListener('message',()=>got=true,{once:true});
+ setTimeout(()=>{if(!got&&s===socket&&s.readyState<2)s.close(4001)},8000);
+}
 function connectSession(token){
  clearTimeout(retryTimer);manualClose=false;
  if(socket&&socket.readyState===WebSocket.OPEN)socket.close(1000);
  socket=new WebSocket((location.protocol==='https:'?'wss:':'ws:')+'//'+location.host+'/ws');socket.binaryType='arraybuffer';const s=socket;
+ watchSocket(s);
  s.onopen=()=>s.send(JSON.stringify({token}));
  s.onmessage=e=>{
   if(s!==socket)return;
-  lastMessage=Date.now();if(typeof e.data!=='string')return playVoice(e.data);const m=JSON.parse(e.data);
+  lastMessage=Date.now();linkProblem('');if(typeof e.data!=='string')return playVoice(e.data);const m=JSON.parse(e.data);
   if(m.type==='state'){
    if(!retryCount&&!session)log('Sessione connessa');
    if(retryCount)log('Connessione ripristinata');
@@ -266,6 +278,7 @@ function connectSession(token){
   rtcChain=rtcChain.then(()=>handle(m)).catch(err=>log('Errore voce · '+err.message));
  };
  s.onclose=e=>{
+  if(s===socket&&!manualClose&&e.code!==1000)linkProblem('Collegamento con il PC non riuscito (codice '+e.code+(e.reason?' · '+e.reason:'')+'). Riprovo…');
   if(e.reason.startsWith('GPS'))window.liberateKicked?.(e.reason);
   if(s!==socket)return;clearInterval(pingTimer);connection(false);window.dispatchEvent(new Event('liberate:disconnected'));
   if(!manualClose&&![1000,1008].includes(e.code)){
@@ -289,6 +302,7 @@ window.startSession=async token=>{
   sessionStorage.setItem('liberateToken',token);if(!native)localStorage.setItem('liberateToken',token);connectSession(token);
  }catch(e){
   // Rete assente: il token resta valido, si riprova.
+  linkProblem('Il server non risponde ('+e.message+'). Riprovo…');
   log('Connessione non disponibile, riprovo…');retryTimer=setTimeout(()=>window.startSession(token),3000);
  }
 };
