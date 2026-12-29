@@ -4,6 +4,7 @@ var net := preload("res://net.gd").new()
 var lobby := preload("res://lobby.gd").new()
 var phone := preload("res://phone.gd").new()
 var notice := Label.new()
+var reset := preload("res://reset_button.gd").new()
 
 func _init():
 	board = preload("res://board_net.gd").new()
@@ -11,6 +12,8 @@ func _init():
 func _ready():
 	super()
 	add_child(net)
+	add_child(reset)
+	reset.pressed.connect(new_game)
 	board.net = net
 	phone.net = net
 	add_child(phone)
@@ -52,6 +55,7 @@ func on_state(state: Dictionary):
 	board.apply(state)
 	tower_map.apply(state, net.online)
 	phone.update_roster(state)
+	show_reset(state.game.phase)
 	var phase: String = state.game.phase
 	atmo.moment = moment_of(phase, state.get("flow"))
 	var ending := phase.begins_with("GAME_OVER") or phase == "VICTORY_TEAM"
@@ -148,6 +152,8 @@ func _unhandled_input(event):
 	if lobby.busy():
 		return
 	if net.active and over and event is InputEventKey and event.physical_keycode == KEY_R:
+		if event.pressed and not event.echo:
+			reset.press()
 		return
 	super(event)
 
@@ -162,3 +168,13 @@ func _process(delta):
 	if net.active:
 		time = minf(time, HOUR * 6 - delta - 0.01)
 	super(delta)
+
+func show_reset(phase: String):
+	var ending := phase.begins_with("GAME_OVER") or phase == "VICTORY_TEAM"
+	if ending and not reset.visible:
+		free_mouse(true)
+	reset.set_shown(ending)
+
+func new_game():
+	await lobby.create()
+	reset.button.disabled = false
