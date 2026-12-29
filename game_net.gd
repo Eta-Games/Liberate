@@ -2,6 +2,7 @@ extends "res://game.gd"
 
 var net := preload("res://net.gd").new()
 var link_box := LineEdit.new()
+var notice := Label.new()
 
 func _init():
 	board = preload("res://board_net.gd").new()
@@ -14,8 +15,6 @@ func _ready():
 	net.message.connect(func(text: String): link_box.placeholder_text = text; notice.text = text)
 	build_link_ui()
 	net.start()
-
-var notice := Label.new()
 
 func build_link_ui():
 	var layer := CanvasLayer.new()
