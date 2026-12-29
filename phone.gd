@@ -9,7 +9,10 @@ var expanded := false
 var panel := PanelContainer.new()
 var title := Label.new()
 var status := Label.new()
-var wave := Control.new()
+var view := preload("res://call_view.gd").new()
+var note := ""
+var note_wait := 0.0
+var whisper := AudioStreamPlayer.new()
 var actions := HBoxContainer.new()
 var contacts := VBoxContainer.new()
 var patch_box := VBoxContainer.new()
@@ -42,9 +45,7 @@ func _ready():
 	panel.add_child(box)
 	box.add_child(title)
 	box.add_child(status)
-	wave.custom_minimum_size = Vector2(316, 40)
-	wave.draw.connect(draw_wave)
-	box.add_child(wave)
+	box.add_child(view)
 	box.add_child(actions)
 	accept = button(actions, "[Y] Accetta", command.bind("accept"))
 	mute = button(actions, "", command.bind("mute"))
@@ -60,6 +61,7 @@ func _ready():
 	end_patch = button(patch_box, "Chiudi collegamento", stop_patch)
 	ring.stream = load("res://assets/sfx/click.wav")
 	add_child(ring)
+	add_child(whisper)
 	refresh()
 
 func button(parent: Node, text: String, action: Callable) -> Button:
@@ -91,6 +93,9 @@ func toggle():
 func set_call(value, group_state: String):
 	var was_incoming: bool = call != null and call.incoming
 	call = value
+	if call != null:
+		note = ""
+		note_wait = 0.0
 	group = group_state
 	if call != null and call.incoming and not was_incoming:
 		ring_wait = 0.0
@@ -117,10 +122,11 @@ func update_roster(state: Dictionary):
 	refresh()
 
 func refresh():
-	panel.visible = expanded or call != null or group != ""
+	panel.visible = expanded or call != null or group != "" or note != ""
 	title.text = call.title if call != null else "TELEFONO   [V]"
-	status.text = call.state if call != null else "Nessuna chiamata"
-	wave.visible = call != null
+	status.text = call.state if call != null else (note if note != "" else "Nessuna chiamata")
+	view.state = status.text
+	view.visible = call != null
 	actions.visible = call != null
 	if call != null:
 		accept.visible = call.incoming
@@ -143,20 +149,29 @@ func refresh():
 		end_patch.visible = active != null
 	panel.reset_size.call_deferred()
 
+func on_event(data: Dictionary):
+	if data.type == "call_end":
+		whisper.stop()
+		show_note(str(data.get("reason", "Terminata")))
+		return
+	var path := "res://server/public" + str(data.get("sound", "/go-to-sleep.wav"))
+	whisper.stream = AudioStreamWAV.load_from_file(ProjectSettings.globalize_path(path))
+	whisper.play()
+
+func show_note(text: String):
+	note = text
+	note_wait = 4.0
+	refresh()
+
 func _process(delta):
+	if note_wait > 0:
+		note_wait -= delta
+		if note_wait <= 0:
+			note = ""
+			refresh()
 	if call == null:
 		return
-	wave.queue_redraw()
 	ring_wait -= delta
 	if call.incoming and ring_wait <= 0:
 		ring_wait = 1.2
 		ring.play()
-
-func draw_wave():
-	var lost: bool = "perso" in call.state.to_lower() or "riconnessione" in call.state.to_lower()
-	var strength := 17.0 if call.state == "Voce connessa" else 5.0
-	var points := PackedVector2Array()
-	for x in range(0, 317, 4):
-		var y := randf_range(-17, 17) if lost else sin(x / 9.0 + Time.get_ticks_msec() / 90.0) * randf() * strength
-		points.append(Vector2(x, 20 + y))
-	wave.draw_polyline(points, Color("ff5468") if lost else Color("78e3b2"), 1.5)

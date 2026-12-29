@@ -5,6 +5,7 @@ signal message(text: String)
 signal failed(text: String)
 signal gps_reply(data: Dictionary)
 signal call_changed(call, group: String)
+signal call_event(data: Dictionary)
 
 const SAVE := "user://server.txt"
 
@@ -115,6 +116,11 @@ func handle_call(data: Dictionary):
 		return
 	var id := str(data.get("id", ""))
 	var mine: bool = call != null and call.id == id
+	if type == "call_resume" and not mine:
+		send({"type": "call_end", "id": id})
+		return
+	if type in ["call_whisper", "call_end"] and mine:
+		call_event.emit(data)
 	if type == "call_incoming":
 		call = {"id": id, "title": str(data.get("fromName", "Giocatore")) + " ti sta chiamando", "state": "Chiamata in arrivo", "incoming": true, "muted": false}
 	elif type == "call_ringing":

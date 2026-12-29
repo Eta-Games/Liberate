@@ -14,7 +14,11 @@ func _ready():
 	AudioServer.add_bus(bus)
 	AudioServer.set_bus_name(bus, "Mic")
 	AudioServer.add_bus_effect(bus, capture)
+	AudioServer.add_bus_effect(bus, AudioEffectSpectrumAnalyzer.new())
 	AudioServer.set_bus_volume_db(bus, -80.0)
+	AudioServer.add_bus(bus + 1)
+	AudioServer.set_bus_name(bus + 1, "Voce")
+	AudioServer.add_bus_effect(bus + 1, AudioEffectSpectrumAnalyzer.new())
 	var mic := AudioStreamPlayer.new()
 	mic.stream = AudioStreamMicrophone.new()
 	mic.bus = "Mic"
@@ -24,6 +28,7 @@ func _ready():
 	generator.mix_rate = RATE
 	generator.buffer_length = 0.2
 	output.stream = generator
+	output.bus = "Voce"
 	add_child(output)
 	output.play()
 

@@ -15,6 +15,8 @@ func _ready():
 	phone.net = net
 	add_child(phone)
 	net.call_changed.connect(phone.set_call)
+	net.call_event.connect(phone.on_event)
+	net.failed.connect(phone.show_note)
 	phone.toggled.connect(func(): free_mouse(phone.expanded or lobby.panel.visible or board.visible or tower_map.visible or notebook.visible or watching))
 	net.state_changed.connect(on_state)
 	net.message.connect(func(text: String): notice.text = text + "   [F2] partita   [G] mappa"; lobby.info.text = text)
