@@ -44,6 +44,7 @@ func on_state(state: Dictionary):
 	board.apply(state)
 	phone.update_roster(state)
 	var phase: String = state.game.phase
+	atmo.moment = moment_of(phase, state.get("flow"))
 	var ending := phase.begins_with("GAME_OVER") or phase == "VICTORY_TEAM"
 	if ending and not over:
 		over = true
@@ -55,6 +56,22 @@ func on_state(state: Dictionary):
 	elif not ending and over and net.active:
 		over = false
 		center.text = ""
+
+func moment_of(phase: String, flow) -> int:
+	if phase == "LOBBY":
+		return 0
+	if phase == "ACT1":
+		return 1
+	if phase == "ACT2":
+		return 2
+	if phase == "ACT3":
+		return 3 if flow == null or flow.stage == "SEARCH" else 4
+	return 4
+
+# online comanda il server
+func update_moment():
+	if not net.active:
+		super()
 
 func take_photo():
 	if not net.active:

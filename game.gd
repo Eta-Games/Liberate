@@ -17,6 +17,7 @@ var walk_tween: Tween
 var peek_yaw := 0.0
 var torch_before := false
 var last_position := Vector3.ZERO
+var atmo := preload("res://atmosphere.gd").new()
 var board := preload("res://board.gd").new()
 var notebook := preload("res://notebook.gd").new()
 const BOARD_AT := Vector3(0, 1.65, 2.97)   # parete di fondo
@@ -54,6 +55,8 @@ var cam_base: Array[float] = []
 @onready var doors := {"porta_sx": $PortaSx, "porta_dx": $PortaDx}
 
 func _ready():
+	atmo.setup(env, $Luna)
+	add_child(atmo)
 	for id in doors:
 		make_hinge(id)
 	smoke_texture = make_smoke_texture()
@@ -262,6 +265,11 @@ func _base_set_watching(value: bool):
 		cams[cam_index].make_current()
 	else:
 		camera.make_current()
+
+# senza partita online il momento segue l'orologio della notte
+func update_moment():
+	var night := time / (HOUR * 6)
+	atmo.moment = 0 if night < 0.05 else (1 if night < 0.34 else (2 if night < 0.67 else (3 if night < 0.92 else 4)))
 
 func spot() -> String:
 	var p := player.position * Vector3(1, 0, 1)
@@ -476,6 +484,7 @@ func _process(delta):
 	close_behind()
 	body.update(delta, outside(), false)
 	var hour := int(time / HOUR)
+	update_moment()
 	hud.text = "%d:00    Energia %d%%    Consumo %s" % [12 if hour == 0 else hour, ceili(power), "|".repeat(use)]
 	if watching:
 		var clock := int(time / HOUR * 3600)
