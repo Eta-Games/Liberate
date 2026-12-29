@@ -1,0 +1,78 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {openDB,createRoom,joinRoom,authenticate,execute,snapshot,profiles} from '../src/game.js';
+import {initWorker,tick} from '../src/worker.js';
+
+function lobby(){
+ const db=openDB();initWorker(db);const room=createRoom(db),admin=authenticate(db,room.token);
+ const phones=['Ada','Berto','Cora'].map(name=>authenticate(db,joinRoom(db,room.invite,name).token));
+ db.prepare('UPDATE players SET online_at=?,inside_base=0').run(100000);
+ execute(db,admin,'origin','SET_ORIGIN',{lat:43.77,lon:11.25},100000);
+ const {centralinista}=execute(db,admin,'start','START_ROUND',{},100000);
+ execute(db,admin,'pick','PICK_CENTRALINISTA',{target:centralinista},100000);
+ return {db,admin:authenticate(db,room.token),phones:phones.map(p=>db.prepare('SELECT * FROM players WHERE id=?').get(p.id)),game:admin.game_id};
+}
+
+test('the PC host is outside the phone draw and the Centralinista cannot see hidden roles or the active entity',()=>{
+ const {db,admin,phones,game}=lobby();
+ const players=db.prepare('SELECT role,inside_base,alive,is_admin FROM players WHERE game_id=? AND is_admin=0').all(game);
+ assert.equal(players.filter(p=>p.role==='centralinista').length,1);
+ assert.equal(players.filter(p=>p.role==='impostor').length,1);
+ assert.equal(players.filter(p=>p.role==='explorer').length,1);
+ assert.ok(players.every(p=>p.inside_base===1&&p.alive===1));
+ assert.equal(db.prepare('SELECT alive FROM players WHERE game_id=? AND is_admin=1').get(game).alive,0);
+ assert.equal(admin.role,'centralinista');
+ const s=snapshot(db,game,players.find(p=>p.role==='centralinista')&&db.prepare("SELECT id FROM players WHERE game_id=? AND role='centralinista'").get(game).id);
+ assert.ok(s.players.every(p=>!Object.hasOwn(p,'role')));
+ assert.deepEqual(s.entities.map(e=>e.id),['ENTITÀ']);
+ assert.equal(s.game.entity_catalog.length,profiles.length);
+ assert.equal(Object.hasOwn(s.game,'shadow_wallet'),false);
+  db.close();
+});
+
+test('the final vote ends with the team victory or the wrong-entity result',()=>{
+ for(const correct of profiles.length>1?[true,false]:[true]){
+  const {db,phones,game}=lobby();
+  const central=db.prepare("SELECT * FROM players WHERE game_id=? AND role='centralinista'").get(game);
+  execute(db,central,'act2','ADVANCE',{},100001);execute(db,central,'act3','ADVANCE',{},100002);
+  const actual=db.prepare('SELECT id FROM entities WHERE game_id=?').get(game).id;
+  const choice=correct?actual:profiles.find(p=>p.id!==actual).id;
+  db.prepare("UPDATE players SET alive=0 WHERE game_id=? AND role='impostor'").run(game);
+  execute(db,central,'vote','VOTE',{entity:choice},100003);
+  assert.equal(db.prepare('SELECT phase FROM games WHERE id=?').get(game).phase,correct?'VICTORY_TEAM':'GAME_OVER_WRONG_ENTITY');
+  db.close();
+ }
+});
+
+test('the Impostor budget stays private and separate from the team wallet',()=>{
+ const {db,admin,phones,game}=lobby(),impostor=phones.find(p=>db.prepare("SELECT role FROM players WHERE id=?").get(p.id).role==='impostor');
+ execute(db,impostor,'shadow','SHADOW',{item:'DROP-CALL'},100001);
+ execute(db,impostor,'noise','SHADOW',{item:'NOISE-BLEED'},100002);
+ const imp=snapshot(db,game,impostor.id),team=snapshot(db,game,admin.id);
+ assert.equal(imp.game.shadow_wallet,7);assert.equal(team.game.shadow_wallet,undefined);assert.equal(team.game.wallet,20);
+ assert.ok(team.activity.some(e=>e.type==='NOISE'));
+ db.close();
+});
+
+test('the server generates anonymous leak photos during the round',()=>{
+ const {db,admin,game}=lobby();tick(db,100001);
+ const photos=snapshot(db,game,admin.id).photos;
+ assert.equal(photos.length,1);assert.equal(photos[0].kind,'leak');assert.equal(photos[0].owner,'system');
+ db.close();
+});
+
+test('the game is lost when the Centralinista dies',()=>{
+ const {db,game}=lobby();
+ db.prepare("UPDATE players SET alive=0 WHERE game_id=? AND role='centralinista'").run(game);
+ tick(db,100010);
+ assert.equal(db.prepare('SELECT phase FROM games WHERE id=?').get(game).phase,'GAME_OVER_CENTRALINISTA');
+ db.close();
+});
+
+test('Last Man Standing timer ends the round after its deadline',()=>{
+ const {db,game}=lobby();
+ db.prepare("UPDATE games SET phase='LAST_MAN_STANDING',vote_deadline=101000 WHERE id=?").run(game);
+ tick(db,100999);assert.equal(db.prepare('SELECT phase FROM games WHERE id=?').get(game).phase,'LAST_MAN_STANDING');
+ tick(db,101000);assert.equal(db.prepare('SELECT phase FROM games WHERE id=?').get(game).phase,'GAME_OVER_VOTE');
+ db.close();
+});

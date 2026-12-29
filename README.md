@@ -17,12 +17,10 @@ Il generatore è fuori, a destra in fondo. Suoni e texture in `assets/sfx` e `as
 
 ## Online (Centralinista)
 
-Il gioco funziona da solo oppure collegato al server del ramo `main`.
+Serve Node 22.13+; una volta sola: `cd server && npm install`. Non esiste una console web.
 
-1. Sul ramo `main`: `npm install`, `npm start`, poi crea la lobby da `http://127.0.0.1:3000/login`.
-2. Nella console web premi **Copia codice Godot**.
-3. In Godot premi F1, incolla il codice e premi Invio.
+1. Esegui il tunnel: `tailscale funnel 3000` (l'https serve ai telefoni per microfono e GPS).
+2. In Godot (F5) premi **Crea partita**, incolla l'indirizzo https del tunnel e copia il link d'invito.
+3. Quando i telefoni sono nella lobby: **Avvia round**, poi conferma il Centralinista.
 
-Online sono condivisi tabellone (indizi, note, segnalazioni, foto, fili) e fine partita. Le foto scattate con C arrivano anche alla console web. Telecamere, porte, torcia, generatore e taccuino restano locali.
-
-Chiamate: V apre il telefono (rubrica e PATCH-LINK), Y accetta, N rifiuta o chiude, M muta. Godot comanda la console web, che deve restare aperta sullo stesso PC perché microfono e voce passano da lì. Consenti il microfono al browser. Il codice dà accesso alla sessione: non condividerlo.
+F2 apre lobby e comandi di partita. V apre il telefono (Y accetta, N chiude, M muta); la voce passa dal gioco. Usa le cuffie: non c'è cancellazione dell'eco.

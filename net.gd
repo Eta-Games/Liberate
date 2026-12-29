@@ -14,6 +14,16 @@ var active := false
 var wait := 0.0
 var online: Array = []
 var patch = null
+var call = null
+var group_state := ""
+var me := {}
+var voice := preload("res://voice.gd").new()
+
+func _ready():
+	add_child(voice)
+	voice.send_packet = func(data: PackedByteArray):
+		if authenticated and socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
+			socket.send(data)
 
 func start():
 	var args := OS.get_cmdline_user_args()
@@ -34,6 +44,9 @@ func link(code: String):
 	open_socket()
 
 func open_socket():
+	call = null
+	group_state = ""
+	voice.set_live(false)
 	if socket:
 		socket.close()
 	socket = WebSocketPeer.new()
@@ -53,11 +66,15 @@ func _process(delta):
 			authenticated = true
 			socket.send_text(JSON.stringify({"token": token, "client": "godot"}))
 		while socket.get_available_packet_count() > 0:
-			receive(JSON.parse_string(socket.get_packet().get_string_from_utf8()))
+			var packet := socket.get_packet()
+			if socket.was_string_packet():
+				receive(JSON.parse_string(packet.get_string_from_utf8()))
+			else:
+				voice.receive(packet)
 	elif status == WebSocketPeer.STATE_CLOSED:
 		if socket.get_close_code() == 1008:
 			active = false
-			message.emit("Codice scaduto: [F1] per incollarne uno nuovo")
+			message.emit("Partita scaduta: [F2] per crearne una nuova")
 			return
 		wait -= delta
 		if wait <= 0:
@@ -70,16 +87,77 @@ func receive(data):
 		message.emit("Online - " + str(data.state.game.phase))
 		online = data.get("online", [])
 		patch = data.get("patch")
+		me = data.state.me
+		var flow = data.state.get("flow")
+		var remote: bool = flow != null and flow.stage == "BRIEFING" and flow.mode == "remote"
+		if not remote and group_state != "":
+			group_state = ""
+			voice.set_live(false)
+		elif remote and group_state == "":
+			group_state = "join"
+		call_changed.emit(call, group_state)
 		state_changed.emit(data.state)
-	elif data.get("type") == "call_status":
-		call_changed.emit(data.get("call"), str(data.get("group", "")))
 	elif data.get("type") == "error":
 		message.emit(str(data.error))
+	else:
+		handle_call(data)
 
 func new_key() -> String:
 	return "godot-%d-%d" % [Time.get_ticks_usec(), randi()]
 
+func handle_call(data: Dictionary):
+	var type := str(data.get("type"))
+	var id := str(data.get("id", ""))
+	var mine: bool = call != null and call.id == id
+	if type == "call_incoming":
+		call = {"id": id, "title": str(data.get("fromName", "Giocatore")) + " ti sta chiamando", "state": "Chiamata in arrivo", "incoming": true, "muted": false}
+	elif type == "call_ringing":
+		call = {"id": id, "title": "Chiamata", "state": "Squilla", "incoming": false, "muted": false}
+	elif type in ["call_accepted", "call_connected"] and mine:
+		call.state = "Voce connessa"
+		call.incoming = false
+		voice.set_live(true)
+	elif type == "call_glitch" and mine:
+		call.state = "Segnale perso"
+		voice.muted = true
+	elif type == "call_restore" and mine:
+		call.state = "Voce connessa"
+		voice.muted = call.muted
+	elif type == "call_end" and mine:
+		call = null
+		voice.set_live(false)
+	else:
+		return
+	call_changed.emit(call, group_state)
+
+# Comandi del telefono in gioco.
+func command(data: Dictionary):
+	var id: String = call.id if call else ""
+	match data.cmd:
+		"call": send({"type": "call_start", "target": data.target})
+		"accept": send({"type": "call_accept", "id": id})
+		"hang":
+			send({"type": "call_end", "id": id})
+			call = null
+			voice.set_live(false)
+		"mute":
+			call.muted = not call.muted
+			voice.muted = call.muted
+		"patch": send({"type": "call_patch", "a": data.a, "b": data.b})
+		"unpatch": send({"type": "call_end", "id": data.target})
+		"group":
+			send({"type": "group_join"})
+			voice.set_live(true)
+			group_state = "Muta microfono"
+		"groupMute":
+			voice.muted = not voice.muted
+			group_state = "Riattiva microfono" if voice.muted else "Muta microfono"
+	call_changed.emit(call, group_state)
+
 func send(data: Dictionary):
+	if data.type == "remote":
+		command(data)
+		return
 	if authenticated and socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
 		socket.send_text(JSON.stringify(data))
 

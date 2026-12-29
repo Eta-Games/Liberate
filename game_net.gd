@@ -1,7 +1,7 @@
 extends "res://game.gd"
 
 var net := preload("res://net.gd").new()
-var link_box := LineEdit.new()
+var lobby := preload("res://lobby.gd").new()
 var phone := preload("res://phone.gd").new()
 var notice := Label.new()
 
@@ -17,11 +17,12 @@ func _ready():
 	net.call_changed.connect(phone.set_call)
 	phone.toggled.connect(func(): free_mouse(phone.expanded or board.visible or notebook.visible or watching))
 	net.state_changed.connect(on_state)
-	net.message.connect(func(text: String): link_box.placeholder_text = text; notice.text = text)
-	build_link_ui()
-	net.start()
+	net.message.connect(func(text: String): notice.text = text + "   [F2]"; lobby.info.text = text)
+	build_ui_online()
+	if await lobby.ensure_server():
+		net.start()
 
-func build_link_ui():
+func build_ui_online():
 	var layer := CanvasLayer.new()
 	layer.layer = 4
 	add_child(layer)
@@ -29,28 +30,15 @@ func build_link_ui():
 	notice.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	notice.offset_right = -24
 	notice.offset_top = 16
-	notice.text = "[F1] collega al server"
+	notice.text = "[F2] partita"
 	layer.add_child(notice)
-	link_box.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	link_box.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	link_box.offset_top = 80
-	link_box.custom_minimum_size.x = 800
-	link_box.placeholder_text = "Incolla il codice Godot copiato dalla console web e premi Invio"
-	link_box.secret = true
-	link_box.text_submitted.connect(func(text: String):
-		net.link(text)
-		toggle_link())
-	link_box.hide()
-	layer.add_child(link_box)
-
-func toggle_link():
-	link_box.visible = not link_box.visible
-	if link_box.visible:
-		link_box.clear()
-		link_box.grab_focus()
-	free_mouse(link_box.visible or board.visible or notebook.visible or watching)
+	lobby.net = net
+	add_child(lobby)
+	lobby.toggled.connect(func(): free_mouse(lobby.panel.visible or board.visible or notebook.visible or watching))
+	free_mouse(true)
 
 func on_state(state: Dictionary):
+	lobby.apply(state)
 	board.apply(state)
 	phone.update_roster(state)
 	var phase: String = state.game.phase
@@ -87,12 +75,11 @@ func take_photo():
 		sounds.click.play()
 
 func _input(event):
-	if event is InputEventKey and event.pressed and not event.echo:
-		if event.physical_keycode == KEY_F1 or (link_box.visible and event.physical_keycode == KEY_ESCAPE):
-			toggle_link()
-			get_viewport().set_input_as_handled()
-			return
-	if not link_box.visible and not phone_key(event):
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F2:
+		lobby.toggle()
+		get_viewport().set_input_as_handled()
+		return
+	if not lobby.panel.visible and not phone_key(event):
 		super(event)
 
 func phone_key(event: InputEvent) -> bool:
@@ -117,14 +104,14 @@ func phone_key(event: InputEvent) -> bool:
 	return true
 
 func _unhandled_input(event):
-	if link_box.visible:
+	if lobby.panel.visible:
 		return
 	if net.active and over and event is InputEventKey and event.physical_keycode == KEY_R:
 		return
 	super(event)
 
 func _physics_process(delta):
-	if not link_box.visible:
+	if not lobby.panel.visible:
 		super(delta)
 
 func _process(delta):

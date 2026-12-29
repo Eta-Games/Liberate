@@ -1,0 +1,21 @@
+/* Nastro rovinato: segnale analogico + glitch digitale */
+body,body.ops{background:radial-gradient(ellipse at 80% 0,#3a0c14,transparent 55%),#08070a}
+body:after{content:"";position:fixed;inset:0;z-index:40;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#0003 2px 3px),radial-gradient(ellipse,#0000 60%,#000a)}
+h1,h2,.brand b,#phase,.eyebrow{font-family:VT323,Consolas,monospace;font-weight:400;letter-spacing:.04em}
+h1{font-size:2.8rem;text-shadow:2px 0 #ff2b4e99,-2px 0 #27e0d699}
+h2{font-size:1.6rem;text-shadow:1px 0 #ff2b4e88,-1px 0 #27e0d688}
+*{backdrop-filter:none!important}
+.panel{border-radius:2px;border-color:#4a2a33;box-shadow:inset 0 1px #ff5c6c22}
+button,.button-link,input,select{border-radius:1px}
+button:hover:not(:disabled),.button-link:hover{box-shadow:-3px 0 #27e0d6aa,3px 0 #ff2b4eaa}
+h1:hover{animation:jit .25s steps(3) 2}
+@keyframes jit{33%{transform:translate(-3px,1px);clip-path:inset(20% 0 30%)}66%{transform:translate(3px,-1px)}}
+#fx{position:fixed;inset:0;z-index:100;display:grid;place-content:center;text-align:center;padding:24px;background:#050305;color:#f3ecec;font-family:VT323,Consolas,monospace;pointer-events:none;animation:tape 2.8s forwards}
+#fx:before{content:"";position:absolute;left:0;right:0;height:18vh;background:repeating-linear-gradient(0deg,#fff2 0 1px,#0000 1px 4px);animation:roll 1.4s linear 2}
+#fx b{font-size:clamp(3rem,13vw,9rem);font-weight:400;line-height:1;text-shadow:5px 0 #ff2b4e,-5px 0 #27e0d6;animation:tear .5s steps(2) 3}
+#fx span{font-size:clamp(1.3rem,4vw,2rem);color:#d9b9bd;margin-top:16px}
+#fx.win b{text-shadow:5px 0 #3dff9a,-5px 0 #2778e0}
+@keyframes tape{0%{clip-path:inset(49.5% 0);opacity:1}10%,82%{clip-path:inset(0)}92%{clip-path:inset(49.5% 0)}100%{clip-path:inset(50% 50%);opacity:0;visibility:hidden}}
+@keyframes roll{from{top:-20vh}to{top:100vh}}
+@keyframes tear{25%{transform:translateX(-14px) skewX(12deg);clip-path:inset(10% 0 45%)}75%{transform:translateX(12px);clip-path:inset(55% 0 5%)}}
+@media(prefers-reduced-motion:reduce){#fx,#fx *,#fx:before,h1:hover{animation:none}#fx:before{display:none}}

@@ -1,2 +1,7 @@
 .godot/
 *.uid
+server/node_modules/
+server/*.sqlite*
+server/demo-credentials.json
+demo-credentials.json
+server/models/
