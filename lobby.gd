@@ -15,6 +15,8 @@ var map := preload("res://map.gd").new()
 var side := VBoxContainer.new()
 var public_url := ""
 var funnel_pid := -1
+var funnel_run := {}
+var funnel_state := Label.new()
 var pages := {}
 var tabs := {}
 var summary := Label.new()
@@ -82,6 +84,7 @@ func _ready():
 	settings.add_child(address)
 	link.editable = false
 	settings.add_child(link)
+	add_funnel_state()
 	button(settings, "Copia link", func(): DisplayServer.clipboard_set(link.text))
 	settings.add_child(summary)
 	settings.hide()
@@ -144,6 +147,10 @@ func _ready():
 	open_page("Panoramica")
 	panel.hide()
 	update_room.call_deferred()
+
+func add_funnel_state():
+	funnel_state.add_theme_color_override("font_color", Color("27e0d6"))
+	settings.add_child(funnel_state)
 
 func ask_positions():
 	var count := phones().size() if state else 0
@@ -313,17 +320,6 @@ func find_public_url():
 		if host != "":
 			public_url = "https://" + host
 
-func reachable(url: String) -> bool:
-	var request := HTTPRequest.new()
-	request.timeout = 5.0
-	add_child(request)
-	var code := 0
-	if request.request(url + "/session") == OK:
-		var result: Array = await request.request_completed
-		code = result[1]
-	request.queue_free()
-	return code == 401
-
 # Accende il funnel (se non lo è già) e mette l'indirizzo nel link d'invito.
 func start_funnel():
 	problem.text = ""
@@ -335,15 +331,37 @@ func start_funnel():
 	address.text = public_url
 	FileAccess.open(PUBLIC, FileAccess.WRITE).store_string(public_url)
 	show_link()
-	if await reachable(public_url):
-		return
-	if funnel_pid <= 0 or not OS.is_process_running(funnel_pid):
-		funnel_pid = OS.create_process("tailscale", ["funnel", str(PORT)])
-	for attempt in 6:
-		await get_tree().create_timer(2.0).timeout
-		if await reachable(public_url):
+	if not funnel_on():
+		open_funnel()
+	for attempt in 8:
+		if funnel_on():
+			problem.text = ""
+			funnel_state.text = "Funnel attivo: " + public_url
 			return
-	problem.text = "Il funnel non risponde ancora: lancia «tailscale funnel %d» in un terminale e guarda cosa dice." % PORT
+		await get_tree().create_timer(2.0).timeout
+	funnel_state.text = ""
+	problem.text = "Funnel non attivo, i telefoni non possono collegarsi.\n" + funnel_output()
+
+func funnel_on() -> bool:
+	var output: Array = []
+	OS.execute("tailscale", ["funnel", "status"], output)
+	var text := "".join(output)
+	return text.contains("(Funnel on)") and text.contains(":%d" % PORT)
+
+func open_funnel():
+	if funnel_pid > 0 and OS.is_process_running(funnel_pid):
+		return
+	funnel_run = OS.execute_with_pipe("tailscale", ["funnel", str(PORT)], false)
+	funnel_pid = funnel_run.get("pid", -1)
+
+func funnel_output() -> String:
+	var text := ""
+	for pipe in ["stdio", "stderr"]:
+		if funnel_run.has(pipe):
+			text += funnel_run[pipe].get_buffer(4000).get_string_from_utf8()
+	if text.strip_edges() == "":
+		return "Lancia «tailscale funnel %d» in un terminale e guarda cosa dice." % PORT
+	return text.strip_edges().right(600)
 
 # Prova Node e le librerie prima di lanciare il server, così l'errore si vede.
 func check_server() -> String:
