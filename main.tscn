@@ -1,6 +1,6 @@
 [gd_scene format=4]
 
-[ext_resource type="Script" path="res://game.gd" id="1_dg77c"]
+[ext_resource type="Script" path="res://game_net.gd" id="1_dg77c"]
 [ext_resource type="Texture2D" path="res://assets/gen/planks.jpg" id="2_ycdy4"]
 [ext_resource type="Texture2D" path="res://assets/gen/planks_n.png" id="3_w48qg"]
 [ext_resource type="Texture2D" path="res://assets/gen/bark.jpg" id="4_vivmo"]

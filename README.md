@@ -14,3 +14,13 @@ Sopravvivi dalle 12 alle 6 nella casetta nel bosco. Apri `project.godot` con God
 I suoni si rigenerano con `python3 tools/gen_sfx.py`.
 
 Il generatore è fuori, a destra in fondo. Suoni e texture in `assets/sfx` e `assets/gen` sono generati da script. Le texture PBR 2048×2048 si rigenerano con `python3 tools/gen_textures.py`.
+
+## Online (Centralinista)
+
+Il gioco funziona da solo oppure collegato al server del ramo `main`.
+
+1. Sul ramo `main`: `npm install`, `npm start`, poi crea la lobby da `http://127.0.0.1:3000/login`.
+2. Nella console web premi **Copia codice Godot**.
+3. In Godot premi F1, incolla il codice e premi Invio.
+
+Online sono condivisi tabellone (indizi, note, segnalazioni, foto, fili) e fine partita. Le foto scattate con C arrivano anche alla console web. Telecamere, porte, torcia, generatore e taccuino restano locali. Il codice dà accesso alla sessione: non condividerlo.
