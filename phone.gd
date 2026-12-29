@@ -1,11 +1,11 @@
 extends CanvasLayer
 
-signal toggled
+const MENU_WIDTH := 340.0
 
 var net: Node
+var device: Node3D   # il telefono fisico (telefono.tscn)
 var call = null
 var group := ""
-var expanded := false
 var panel := PanelContainer.new()
 var title := Label.new()
 var status := Label.new()
@@ -26,23 +26,33 @@ var join: Button
 var group_mute: Button
 var connect_patch: Button
 var end_patch: Button
-var ring := AudioStreamPlayer.new()
 var ring_wait := 0.0
 var roster := ""
 
 func _ready():
-	layer = 5 # sopra il menu e la mappa: la chiamata si vede sempre
+	layer = 2
+	# niente schermo pieno: il telefono resta in vista a sinistra, il menu a destra
+	var root := Control.new()
+	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(root)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.02, 0.07, 0.04, 0.93)
 	style.border_color = Color(0.55, 0.9, 0.65, 0.8)
-	style.set_border_width_all(2)
+	style.border_width_left = 3
 	style.set_content_margin_all(12)
+	style.content_margin_top = 56
 	panel.add_theme_stylebox_override("panel", style)
-	panel.position = Vector2(24, 70)
-	panel.custom_minimum_size.x = 340
-	add_child(panel)
+	root.add_child(panel)
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	panel.add_child(scroll)
 	var box := VBoxContainer.new()
-	panel.add_child(box)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var help := Label.new()
+	help.text = "[E] o [Esc] riaggancia"
+	box.add_child(help)
+	scroll.add_child(box)
 	box.add_child(title)
 	box.add_child(status)
 	box.add_child(view)
@@ -59,9 +69,8 @@ func _ready():
 	patch_box.add_child(second)
 	connect_patch = button(patch_box, "Collega i due", start_patch)
 	end_patch = button(patch_box, "Chiudi collegamento", stop_patch)
-	ring.stream = load("res://assets/sfx/click.wav")
-	add_child(ring)
 	add_child(whisper)
+	hide()
 	refresh()
 
 func button(parent: Node, text: String, action: Callable) -> Button:
@@ -85,19 +94,36 @@ func start_patch():
 func stop_patch():
 	net.send({"type": "remote", "cmd": "unpatch", "target": net.patch.call.id})
 
-func toggle():
-	expanded = not expanded
+func open():
+	show()
 	refresh()
-	toggled.emit()
+	panel.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+	panel.offset_left = 0
+	panel.offset_right = MENU_WIDTH
+	var slide := create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC)
+	slide.tween_property(panel, "offset_left", -MENU_WIDTH, 0.25)
+	slide.tween_property(panel, "offset_right", 0.0, 0.25)
+
+# allontanarsi vuol dire riagganciare; una chiamata in arrivo continua a squillare
+func close():
+	hide()
+	if call != null and not call.incoming:
+		command("hang")
+
+func ringing() -> bool:
+	return call != null and call.incoming
 
 func set_call(value, group_state: String):
-	var was_incoming: bool = call != null and call.incoming
+	var was_incoming := ringing()
 	call = value
 	if call != null:
 		note = ""
 		note_wait = 0.0
+		# senza nessuno alla cornetta una chiamata non può restare aperta
+		if not call.incoming and not visible:
+			command.call_deferred("hang")
 	group = group_state
-	if call != null and call.incoming and not was_incoming:
+	if ringing() and not was_incoming:
 		ring_wait = 0.0
 	refresh()
 
@@ -122,9 +148,9 @@ func update_roster(state: Dictionary):
 	refresh()
 
 func refresh():
-	panel.visible = expanded or call != null or group != "" or note != ""
-	title.text = call.title if call != null else "TELEFONO   [V]"
-	status.text = call.state if call != null else (note if note != "" else "Nessuna chiamata")
+	var line: bool = net != null and net.active
+	title.text = call.title if call != null else "TELEFONO"
+	status.text = call.state if call != null else (note if note != "" else ("Nessuna chiamata" if line else "Nessuna linea: [F2] crea una partita"))
 	view.state = status.text
 	view.visible = call != null
 	actions.visible = call != null
@@ -136,9 +162,9 @@ func refresh():
 	join.visible = group == "join"
 	group_mute.visible = group != "" and group != "join"
 	group_mute.text = group
-	contacts.visible = expanded
+	contacts.visible = line
 	var info = net.patch if net else null
-	patch_box.visible = expanded and info != null and (int(info.links) > 0 or info.call != null)
+	patch_box.visible = info != null and (int(info.links) > 0 or info.call != null)
 	if patch_box.visible:
 		var active = info.call
 		patch_info.text = "PATCH-LINK: %d" % int(info.links) if active == null else " - ".join(active.names)
@@ -147,7 +173,6 @@ func refresh():
 		connect_patch.visible = active == null
 		connect_patch.disabled = info.busy or first.item_count < 2
 		end_patch.visible = active != null
-	panel.reset_size.call_deferred()
 
 func on_event(data: Dictionary):
 	if data.type == "call_end":
@@ -169,9 +194,20 @@ func _process(delta):
 		if note_wait <= 0:
 			note = ""
 			refresh()
-	if call == null:
+	if device == null:
 		return
-	ring_wait -= delta
-	if call.incoming and ring_wait <= 0:
-		ring_wait = 1.2
-		ring.play()
+	# cornetta alzata durante la chiamata, spia e campanello quando squilla
+	var up: bool = call != null and not call.incoming
+	device.get_node("Cornetta").position = Vector3(-0.22, -0.04, 0.12) if up else Vector3(0, 0.13, 0.11)
+	device.get_node("Cornetta").rotation.z = 1.2 if up else 0.0
+	var bell: AudioStreamPlayer3D = device.get_node("Squillo")
+	var lit := false
+	if ringing():
+		ring_wait -= delta
+		if ring_wait <= 0:
+			ring_wait = 2.5
+			bell.play()
+		lit = int(Time.get_ticks_msec() / 150) % 2 == 0
+	elif bell.playing:
+		bell.stop()
+	device.get_node("Spia").visible = lit

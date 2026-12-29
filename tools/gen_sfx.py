@@ -184,6 +184,17 @@ def breath():
     save("breath", a, .45)
 
 
+def ring():
+    d = 1.6
+    a = np.zeros(int(d * SR))
+    x = t(.55)
+    bell = sum(v * np.sin(2 * np.pi * f * x) for f, v in ((1180, 1.0), (1463, .7), (2950, .35)))
+    bell *= np.where(np.sin(2 * np.pi * 22 * x) > 0, 1.0, .25) * np.minimum(1, (.55 - x) / .05)
+    for at in (0.0, .75):   # drin drin
+        put(a, bell, at)
+    save("ring", a, .7)
+
+
 if __name__ == "__main__":
     ambient(); step("step", False); step("step_wood", True); click(); switch()
-    door(); knock(); gen(); heart(); scream(); static(); whisper(); breath()
+    door(); knock(); gen(); heart(); scream(); static(); whisper(); breath(); ring()

@@ -21,6 +21,8 @@ var tower_map := preload("res://tower_map.gd").new()
 var atmo := preload("res://atmosphere.gd").new()
 var board := preload("res://board.gd").new()
 var notebook := preload("res://notebook.gd").new()
+var phone := preload("res://phone.gd").new()
+const PHONE_DISTANCE := 0.9
 const BOARD_AT := Vector3(0, 1.65, 2.97)   # parete di fondo
 var wall: Node3D
 var map_panel: Node3D
@@ -57,6 +59,7 @@ var cam_base: Array[float] = []
 @onready var lamp: OmniLight3D = $Lampada
 @onready var env: Environment = $Ambiente.environment
 @onready var cams: Array[Node] = find_children("Cam?", "Camera3D", false)
+@onready var telephone: Node3D = $Telefono
 @onready var doors := {"porta_sx": $PortaSx, "porta_dx": $PortaDx}
 
 func _ready():
@@ -70,6 +73,8 @@ func _ready():
 	smoke_texture = make_smoke_texture()
 	add_child(board)
 	add_child(notebook)
+	phone.device = telephone
+	add_child(phone)
 	wall = board.build_wall()
 	wall.position = BOARD_AT
 	wall.rotation.y = PI
@@ -287,6 +292,8 @@ func spot() -> String:
 		return "mappa" if p.distance_to(Vector3(0, 0, -2.0)) < 1.3 else "torre"
 	if absf(p.x - BOARD_AT.x) < 1.2 and p.z > 1.6 and p.z < 3.0:
 		return "board"
+	if p.distance_to(Vector3(telephone.position.x, 0, telephone.position.z - 0.5)) < 0.9:
+		return "telefono"
 	for id in closed:
 		if p.distance_to(Vector3(4.1 * DOOR_SIDE[id], 0, 0)) < 1.6:
 			return id
@@ -303,7 +310,7 @@ func _input(event):
 		return
 	var key: int = event.physical_keycode
 	if key == KEY_TAB:
-		if not over and not auto_walk and not tower_map.visible:
+		if not over and not auto_walk and not tower_map.visible and not phone.visible:
 			toggle_notebook()
 	elif notebook.visible:
 		if key == KEY_ESCAPE:
@@ -381,6 +388,27 @@ func use_board():
 		board.open(rect)
 		free_mouse(true)
 
+# come bacheca e mappa: ci si avvicina e il menu compare a destra
+func use_phone():
+	var screen := get_viewport().get_visible_rect().size
+	var scale_px := screen.y / (2 * PHONE_DISTANCE * tan(deg_to_rad(camera.fov / 2)))
+	torch_at_board = torch.visible
+	torch.visible = false
+	body.hide()
+	var front := telephone.global_position + telephone.global_basis.z * PHONE_DISTANCE
+	await walk_to(Vector3(front.x, player.position.y, front.z), PI, 0.8)
+	if over:
+		body.show()
+		return
+	create_tween().set_trans(Tween.TRANS_SINE).tween_property(camera, "h_offset", phone.MENU_WIDTH / 2 / scale_px, 0.4)
+	phone.open()
+	free_mouse(true)
+
+func close_phone():
+	phone.close()
+	leave_panel()
+	free_mouse(notebook.visible)
+
 # foto-prova: quello che vedi, senza scritte, finisce tra le foto del tabellone
 func take_photo():
 	shooting = true
@@ -422,6 +450,18 @@ func close_map():
 func _unhandled_input(event):
 	if notebook.visible:
 		return
+	if phone.visible:
+		if event is InputEventKey and event.pressed and not event.echo:
+			var pressed: int = event.physical_keycode
+			if pressed in [KEY_E, KEY_ESCAPE]:
+				close_phone()
+			elif phone.call != null and pressed == KEY_Y and phone.call.incoming:
+				phone.command("accept")
+			elif phone.call != null and pressed == KEY_N:
+				phone.command("hang")
+			elif phone.call != null and pressed == KEY_M and not phone.call.incoming:
+				phone.command("mute")
+		return
 	if tower_map.visible:
 		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_E, KEY_ESCAPE]:
 			close_map()
@@ -461,6 +501,8 @@ func _unhandled_input(event):
 				use_map()
 			elif spot() == "board":
 				use_board()
+			elif spot() == "telefono":
+				use_phone()
 			elif spot() == "pc":
 				set_watching(true)
 			elif closed.has(spot()):
@@ -480,7 +522,7 @@ func _unhandled_input(event):
 
 func _physics_process(delta):
 	var move := Vector2.ZERO
-	if not watching and not over and not auto_walk and peeking == "" and not board.visible and not notebook.visible and not tower_map.visible:
+	if not watching and not over and not auto_walk and peeking == "" and not board.visible and not notebook.visible and not tower_map.visible and not phone.visible:
 		move.x = float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A))
 		move.y = float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))
 	var run := Input.is_physical_key_pressed(KEY_SHIFT)
@@ -520,6 +562,8 @@ func _process(delta):
 		notebook.hide()
 		if tower_map.visible:
 			close_map()
+		if phone.visible:
+			close_phone()
 		center.text = "6:00\nSei sopravvissuto\n[R] rigioca"
 		return
 	var use := 1
@@ -546,14 +590,16 @@ func _process(delta):
 		hud.text += "\n%s REC   CAM %d - %s   %02d:%02d:%02d" % ["●" if int(time * 2) % 2 == 0 else "  ", cam_index + 1, CAMS[cam_index][0], (clock / 3600) if clock >= 3600 else 12, clock / 60 % 60, clock % 60]
 		tip.text = ""
 	else:
-		var hints := {"board": "[E] bacheca delle prove", "pc": "[E] telecamere", "porta_sx": "[E] porta", "porta_dx": "[E] porta", "gen": "Tieni [E] per ricaricare", "mappa": "[E] mappa",
+		var hints := {"board": "[E] bacheca delle prove", "pc": "[E] telecamere", "porta_sx": "[E] porta", "porta_dx": "[E] porta", "gen": "Tieni [E] per ricaricare", "mappa": "[E] mappa", "telefono": "[E] telefono",
 			"scala": "[E] scendi" if player.position.y > 1.0 else "[E] sali sulla torre"}
 		tip.text = hints.get(at, "WASD muovi   Shift corri   F torcia   C foto   TAB taccuino")
 		if closed.has(at) and outside():
 			tip.text = "[E] apri la porta" if closed[at] else ""
-		if board.visible or tower_map.visible:
+		if board.visible or tower_map.visible or phone.visible:
 			tip.text = ""
 		elif peeking != "":
 			tip.text = "[E] esci   [Q] torna dentro"
 		elif auto_walk:
 			tip.text = ""
+		elif phone.ringing() and at != "telefono":
+			tip.text = "Il telefono squilla"

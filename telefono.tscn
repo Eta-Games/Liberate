@@ -1,0 +1,124 @@
+[gd_scene format=3]
+
+[ext_resource type="AudioStream" path="res://assets/sfx/ring.wav" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="m1"]
+albedo_color = Color(0.27, 0.17, 0.09, 1)
+roughness = 0.45
+
+[sub_resource type="BoxMesh" id="b1"]
+material = SubResource("m1")
+size = Vector3(0.5, 0.62, 0.03)
+
+[sub_resource type="StandardMaterial3D" id="m2"]
+albedo_color = Color(0.45, 0.04, 0.04, 1)
+roughness = 0.45
+
+[sub_resource type="BoxMesh" id="b2"]
+material = SubResource("m2")
+size = Vector3(0.26, 0.34, 0.11)
+
+[sub_resource type="StandardMaterial3D" id="m3"]
+albedo_color = Color(0.05, 0.05, 0.05, 1)
+roughness = 0.45
+
+[sub_resource type="BoxMesh" id="b3"]
+material = SubResource("m3")
+size = Vector3(0.3, 0.05, 0.05)
+
+[sub_resource type="StandardMaterial3D" id="m4"]
+albedo_color = Color(0.05, 0.05, 0.05, 1)
+roughness = 0.45
+
+[sub_resource type="BoxMesh" id="b4"]
+material = SubResource("m4")
+size = Vector3(0.08, 0.08, 0.07)
+
+[sub_resource type="StandardMaterial3D" id="m5"]
+albedo_color = Color(0.03, 0.03, 0.03, 1)
+roughness = 0.45
+
+[sub_resource type="BoxMesh" id="b5"]
+material = SubResource("m5")
+size = Vector3(0.012, 0.3, 0.012)
+
+[sub_resource type="StandardMaterial3D" id="m6"]
+albedo_color = Color(1, 0.15, 0.1, 1)
+roughness = 0.45
+emission_enabled = true
+emission = Color(1, 0.1, 0.05, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="BoxMesh" id="b6"]
+material = SubResource("m6")
+size = Vector3(0.03, 0.03, 0.02)
+
+[sub_resource type="StandardMaterial3D" id="m7"]
+albedo_color = Color(0.75, 0.72, 0.62, 1)
+
+[sub_resource type="CylinderMesh" id="b7"]
+material = SubResource("m7")
+top_radius = 0.075
+bottom_radius = 0.075
+height = 0.015
+
+[sub_resource type="StandardMaterial3D" id="m8"]
+albedo_color = Color(0.1, 0.1, 0.1, 1)
+
+[sub_resource type="CylinderMesh" id="b8"]
+material = SubResource("m8")
+top_radius = 0.028
+bottom_radius = 0.028
+height = 0.02
+
+[node name="Telefono" type="Node3D"]
+
+[node name="Tavoletta" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("b1")
+
+[node name="Cassa" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 0.07)
+mesh = SubResource("b2")
+
+[node name="Disco" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, -0.07, 0.133)
+mesh = SubResource("b7")
+
+[node name="Centro" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, -0.07, 0.142)
+mesh = SubResource("b8")
+
+[node name="Cornetta" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13, 0.11)
+
+[node name="Manico" type="MeshInstance3D" parent="Cornetta"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.025, 0.02)
+mesh = SubResource("b3")
+
+[node name="Orecchio" type="MeshInstance3D" parent="Cornetta"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.14, 0, 0.01)
+mesh = SubResource("b4")
+
+[node name="Microfono" type="MeshInstance3D" parent="Cornetta"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, 0, 0.01)
+mesh = SubResource("b4")
+
+[node name="Filo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, -0.1, 0.05)
+mesh = SubResource("b5")
+
+[node name="Spia" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.09, -0.18, 0.13)
+mesh = SubResource("b6")
+
+[node name="Targa" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.26, 0.02)
+pixel_size = 0.0012
+text = "TELEFONO"
+font_size = 40
+
+[node name="Squillo" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("1")
+unit_size = 8.0
+max_db = 3.0

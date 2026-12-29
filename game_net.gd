@@ -2,7 +2,6 @@ extends "res://game.gd"
 
 var net := preload("res://net.gd").new()
 var lobby := preload("res://lobby.gd").new()
-var phone := preload("res://phone.gd").new()
 var notice := Label.new()
 var reset := preload("res://reset_button.gd").new()
 
@@ -16,11 +15,9 @@ func _ready():
 	reset.pressed.connect(new_game)
 	board.net = net
 	phone.net = net
-	add_child(phone)
 	net.call_changed.connect(phone.set_call)
 	net.call_event.connect(phone.on_event)
 	net.failed.connect(phone.show_note)
-	phone.toggled.connect(func(): free_mouse(phone.expanded or lobby.panel.visible or board.visible or tower_map.visible or notebook.visible or watching))
 	net.state_changed.connect(on_state)
 	net.message.connect(func(text: String): notice.text = text + "   [F2] partita   [G] mappa"; lobby.info.text = text)
 	net.failed.connect(lobby.show_problem)
@@ -46,9 +43,11 @@ func build_ui_online():
 	lobby.net = net
 	add_child(lobby)
 	lobby.toggled.connect(func():
+		if lobby.busy() and phone.visible:
+			close_phone()
 		hud.visible = not lobby.busy()
 		tip.visible = hud.visible
-		free_mouse(lobby.panel.visible or (not lobby.room.active and (board.visible or tower_map.visible or notebook.visible or watching))))
+		free_mouse(lobby.panel.visible or (not lobby.room.active and (board.visible or tower_map.visible or phone.visible or notebook.visible or watching))))
 
 func on_state(state: Dictionary):
 	lobby.apply(state)
@@ -67,6 +66,8 @@ func on_state(state: Dictionary):
 		notebook.hide()
 		if tower_map.visible:
 			close_map()
+		if phone.visible:
+			close_phone()
 		center.text = "La squadra ha vinto" if phase == "VICTORY_TEAM" else "Partita persa"
 	elif not ending and over and net.active:
 		over = false
@@ -117,8 +118,6 @@ func _input(event):
 		lobby.toggle()
 		get_viewport().set_input_as_handled()
 		return
-	if phone_key(event):
-		return
 	if net.active and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_G \
 			and not get_viewport().gui_get_focus_owner() is LineEdit:
 		lobby.toggle_map()
@@ -126,27 +125,6 @@ func _input(event):
 		return
 	if not lobby.busy():
 		super(event)
-
-func phone_key(event: InputEvent) -> bool:
-	if not (net.active and event is InputEventKey and event.pressed and not event.echo):
-		return false
-	if get_viewport().gui_get_focus_owner() is LineEdit:
-		return false
-	var key: int = event.physical_keycode
-	if key == KEY_V:
-		phone.toggle()
-	elif phone.call == null:
-		return false
-	elif key == KEY_Y and phone.call.incoming:
-		phone.command("accept")
-	elif key == KEY_N:
-		phone.command("hang")
-	elif key == KEY_M and not phone.call.incoming:
-		phone.command("mute")
-	else:
-		return false
-	get_viewport().set_input_as_handled()
-	return true
 
 func _unhandled_input(event):
 	if lobby.busy():

@@ -35,6 +35,8 @@
 [ext_resource type="Texture2D" path="res://assets/gen/tiles_r.jpg" id="mat_tiles_r"]
 [ext_resource type="PackedScene" path="res://props.tscn" id="props"]
 
+[ext_resource type="PackedScene" path="res://telefono.tscn" id="telefono"]
+
 [sub_resource type="Environment" id="Environment_1u8w0"]
 background_mode = 1
 background_color = Color(0.01, 0.015, 0.03, 1)
@@ -15646,3 +15648,6 @@ mesh = SubResource("SphereMesh_61bol")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.7, 0)
 light_color = Color(1, 0.1, 0.05, 1)
 omni_range = 7.0
+
+[node name="Telefono" parent="." instance=ExtResource("telefono")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.45, 1.5, 3)
