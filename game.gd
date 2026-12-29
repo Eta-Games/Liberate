@@ -17,6 +17,7 @@ var walk_tween: Tween
 var peek_yaw := 0.0
 var torch_before := false
 var last_position := Vector3.ZERO
+var tower_map := preload("res://tower_map.gd").new()
 var atmo := preload("res://atmosphere.gd").new()
 var board := preload("res://board.gd").new()
 var notebook := preload("res://notebook.gd").new()
@@ -60,6 +61,8 @@ var cam_base: Array[float] = []
 func _ready():
 	atmo.setup(env, $Luna)
 	add_child(atmo)
+	add_child(tower_map)
+	add_child(tower_map.build_wall())
 	for id in doors:
 		make_hinge(id)
 	smoke_texture = make_smoke_texture()
@@ -279,7 +282,7 @@ func spot() -> String:
 	if p.distance_to(LADDER) < 0.9:
 		return "scala"
 	if player.position.y > 1.0:
-		return "torre"
+		return "mappa" if p.distance_to(Vector3(0, 0, -2.0)) < 1.3 else "torre"
 	if absf(p.x - BOARD_AT.x) < 1.2 and p.z > 1.6 and p.z < 3.0:
 		return "board"
 	for id in closed:
@@ -298,7 +301,7 @@ func _input(event):
 		return
 	var key: int = event.physical_keycode
 	if key == KEY_TAB:
-		if not over and not auto_walk:
+		if not over and not auto_walk and not tower_map.visible:
 			toggle_notebook()
 	elif notebook.visible:
 		if key == KEY_ESCAPE:
@@ -391,8 +394,27 @@ func climb():
 	await walk_to(Vector3(LADDER.x, to, LADDER.z), PI, 3.0)
 	await walk_to(Vector3(LADDER.x, to, 1.6), 0.0, 0.6)
 
+func use_map():
+	body.hide()
+	torch.visible = false
+	await walk_to(Vector3(0, DECK, -1.4), 0.0, 0.6)
+	if over:
+		body.show()
+		return
+	tower_map.show()
+	free_mouse(true)
+
+func close_map():
+	tower_map.hide()
+	body.show()
+	free_mouse(false)
+
 func _unhandled_input(event):
 	if notebook.visible:
+		return
+	if tower_map.visible:
+		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode in [KEY_E, KEY_ESCAPE]:
+			close_map()
 		return
 	if board.visible:
 		if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E:
@@ -425,6 +447,8 @@ func _unhandled_input(event):
 		elif key == KEY_E:
 			if spot() == "scala":
 				climb()
+			elif spot() == "mappa":
+				use_map()
 			elif spot() == "board":
 				use_board()
 			elif spot() == "pc":
@@ -446,7 +470,7 @@ func _unhandled_input(event):
 
 func _physics_process(delta):
 	var move := Vector2.ZERO
-	if not watching and not over and not auto_walk and peeking == "" and not board.visible and not notebook.visible:
+	if not watching and not over and not auto_walk and peeking == "" and not board.visible and not notebook.visible and not tower_map.visible:
 		move.x = float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A))
 		move.y = float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))
 	var run := Input.is_physical_key_pressed(KEY_SHIFT)
@@ -484,6 +508,7 @@ func _process(delta):
 		if board.visible:
 			close_board()
 		notebook.hide()
+		tower_map.hide()
 		center.text = "6:00\nSei sopravvissuto\n[R] rigioca"
 		return
 	var use := 1
@@ -510,12 +535,12 @@ func _process(delta):
 		hud.text += "\n%s REC   CAM %d - %s   %02d:%02d:%02d" % ["●" if int(time * 2) % 2 == 0 else "  ", cam_index + 1, CAMS[cam_index][0], (clock / 3600) if clock >= 3600 else 12, clock / 60 % 60, clock % 60]
 		tip.text = ""
 	else:
-		var hints := {"board": "[E] bacheca delle prove", "pc": "[E] telecamere", "porta_sx": "[E] porta", "porta_dx": "[E] porta", "gen": "Tieni [E] per ricaricare",
+		var hints := {"board": "[E] bacheca delle prove", "pc": "[E] telecamere", "porta_sx": "[E] porta", "porta_dx": "[E] porta", "gen": "Tieni [E] per ricaricare", "mappa": "[E] mappa",
 			"scala": "[E] scendi" if player.position.y > 1.0 else "[E] sali sulla torre"}
 		tip.text = hints.get(at, "WASD muovi   Shift corri   F torcia   C foto   TAB taccuino")
 		if closed.has(at) and outside():
 			tip.text = "[E] apri la porta" if closed[at] else ""
-		if board.visible:
+		if board.visible or tower_map.visible:
 			tip.text = ""
 		elif peeking != "":
 			tip.text = "[E] esci   [Q] torna dentro"

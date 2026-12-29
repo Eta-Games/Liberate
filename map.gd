@@ -107,11 +107,15 @@ func _draw():
 			elif age > 20:
 				color = Color("ffa03f")
 				text += " (%d s fa)" % age
-			draw_circle(at, 9, Color.BLACK)
-			draw_circle(at, 7, color)
-			draw_string_outline(font, at + Vector2(11, 5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 6, Color.BLACK)
-			draw_string(font, at + Vector2(11, 5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, color)
+			marker(at, color, text)
 	draw_string(font, Vector2(6, size.y - 6), "© OpenStreetMap contributors", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.BLACK)
+
+func marker(at: Vector2, color: Color, text: String):
+	var font := get_theme_default_font()
+	draw_circle(at, 9, Color.BLACK)
+	draw_circle(at, 7, color)
+	draw_string_outline(font, at + Vector2(11, 5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 6, Color.BLACK)
+	draw_string(font, at + Vector2(11, 5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, color)
 
 func set_zoom(value: int):
 	zoom = clampi(value, 3, 19)
