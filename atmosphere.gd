@@ -36,10 +36,11 @@ func _ready():
 	rain = particles(5000, Vector2(0.015, 0.5), Color(0.65, 0.72, 0.85, 0.35), 18.0, 1.2, 2.0, BaseMaterial3D.BILLBOARD_FIXED_Y)
 	snow = particles(3500, Vector2(0.05, 0.05), Color(1, 1, 1, 0.85), 1.6, 9.0, 25.0, BaseMaterial3D.BILLBOARD_ENABLED)
 	# niente pioggia o neve dentro la casetta
-	var roof := GPUParticlesCollisionBox3D.new()
-	roof.size = Vector3(8.8, 5.0, 6.8)
-	roof.position.y = 2.5
-	add_child(roof)
+	for r in [[1.75, Vector3(8.8, 3.5, 6.8)], [9.9, Vector3(6.8, 0.8, 6.4)]]:   # baracca e tetto torre
+		var roof := GPUParticlesCollisionBox3D.new()
+		roof.position.y = r[0]
+		roof.size = r[1]
+		add_child(roof)
 	rain_sound.stream = noise()
 	rain_sound.volume_db = -60.0
 	add_child(rain_sound)

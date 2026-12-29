@@ -1,9 +1,8 @@
 # Uso unico: godot --rendering-driver opengl3 -s tools/update_map.gd
-# Toglie i tre edifici "Fronte", ci rimette il bosco e aggiunge la torretta alla base.
+# Toglie i tre edifici "Fronte", ci rimette il bosco.
 extends SceneTree
 
 const AREA := Rect2(29.5, -182, 24, 121)   # x, z
-const TOWER := Vector3(-9, 0, 10)
 
 var root_node: Node3D
 var rng := RandomNumberGenerator.new()
@@ -11,7 +10,7 @@ var rng := RandomNumberGenerator.new()
 func _init():
 	rng.seed = 7
 	root_node = load("res://main.tscn").instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
-	if root_node.has_node("Torretta"):
+	if root_node.has_node("Bosco/ZonaFronte"):
 		quit()
 		return
 	var fronte := root_node.get_node("Fronte")
@@ -26,7 +25,6 @@ func _init():
 			removed += 1
 	print("collisioni rimosse: ", removed)
 	forest()
-	tower()
 	var packed := PackedScene.new()
 	packed.pack(root_node)
 	print("salvato: ", ResourceSaver.save(packed, "res://main.tscn"))
@@ -105,78 +103,3 @@ func beam(parent: Node, a: Vector3, b: Vector3, width: float, mat: Material):
 	var y := (b - a).normalized()
 	var x := y.cross(Vector3.BACK if absf(y.z) < 0.9 else Vector3.RIGHT).normalized()
 	n.transform = Transform3D(Basis(x, y, x.cross(y)), (a + b) / 2)
-
-func tower():
-	# via gli alberi troppo vicini alla torretta
-	for body in root_node.get_node("Bosco").find_children("Tronchi", "StaticBody3D", true, false):
-		var mm: MultiMesh = body.get_parent().get_node("Alberi").multimesh
-		for i in mm.instance_count:
-			var t := mm.get_instance_transform(i)
-			if Vector2(t.origin.x - TOWER.x, t.origin.z - TOWER.z).length() < 4.5:
-				mm.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ZERO), t.origin))
-		for c in body.get_children():
-			if Vector2(c.position.x - TOWER.x, c.position.z - TOWER.z).length() < 4.5:
-				body.remove_child(c)
-				c.free()
-	var tw := add(Node3D.new(), root_node, "Torretta") as Node3D
-	tw.position = TOWER
-	var wood := material("planks.jpg", Color(0.7, 0.6, 0.5))
-	var metal := material("rust.jpg", Color(0.6, 0.6, 0.65))
-	var body := add(StaticBody3D.new(), tw, "Collisioni")
-	var corners := [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(1, 0, 1), Vector3(-1, 0, 1)]
-	for i in 4:
-		var a: Vector3 = corners[i] * 1.6
-		var b: Vector3 = corners[(i + 1) % 4] * 1.6
-		var up := Vector3(0, 8, 0)
-		beam(tw, a, corners[i] * 1.2 + up, 0.22, wood)
-		for level in 2:
-			var low := Vector3(0, level * 3.8 + 0.3, 0)
-			var high := low + Vector3(0, 3.6, 0)
-			var k0 := 1.0 - 0.25 * low.y / 8.0
-			var k1 := 1.0 - 0.25 * high.y / 8.0
-			beam(tw, a * k0 + low, b * k1 + high, 0.08, wood)
-			beam(tw, b * k0 + low, a * k1 + high, 0.08, wood)
-		var p: Vector3 = corners[i] * 1.7 + up
-		var q: Vector3 = corners[(i + 1) % 4] * 1.7 + up
-		beam(tw, p, p + Vector3(0, 2.6, 0), 0.12, wood)
-		for h in [0.6, 1.1]:
-			beam(tw, p + Vector3(0, h, 0), q + Vector3(0, h, 0), 0.08, wood)
-		var shape := CylinderShape3D.new()
-		shape.radius = 0.18
-		shape.height = 4.0
-		var c := add(CollisionShape3D.new(), body, "Gamba") as CollisionShape3D
-		c.shape = shape
-		c.position = a * 0.95 + Vector3(0, 2, 0)
-	for slab in [[8.0, 3.7, wood], [10.7, 4.2, metal]]:
-		var mesh := BoxMesh.new()
-		mesh.size = Vector3(slab[1], 0.18, slab[1])
-		var n := add(MeshInstance3D.new(), tw, "Piano") as MeshInstance3D
-		n.mesh = mesh
-		n.material_override = slab[2]
-		n.position.y = slab[0]
-	# scala a pioli
-	for x in [-0.35, 0.35]:
-		beam(tw, Vector3(x, 0, 1.9), Vector3(x, 8, 1.5), 0.07, metal)
-	for i in 22:
-		var k := (i + 1) / 23.0
-		beam(tw, Vector3(-0.35, 8 * k, 1.9 - 0.4 * k), Vector3(0.35, 8 * k, 1.9 - 0.4 * k), 0.04, metal)
-	# antenna
-	beam(tw, Vector3(0, 10.7, 0), Vector3(0, 16.5, 0), 0.12, metal)
-	for h in [13.0, 14.2, 15.4]:
-		var w: float = (17.0 - h) * 0.25
-		beam(tw, Vector3(-w, h, 0), Vector3(w, h, 0), 0.05, metal)
-	var red := StandardMaterial3D.new()
-	red.emission_enabled = true
-	red.emission = Color(1, 0.05, 0.02)
-	red.emission_energy_multiplier = 4.0
-	var ball := SphereMesh.new()
-	ball.radius = 0.14
-	ball.height = 0.28
-	var lamp := add(MeshInstance3D.new(), tw, "Spia") as MeshInstance3D
-	lamp.mesh = ball
-	lamp.material_override = red
-	lamp.position.y = 16.6
-	var light := add(OmniLight3D.new(), tw, "LuceSpia") as OmniLight3D
-	light.light_color = Color(1, 0.1, 0.05)
-	light.omni_range = 7.0
-	light.position.y = 16.6

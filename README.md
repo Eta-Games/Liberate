@@ -5,6 +5,7 @@ Sopravvivi dalle 12 alle 6 nella casetta nel bosco. Apri `project.godot` con God
 - WASD muovi, Shift corri, mouse guarda
 - E davanti a una porta: ci si avvicina, la socchiude e punta la torcia; poi E per uscire o Q per tornare dentro. Al rientro la porta si chiude da sola
 - E: usa telecamere (schermo sul tavolo); tienilo premuto al generatore per ricaricare
+- E alla scala sul fondo della baracca: sali sulla torre di osservazione (E per scendere)
 - F: torcia
 - C: scatta una foto-prova
 - TAB: taccuino delle entità, ovunque (A/D per sfogliare)

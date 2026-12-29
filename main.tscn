@@ -237,22 +237,6 @@ size = Vector3(0.25, 2.5, 1.65)
 [sub_resource type="BoxShape3D" id="BoxShape3D_sm6fg"]
 size = Vector3(0.25, 2.5, 1.65)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1u8w0"]
-albedo_texture = ExtResource("4_yaehf")
-roughness_texture = ExtResource("mat_rust_r")
-normal_enabled = true
-normal_texture = ExtResource("mat_rust_n")
-uv1_scale = Vector3(0.6, 0.6, 0.6)
-uv1_triplanar = true
-uv1_world_triplanar = true
-texture_filter = 5
-
-[sub_resource type="BoxMesh" id="BoxMesh_b17eg"]
-size = Vector3(4.9, 0.15, 7)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_ntx8l"]
-size = Vector3(4.9, 0.15, 7)
-
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uatky"]
 albedo_texture = ExtResource("4_vivmo")
 roughness_texture = ExtResource("mat_bark_r")
@@ -274,12 +258,6 @@ size = Vector3(0.3, 3.3, 0.3)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_cyx1q"]
 size = Vector3(0.3, 3.3, 0.3)
-
-[sub_resource type="BoxMesh" id="BoxMesh_34ol3"]
-size = Vector3(4.9, 0.15, 7)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_c2n8d"]
-size = Vector3(4.9, 0.15, 7)
 
 [sub_resource type="BoxMesh" id="BoxMesh_wy5fy"]
 size = Vector3(0.3, 3.3, 0.3)
@@ -1511,224 +1489,214 @@ size = Vector3(2.4, 0.01, 42.047592)
 [sub_resource type="BoxMesh" id="BoxMesh_ywjan"]
 size = Vector3(2.4, 0.01, 48.373547)
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_lwnsi"]
-height = 4.0
-radius = 0.18
+[sub_resource type="BoxShape3D" id="BoxShape3D_4k2k6"]
+size = Vector3(6.4, 1.6, 0.15)
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_41lik"]
-height = 4.0
-radius = 0.18
+[sub_resource type="BoxShape3D" id="BoxShape3D_ok6jj"]
+size = Vector3(0.15, 1.6, 6)
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_jbvwl"]
-height = 4.0
-radius = 0.18
+[sub_resource type="BoxShape3D" id="BoxShape3D_h8e4i"]
+size = Vector3(6.4, 1.6, 0.15)
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_sn1fb"]
-height = 4.0
-radius = 0.18
+[sub_resource type="BoxShape3D" id="BoxShape3D_0cp0l"]
+size = Vector3(0.15, 1.6, 6)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yvsr8"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_d2t1y"]
 albedo_color = Color(0.7, 0.6, 0.5, 1)
 albedo_texture = ExtResource("2_ycdy4")
 uv1_triplanar = true
 
-[sub_resource type="BoxMesh" id="BoxMesh_tko6h"]
-size = Vector3(0.22, 8.019976, 0.22)
+[sub_resource type="BoxMesh" id="BoxMesh_rm4vd"]
+size = Vector3(8.8, 0.12, 6.8)
 
-[sub_resource type="BoxMesh" id="BoxMesh_86lig"]
-size = Vector3(0.08, 4.6832147, 0.08)
+[sub_resource type="BoxMesh" id="BoxMesh_b17eg"]
+size = Vector3(6.4, 0.2, 6)
 
-[sub_resource type="BoxMesh" id="BoxMesh_ldnlw"]
-size = Vector3(0.08, 4.6832147, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_oosfy"]
-size = Vector3(0.08, 4.450225, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_xkvoa"]
-size = Vector3(0.08, 4.450225, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_pw0td"]
-size = Vector3(0.12, 2.6000004, 0.12)
-
-[sub_resource type="BoxMesh" id="BoxMesh_0wkqm"]
-size = Vector3(0.08, 3.4, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bil4k"]
-size = Vector3(0.08, 3.4, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_0h8y2"]
-size = Vector3(0.22, 8.019976, 0.22)
-
-[sub_resource type="BoxMesh" id="BoxMesh_arf1h"]
-size = Vector3(0.08, 4.6832147, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_gkfde"]
-size = Vector3(0.08, 4.6832147, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_4qxq8"]
-size = Vector3(0.08, 4.450225, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_oy6td"]
-size = Vector3(0.08, 4.450225, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_p5pln"]
-size = Vector3(0.12, 2.6000004, 0.12)
-
-[sub_resource type="BoxMesh" id="BoxMesh_oiuw5"]
-size = Vector3(0.08, 3.4, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_xxpw2"]
-size = Vector3(0.08, 3.4, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_wghq8"]
-size = Vector3(0.22, 8.019976, 0.22)
-
-[sub_resource type="BoxMesh" id="BoxMesh_suf1q"]
-size = Vector3(0.08, 4.6832147, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_lxb2r"]
-size = Vector3(0.08, 4.6832147, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_lv1ug"]
-size = Vector3(0.08, 4.450225, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_6kttw"]
-size = Vector3(0.08, 4.450225, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_uor2d"]
-size = Vector3(0.12, 2.6000004, 0.12)
-
-[sub_resource type="BoxMesh" id="BoxMesh_j6smb"]
-size = Vector3(0.08, 3.4, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_6ff2c"]
-size = Vector3(0.08, 3.4, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_s0u5n"]
-size = Vector3(0.22, 8.019976, 0.22)
-
-[sub_resource type="BoxMesh" id="BoxMesh_8lrju"]
-size = Vector3(0.08, 4.6832147, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_5kegx"]
-size = Vector3(0.08, 4.6832147, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_afgqn"]
-size = Vector3(0.08, 4.450225, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_jvn2n"]
-size = Vector3(0.08, 4.450225, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_jegnu"]
-size = Vector3(0.12, 2.6000004, 0.12)
-
-[sub_resource type="BoxMesh" id="BoxMesh_rx6mv"]
-size = Vector3(0.08, 3.4, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_31js7"]
-size = Vector3(0.08, 3.4, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_0a4i0"]
-size = Vector3(3.7, 0.18, 3.7)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i0xsp"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ntx8l"]
 albedo_color = Color(0.6, 0.6, 0.65, 1)
 albedo_texture = ExtResource("4_yaehf")
 uv1_triplanar = true
 
+[sub_resource type="BoxMesh" id="BoxMesh_jx0wj"]
+size = Vector3(6.8, 0.18, 6.4)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_kkkcx"]
+albedo_color = Color(0.02, 0.015, 0.01, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_34ol3"]
+size = Vector3(0.9, 0.02, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_f1p13"]
+size = Vector3(0.9, 0.02, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tko6h"]
+size = Vector3(0.9, 0.02, 0.8)
+
+[sub_resource type="BoxMesh" id="BoxMesh_86lig"]
+size = Vector3(0.22, 3.5, 0.22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ldnlw"]
+size = Vector3(0.08, 7.119691, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_oosfy"]
+size = Vector3(0.08, 7.119691, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xkvoa"]
+size = Vector3(0.12, 2.6000004, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pw0td"]
+size = Vector3(0.08, 6.2, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0wkqm"]
+size = Vector3(0.08, 6.2, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bil4k"]
+size = Vector3(0.22, 3.5, 0.22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0h8y2"]
+size = Vector3(0.08, 6.774216, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_arf1h"]
+size = Vector3(0.08, 6.774216, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gkfde"]
+size = Vector3(0.12, 2.6000004, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_4qxq8"]
+size = Vector3(0.08, 5.8, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_oy6td"]
+size = Vector3(0.08, 5.8, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_p5pln"]
+size = Vector3(0.22, 3.5, 0.22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_oiuw5"]
+size = Vector3(0.08, 7.119691, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xxpw2"]
+size = Vector3(0.08, 7.119691, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_wghq8"]
+size = Vector3(0.12, 2.6000004, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_suf1q"]
+size = Vector3(0.08, 6.2, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lxb2r"]
+size = Vector3(0.08, 6.2, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lv1ug"]
+size = Vector3(0.22, 3.5, 0.22)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6kttw"]
+size = Vector3(0.08, 6.774216, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_uor2d"]
+size = Vector3(0.08, 6.774216, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_j6smb"]
+size = Vector3(0.12, 2.6000004, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_6ff2c"]
+size = Vector3(0.08, 5.8, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_s0u5n"]
+size = Vector3(0.08, 5.8, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8lrju"]
+size = Vector3(0.07, 8, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_5kegx"]
+size = Vector3(0.07, 8, 0.07)
+
+[sub_resource type="BoxMesh" id="BoxMesh_afgqn"]
+size = Vector3(0.04, 0.5999999, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jvn2n"]
+size = Vector3(0.04, 0.5999999, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jegnu"]
+size = Vector3(0.04, 0.5999999, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rx6mv"]
+size = Vector3(0.04, 0.5999999, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_31js7"]
+size = Vector3(0.04, 0.5999999, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_0a4i0"]
+size = Vector3(0.04, 0.5999999, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_i0xsp"]
+size = Vector3(0.04, 0.5999999, 0.04)
+
 [sub_resource type="BoxMesh" id="BoxMesh_kll2q"]
-size = Vector3(4.2, 0.18, 4.2)
+size = Vector3(0.04, 0.5999999, 0.04)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ft875"]
-size = Vector3(0.07, 8.009994, 0.07)
+size = Vector3(0.04, 0.5999999, 0.04)
 
 [sub_resource type="BoxMesh" id="BoxMesh_6hmxt"]
-size = Vector3(0.07, 8.009994, 0.07)
+size = Vector3(0.04, 0.5999999, 0.04)
 
 [sub_resource type="BoxMesh" id="BoxMesh_rhlye"]
-size = Vector3(0.04, 0.7, 0.04)
+size = Vector3(0.04, 0.5999999, 0.04)
 
 [sub_resource type="BoxMesh" id="BoxMesh_pqvsh"]
-size = Vector3(0.04, 0.7, 0.04)
+size = Vector3(0.04, 0.5999999, 0.04)
 
 [sub_resource type="BoxMesh" id="BoxMesh_3qj4k"]
-size = Vector3(0.04, 0.7, 0.04)
+size = Vector3(0.04, 0.5999999, 0.04)
 
 [sub_resource type="BoxMesh" id="BoxMesh_mo8hc"]
-size = Vector3(0.04, 0.7, 0.04)
+size = Vector3(0.04, 0.5999999, 0.04)
 
 [sub_resource type="BoxMesh" id="BoxMesh_gbg58"]
-size = Vector3(0.04, 0.7, 0.04)
+size = Vector3(0.04, 0.5999999, 0.04)
 
 [sub_resource type="BoxMesh" id="BoxMesh_le5wj"]
-size = Vector3(0.04, 0.7, 0.04)
+size = Vector3(0.04, 0.5999999, 0.04)
 
 [sub_resource type="BoxMesh" id="BoxMesh_2um21"]
-size = Vector3(0.04, 0.7, 0.04)
+size = Vector3(0.04, 0.5999999, 0.04)
 
 [sub_resource type="BoxMesh" id="BoxMesh_ak6tq"]
-size = Vector3(0.04, 0.7, 0.04)
+size = Vector3(0.04, 0.5999999, 0.04)
 
 [sub_resource type="BoxMesh" id="BoxMesh_w7qqv"]
-size = Vector3(0.04, 0.7, 0.04)
+size = Vector3(0.04, 0.5999999, 0.04)
 
 [sub_resource type="BoxMesh" id="BoxMesh_3gvdc"]
-size = Vector3(0.04, 0.7, 0.04)
+size = Vector3(0.04, 0.5999999, 0.04)
 
 [sub_resource type="BoxMesh" id="BoxMesh_h0sjo"]
-size = Vector3(0.04, 0.7, 0.04)
+size = Vector3(0.04, 0.5999999, 0.04)
 
 [sub_resource type="BoxMesh" id="BoxMesh_uqsbb"]
-size = Vector3(0.04, 0.7, 0.04)
+size = Vector3(0.04, 0.5999999, 0.04)
 
 [sub_resource type="BoxMesh" id="BoxMesh_gfi32"]
-size = Vector3(0.04, 0.7, 0.04)
+size = Vector3(0.04, 0.5999999, 0.04)
 
 [sub_resource type="BoxMesh" id="BoxMesh_12204"]
-size = Vector3(0.04, 0.7, 0.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_trkoe"]
-size = Vector3(0.04, 0.7, 0.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_bvlej"]
-size = Vector3(0.04, 0.7, 0.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_ycw8e"]
-size = Vector3(0.04, 0.7, 0.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_2gd4m"]
-size = Vector3(0.04, 0.7, 0.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_61bol"]
-size = Vector3(0.04, 0.7, 0.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_lix4w"]
-size = Vector3(0.04, 0.7, 0.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_kmrid"]
-size = Vector3(0.04, 0.7, 0.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_c6fgv"]
-size = Vector3(0.04, 0.7, 0.04)
-
-[sub_resource type="BoxMesh" id="BoxMesh_fd6dt"]
 size = Vector3(0.12, 5.8, 0.12)
 
-[sub_resource type="BoxMesh" id="BoxMesh_gttkg"]
+[sub_resource type="BoxMesh" id="BoxMesh_trkoe"]
 size = Vector3(0.05, 2, 0.05)
 
-[sub_resource type="BoxMesh" id="BoxMesh_hiwvf"]
+[sub_resource type="BoxMesh" id="BoxMesh_bvlej"]
 size = Vector3(0.05, 1.4, 0.05)
 
-[sub_resource type="BoxMesh" id="BoxMesh_ed5de"]
+[sub_resource type="BoxMesh" id="BoxMesh_ycw8e"]
 size = Vector3(0.05, 0.8, 0.05)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e31mi"]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2gd4m"]
 emission_enabled = true
 emission = Color(1, 0.05, 0.02, 1)
 emission_energy_multiplier = 4.0
 
-[sub_resource type="SphereMesh" id="SphereMesh_mq14a"]
+[sub_resource type="SphereMesh" id="SphereMesh_61bol"]
 radius = 0.14
 height = 0.28
 
@@ -2162,16 +2130,6 @@ light_energy = 0.9
 shadow_enabled = true
 omni_range = 5.5
 
-[node name="@MeshInstance3D@58" type="MeshInstance3D" parent="." unique_id=116714001]
-transform = Transform3D(0.96377087, -0.26673144, 0, 0.26673144, 0.96377087, 0, 0, 0, 1, -2.2, 4, 0)
-material_override = SubResource("StandardMaterial3D_1u8w0")
-mesh = SubResource("BoxMesh_b17eg")
-
-[node name="@StaticBody3D@60" type="StaticBody3D" parent="@MeshInstance3D@58" unique_id=595459461]
-
-[node name="@CollisionShape3D@59" type="CollisionShape3D" parent="@MeshInstance3D@58/@StaticBody3D@60" unique_id=805359335]
-shape = SubResource("BoxShape3D_ntx8l")
-
 [node name="@MeshInstance3D@61" type="MeshInstance3D" parent="." unique_id=1166594972]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.25, 1.6, 3.2)
 material_override = SubResource("StandardMaterial3D_uatky")
@@ -2191,16 +2149,6 @@ mesh = SubResource("BoxMesh_wu3dr")
 
 [node name="@CollisionShape3D@65" type="CollisionShape3D" parent="@MeshInstance3D@64/@StaticBody3D@66" unique_id=1307351126]
 shape = SubResource("BoxShape3D_cyx1q")
-
-[node name="@MeshInstance3D@70" type="MeshInstance3D" parent="." unique_id=513407433]
-transform = Transform3D(0.96377087, 0.26673144, 0, -0.26673144, 0.96377087, 0, 0, 0, 1, 2.2, 4, 0)
-material_override = SubResource("StandardMaterial3D_1u8w0")
-mesh = SubResource("BoxMesh_34ol3")
-
-[node name="@StaticBody3D@72" type="StaticBody3D" parent="@MeshInstance3D@70" unique_id=1837751465]
-
-[node name="@CollisionShape3D@71" type="CollisionShape3D" parent="@MeshInstance3D@70/@StaticBody3D@72" unique_id=1253152952]
-shape = SubResource("BoxShape3D_c2n8d")
 
 [node name="@MeshInstance3D@73" type="MeshInstance3D" parent="." unique_id=72898533]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.25, 1.6, 3.2)
@@ -15374,343 +15322,327 @@ mesh = SubResource("BoxMesh_ywjan")
 
 [node name="Props" parent="." unique_id=518792610 instance=ExtResource("props")]
 
-[node name="Torretta" type="Node3D" parent="." unique_id=1829167469]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 10)
+[node name="Torretta" type="Node3D" parent="." unique_id=1807541483]
 
-[node name="Collisioni" type="StaticBody3D" parent="Torretta" unique_id=1719397772]
+[node name="Collisioni" type="StaticBody3D" parent="Torretta" unique_id=1644352796]
 
-[node name="Gamba" type="CollisionShape3D" parent="Torretta/Collisioni" unique_id=1005385705]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.52, 2, -1.52)
-shape = SubResource("CylinderShape3D_lwnsi")
+[node name="Parapetto" type="CollisionShape3D" parent="Torretta/Collisioni" unique_id=1057398480]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.8, -2.9)
+shape = SubResource("BoxShape3D_4k2k6")
 
-[node name="Gamba2" type="CollisionShape3D" parent="Torretta/Collisioni" unique_id=963219551]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.52, 2, -1.52)
-shape = SubResource("CylinderShape3D_41lik")
+[node name="Parapetto2" type="CollisionShape3D" parent="Torretta/Collisioni" unique_id=483057144]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 7.8, 0)
+shape = SubResource("BoxShape3D_ok6jj")
 
-[node name="Gamba3" type="CollisionShape3D" parent="Torretta/Collisioni" unique_id=1638397019]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.52, 2, 1.52)
-shape = SubResource("CylinderShape3D_jbvwl")
+[node name="Parapetto3" type="CollisionShape3D" parent="Torretta/Collisioni" unique_id=503984299]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.8, 2.9)
+shape = SubResource("BoxShape3D_h8e4i")
 
-[node name="Gamba4" type="CollisionShape3D" parent="Torretta/Collisioni" unique_id=1054089433]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.52, 2, 1.52)
-shape = SubResource("CylinderShape3D_sn1fb")
+[node name="Parapetto4" type="CollisionShape3D" parent="Torretta/Collisioni" unique_id=1419131606]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1, 7.8, 0)
+shape = SubResource("BoxShape3D_0cp0l")
 
-[node name="Trave" type="MeshInstance3D" parent="Torretta" unique_id=1296738014]
-transform = Transform3D(0.99875236, 0.04987546, -0.0024906616, -0.049937617, 0.99750924, -0.049813233, 0, 0.04987546, 0.99875534, -1.4000001, 4, -1.4000001)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Piano" type="MeshInstance3D" parent="Torretta" unique_id=721493442]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.46, 0)
+material_override = SubResource("StandardMaterial3D_d2t1y")
+mesh = SubResource("BoxMesh_rm4vd")
+
+[node name="Piano2" type="MeshInstance3D" parent="Torretta" unique_id=626445861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.9, 0)
+material_override = SubResource("StandardMaterial3D_d2t1y")
+mesh = SubResource("BoxMesh_b17eg")
+
+[node name="Piano3" type="MeshInstance3D" parent="Torretta" unique_id=1192241940]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.7, 0)
+material_override = SubResource("StandardMaterial3D_ntx8l")
+mesh = SubResource("BoxMesh_jx0wj")
+
+[node name="Piano4" type="MeshInstance3D" parent="Torretta" unique_id=1768133461]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 3.19, 2.55)
+material_override = SubResource("StandardMaterial3D_kkkcx")
+mesh = SubResource("BoxMesh_34ol3")
+
+[node name="Piano5" type="MeshInstance3D" parent="Torretta" unique_id=1663360279]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 3.53, 2.55)
+material_override = SubResource("StandardMaterial3D_kkkcx")
+mesh = SubResource("BoxMesh_f1p13")
+
+[node name="Piano6" type="MeshInstance3D" parent="Torretta" unique_id=893157372]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 7.01, 2.55)
+material_override = SubResource("StandardMaterial3D_kkkcx")
 mesh = SubResource("BoxMesh_tko6h")
 
-[node name="Trave2" type="MeshInstance3D" parent="Torretta" unique_id=1300700039]
-transform = Transform3D(0.76927114, 0.6384504, -0.024557065, -0.63892245, 0.76870275, -0.029567035, 0, 0.038435128, 0.99926114, -0.089999974, 2.1, -1.4950001)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave" type="MeshInstance3D" parent="Torretta" unique_id=247642653]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1, 5.25, -2.9)
+material_override = SubResource("StandardMaterial3D_d2t1y")
 mesh = SubResource("BoxMesh_86lig")
 
-[node name="Trave3" type="MeshInstance3D" parent="Torretta" unique_id=1886146121]
-transform = Transform3D(0.76927114, -0.6384504, 0.024557065, 0.63892245, 0.76870275, -0.029567035, 0, 0.038435128, 0.99926114, 0.089999974, 2.1, -1.4950001)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave2" type="MeshInstance3D" parent="Torretta" unique_id=1624033003]
+transform = Transform3D(0.49159437, 0.8708243, 0, -0.8708243, 0.49159437, 0, 0, 0, 1, 0, 5.25, -2.9)
+material_override = SubResource("StandardMaterial3D_d2t1y")
 mesh = SubResource("BoxMesh_ldnlw")
 
-[node name="Trave4" type="MeshInstance3D" parent="Torretta" unique_id=2077094490]
-transform = Transform3D(0.8096104, 0.58648723, -0.023741303, -0.5869676, 0.80894786, -0.032746624, 0, 0.040447384, 0.9991816, -0.089999974, 5.8999996, -1.3050001)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave3" type="MeshInstance3D" parent="Torretta" unique_id=1555357371]
+transform = Transform3D(0.49159437, -0.8708243, 0, 0.8708243, 0.49159437, 0, 0, 0, 1, 0, 5.25, -2.9)
+material_override = SubResource("StandardMaterial3D_d2t1y")
 mesh = SubResource("BoxMesh_oosfy")
 
-[node name="Trave5" type="MeshInstance3D" parent="Torretta" unique_id=919614871]
-transform = Transform3D(0.8096104, -0.58648723, 0.023741303, 0.5869676, 0.80894786, -0.032746624, 0, 0.040447384, 0.9991816, 0.089999974, 5.8999996, -1.3050001)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave4" type="MeshInstance3D" parent="Torretta" unique_id=2045266836]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1, 8.3, -2.9)
+material_override = SubResource("StandardMaterial3D_d2t1y")
 mesh = SubResource("BoxMesh_xkvoa")
 
-[node name="Trave6" type="MeshInstance3D" parent="Torretta" unique_id=921110455]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 9.3, -1.7)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave5" type="MeshInstance3D" parent="Torretta" unique_id=1510374711]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 7.55, -2.9)
+material_override = SubResource("StandardMaterial3D_d2t1y")
 mesh = SubResource("BoxMesh_pw0td")
 
-[node name="Trave7" type="MeshInstance3D" parent="Torretta" unique_id=919749362]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 8.6, -1.7)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave6" type="MeshInstance3D" parent="Torretta" unique_id=1462924588]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 8.1, -2.9)
+material_override = SubResource("StandardMaterial3D_d2t1y")
 mesh = SubResource("BoxMesh_0wkqm")
 
-[node name="Trave8" type="MeshInstance3D" parent="Torretta" unique_id=1497623214]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 9.1, -1.7)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave7" type="MeshInstance3D" parent="Torretta" unique_id=64237155]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 5.25, -2.9)
+material_override = SubResource("StandardMaterial3D_d2t1y")
 mesh = SubResource("BoxMesh_bil4k")
 
-[node name="Trave9" type="MeshInstance3D" parent="Torretta" unique_id=420240366]
-transform = Transform3D(0.99875236, -0.04987546, 0.0024906616, 0.049937617, 0.99750924, -0.049813233, 0, 0.04987546, 0.99875534, 1.4000001, 4, -1.4000001)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave8" type="MeshInstance3D" parent="Torretta" unique_id=101119431]
+transform = Transform3D(1, 0, 0, 0, 0.5166649, -0.85618764, 0, 0.85618764, 0.5166649, 3.1, 5.25, 0)
+material_override = SubResource("StandardMaterial3D_d2t1y")
 mesh = SubResource("BoxMesh_0h8y2")
 
-[node name="Trave10" type="MeshInstance3D" parent="Torretta" unique_id=54974796]
-transform = Transform3D(0.9987523, -0.038435128, 0.03188268, 0.049937602, 0.76870275, -0.63765377, 0, 0.6384504, 0.769663, 1.4950001, 2.1, -0.089999974)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave9" type="MeshInstance3D" parent="Torretta" unique_id=1999219440]
+transform = Transform3D(1, 0, 0, 0, 0.5166649, 0.85618764, 0, -0.85618764, 0.5166649, 3.1, 5.25, 0)
+material_override = SubResource("StandardMaterial3D_d2t1y")
 mesh = SubResource("BoxMesh_arf1h")
 
-[node name="Trave11" type="MeshInstance3D" parent="Torretta" unique_id=733501635]
-transform = Transform3D(0.9987523, -0.038435128, -0.03188268, 0.049937602, 0.76870275, 0.63765377, 0, -0.6384504, 0.769663, 1.4950001, 2.1, 0.089999974)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave10" type="MeshInstance3D" parent="Torretta" unique_id=1713647842]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 8.3, -2.9)
+material_override = SubResource("StandardMaterial3D_d2t1y")
 mesh = SubResource("BoxMesh_gkfde")
 
-[node name="Trave12" type="MeshInstance3D" parent="Torretta" unique_id=1416121299]
-transform = Transform3D(0.99875236, -0.040447384, 0.029287769, 0.049937606, 0.80894786, -0.5857555, 0, 0.58648723, 0.8099584, 1.3050001, 5.8999996, -0.089999974)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave11" type="MeshInstance3D" parent="Torretta" unique_id=385747021]
+transform = Transform3D(0, 0, 1, 1, 0, 0, 0, 1, 0, 3.1, 7.55, 0)
+material_override = SubResource("StandardMaterial3D_d2t1y")
 mesh = SubResource("BoxMesh_4qxq8")
 
-[node name="Trave13" type="MeshInstance3D" parent="Torretta" unique_id=183549603]
-transform = Transform3D(0.99875236, -0.040447384, -0.029287769, 0.049937606, 0.80894786, 0.5857555, 0, -0.58648723, 0.8099584, 1.3050001, 5.8999996, 0.089999974)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave12" type="MeshInstance3D" parent="Torretta" unique_id=604661252]
+transform = Transform3D(0, 0, 1, 1, 0, 0, 0, 1, 0, 3.1, 8.1, 0)
+material_override = SubResource("StandardMaterial3D_d2t1y")
 mesh = SubResource("BoxMesh_oy6td")
 
-[node name="Trave14" type="MeshInstance3D" parent="Torretta" unique_id=1077206827]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 9.3, -1.7)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave13" type="MeshInstance3D" parent="Torretta" unique_id=604802050]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 5.25, 2.9)
+material_override = SubResource("StandardMaterial3D_d2t1y")
 mesh = SubResource("BoxMesh_p5pln")
 
-[node name="Trave15" type="MeshInstance3D" parent="Torretta" unique_id=1755917968]
-transform = Transform3D(0, 0, 1, 1, 0, 0, 0, 1, 0, 1.7, 8.6, 0)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave14" type="MeshInstance3D" parent="Torretta" unique_id=100313282]
+transform = Transform3D(0.49159437, -0.8708243, 0, 0.8708243, 0.49159437, 0, 0, 0, 1, 0, 5.25, 2.9)
+material_override = SubResource("StandardMaterial3D_d2t1y")
 mesh = SubResource("BoxMesh_oiuw5")
 
-[node name="Trave16" type="MeshInstance3D" parent="Torretta" unique_id=879721025]
-transform = Transform3D(0, 0, 1, 1, 0, 0, 0, 1, 0, 1.7, 9.1, 0)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave15" type="MeshInstance3D" parent="Torretta" unique_id=1494091825]
+transform = Transform3D(0.49159437, 0.8708243, 0, -0.8708243, 0.49159437, 0, 0, 0, 1, 0, 5.25, 2.9)
+material_override = SubResource("StandardMaterial3D_d2t1y")
 mesh = SubResource("BoxMesh_xxpw2")
 
-[node name="Trave17" type="MeshInstance3D" parent="Torretta" unique_id=433523792]
-transform = Transform3D(0.99875236, -0.04987546, -0.0024906616, 0.049937617, 0.99750924, 0.049813233, 0, -0.04987546, 0.99875534, 1.4000001, 4, 1.4000001)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave16" type="MeshInstance3D" parent="Torretta" unique_id=830436201]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, 8.3, 2.9)
+material_override = SubResource("StandardMaterial3D_d2t1y")
 mesh = SubResource("BoxMesh_wghq8")
 
-[node name="Trave18" type="MeshInstance3D" parent="Torretta" unique_id=555432752]
-transform = Transform3D(0.76927114, -0.6384504, -0.024557065, 0.63892245, 0.76870275, 0.029567035, 0, -0.038435128, 0.99926114, 0.089999974, 2.1, 1.4950001)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave17" type="MeshInstance3D" parent="Torretta" unique_id=1820880071]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 7.55, 2.9)
+material_override = SubResource("StandardMaterial3D_d2t1y")
 mesh = SubResource("BoxMesh_suf1q")
 
-[node name="Trave19" type="MeshInstance3D" parent="Torretta" unique_id=2070578720]
-transform = Transform3D(0.76927114, 0.6384504, 0.024557065, -0.63892245, 0.76870275, 0.029567035, 0, -0.038435128, 0.99926114, -0.089999974, 2.1, 1.4950001)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave18" type="MeshInstance3D" parent="Torretta" unique_id=343682829]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 8.1, 2.9)
+material_override = SubResource("StandardMaterial3D_d2t1y")
 mesh = SubResource("BoxMesh_lxb2r")
 
-[node name="Trave20" type="MeshInstance3D" parent="Torretta" unique_id=590134253]
-transform = Transform3D(0.8096104, -0.58648723, -0.023741303, 0.5869676, 0.80894786, 0.032746624, 0, -0.040447384, 0.9991816, 0.089999974, 5.8999996, 1.3050001)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave19" type="MeshInstance3D" parent="Torretta" unique_id=2063739556]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1, 5.25, 2.9)
+material_override = SubResource("StandardMaterial3D_d2t1y")
 mesh = SubResource("BoxMesh_lv1ug")
 
-[node name="Trave21" type="MeshInstance3D" parent="Torretta" unique_id=1013568939]
-transform = Transform3D(0.8096104, 0.58648723, 0.023741303, -0.5869676, 0.80894786, 0.032746624, 0, -0.040447384, 0.9991816, -0.089999974, 5.8999996, 1.3050001)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave20" type="MeshInstance3D" parent="Torretta" unique_id=1177236662]
+transform = Transform3D(1, 0, 0, 0, 0.5166649, 0.85618764, 0, -0.85618764, 0.5166649, -3.1, 5.25, 0)
+material_override = SubResource("StandardMaterial3D_d2t1y")
 mesh = SubResource("BoxMesh_6kttw")
 
-[node name="Trave22" type="MeshInstance3D" parent="Torretta" unique_id=1749232521]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.7, 9.3, 1.7)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave21" type="MeshInstance3D" parent="Torretta" unique_id=1760632638]
+transform = Transform3D(1, 0, 0, 0, 0.5166649, -0.85618764, 0, 0.85618764, 0.5166649, -3.1, 5.25, 0)
+material_override = SubResource("StandardMaterial3D_d2t1y")
 mesh = SubResource("BoxMesh_uor2d")
 
-[node name="Trave23" type="MeshInstance3D" parent="Torretta" unique_id=641331617]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 8.6, 1.7)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave22" type="MeshInstance3D" parent="Torretta" unique_id=1673617110]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1, 8.3, 2.9)
+material_override = SubResource("StandardMaterial3D_d2t1y")
 mesh = SubResource("BoxMesh_j6smb")
 
-[node name="Trave24" type="MeshInstance3D" parent="Torretta" unique_id=349410857]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 9.1, 1.7)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave23" type="MeshInstance3D" parent="Torretta" unique_id=1110521627]
+transform = Transform3D(0, 0, 1, -1, 0, 0, 0, -1, 0, -3.1, 7.55, 0)
+material_override = SubResource("StandardMaterial3D_d2t1y")
 mesh = SubResource("BoxMesh_6ff2c")
 
-[node name="Trave25" type="MeshInstance3D" parent="Torretta" unique_id=2021623521]
-transform = Transform3D(0.99875236, 0.04987546, 0.0024906616, -0.049937617, 0.99750924, 0.049813233, 0, -0.04987546, 0.99875534, -1.4000001, 4, 1.4000001)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave24" type="MeshInstance3D" parent="Torretta" unique_id=1752022147]
+transform = Transform3D(0, 0, 1, -1, 0, 0, 0, -1, 0, -3.1, 8.1, 0)
+material_override = SubResource("StandardMaterial3D_d2t1y")
 mesh = SubResource("BoxMesh_s0u5n")
 
-[node name="Trave26" type="MeshInstance3D" parent="Torretta" unique_id=325167775]
-transform = Transform3D(0.9987523, 0.038435128, 0.03188268, -0.049937602, 0.76870275, 0.63765377, 0, -0.6384504, 0.769663, -1.4950001, 2.1, 0.089999974)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave25" type="MeshInstance3D" parent="Torretta" unique_id=759848815]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 4, 2.85)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_8lrju")
 
-[node name="Trave27" type="MeshInstance3D" parent="Torretta" unique_id=369752169]
-transform = Transform3D(0.9987523, 0.038435128, -0.03188268, -0.049937602, 0.76870275, -0.63765377, 0, 0.6384504, 0.769663, -1.4950001, 2.1, -0.089999974)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave26" type="MeshInstance3D" parent="Torretta" unique_id=1182986867]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3999999, 4, 2.85)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_5kegx")
 
-[node name="Trave28" type="MeshInstance3D" parent="Torretta" unique_id=1482562485]
-transform = Transform3D(0.99875236, 0.040447384, 0.029287769, -0.049937606, 0.80894786, 0.5857555, 0, -0.58648723, 0.8099584, -1.3050001, 5.8999996, 0.089999974)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave27" type="MeshInstance3D" parent="Torretta" unique_id=311379163]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 2.1, 0.3, 2.85)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_afgqn")
 
-[node name="Trave29" type="MeshInstance3D" parent="Torretta" unique_id=1522801401]
-transform = Transform3D(0.99875236, 0.040447384, -0.029287769, -0.049937606, 0.80894786, -0.5857555, 0, 0.58648723, 0.8099584, -1.3050001, 5.8999996, -0.089999974)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave28" type="MeshInstance3D" parent="Torretta" unique_id=35065817]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 2.1, 0.6, 2.85)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_jvn2n")
 
-[node name="Trave30" type="MeshInstance3D" parent="Torretta" unique_id=1826832064]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 9.3, 1.7)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave29" type="MeshInstance3D" parent="Torretta" unique_id=1030563397]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 2.1, 0.9, 2.85)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_jegnu")
 
-[node name="Trave31" type="MeshInstance3D" parent="Torretta" unique_id=1541435752]
-transform = Transform3D(0, 0, 1, -1, 0, 0, 0, -1, 0, -1.7, 8.6, 0)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave30" type="MeshInstance3D" parent="Torretta" unique_id=1020132133]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 2.1, 1.2, 2.85)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_rx6mv")
 
-[node name="Trave32" type="MeshInstance3D" parent="Torretta" unique_id=1676766965]
-transform = Transform3D(0, 0, 1, -1, 0, 0, 0, -1, 0, -1.7, 9.1, 0)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave31" type="MeshInstance3D" parent="Torretta" unique_id=134233354]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 2.1, 1.5, 2.85)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_31js7")
 
-[node name="Piano" type="MeshInstance3D" parent="Torretta" unique_id=540494348]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8, 0)
-material_override = SubResource("StandardMaterial3D_yvsr8")
+[node name="Trave32" type="MeshInstance3D" parent="Torretta" unique_id=1498961253]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 2.1, 1.8, 2.85)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_0a4i0")
 
-[node name="Piano2" type="MeshInstance3D" parent="Torretta" unique_id=184969756]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10.7, 0)
-material_override = SubResource("StandardMaterial3D_i0xsp")
+[node name="Trave33" type="MeshInstance3D" parent="Torretta" unique_id=716342401]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 2.1, 2.1, 2.85)
+material_override = SubResource("StandardMaterial3D_ntx8l")
+mesh = SubResource("BoxMesh_i0xsp")
+
+[node name="Trave34" type="MeshInstance3D" parent="Torretta" unique_id=1268263534]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 2.1, 2.4, 2.85)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_kll2q")
 
-[node name="Trave33" type="MeshInstance3D" parent="Torretta" unique_id=1550492606]
-transform = Transform3D(1, 0, 0, 0, 0.99875236, 0.049937617, 0, -0.049937617, 0.99875236, -0.35, 4, 1.7)
-material_override = SubResource("StandardMaterial3D_i0xsp")
+[node name="Trave35" type="MeshInstance3D" parent="Torretta" unique_id=896476536]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 2.1, 2.7, 2.85)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_ft875")
 
-[node name="Trave34" type="MeshInstance3D" parent="Torretta" unique_id=1535572966]
-transform = Transform3D(1, 0, 0, 0, 0.99875236, 0.049937617, 0, -0.049937617, 0.99875236, 0.35, 4, 1.7)
-material_override = SubResource("StandardMaterial3D_i0xsp")
+[node name="Trave36" type="MeshInstance3D" parent="Torretta" unique_id=924698972]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 2.1, 3, 2.85)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_6hmxt")
 
-[node name="Trave35" type="MeshInstance3D" parent="Torretta" unique_id=1221967266]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0.3478261, 1.8826087)
-material_override = SubResource("StandardMaterial3D_i0xsp")
+[node name="Trave37" type="MeshInstance3D" parent="Torretta" unique_id=1778235013]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 2.1, 3.3, 2.85)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_rhlye")
 
-[node name="Trave36" type="MeshInstance3D" parent="Torretta" unique_id=1838701329]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0.6956522, 1.8652174)
-material_override = SubResource("StandardMaterial3D_i0xsp")
+[node name="Trave38" type="MeshInstance3D" parent="Torretta" unique_id=1202786058]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 2.1, 3.6, 2.85)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_pqvsh")
 
-[node name="Trave37" type="MeshInstance3D" parent="Torretta" unique_id=1837344787]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 1.0434783, 1.8478261)
-material_override = SubResource("StandardMaterial3D_i0xsp")
+[node name="Trave39" type="MeshInstance3D" parent="Torretta" unique_id=1661891182]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 2.1, 3.9, 2.85)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_3qj4k")
 
-[node name="Trave38" type="MeshInstance3D" parent="Torretta" unique_id=462873341]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 1.3913044, 1.8304348)
-material_override = SubResource("StandardMaterial3D_i0xsp")
+[node name="Trave40" type="MeshInstance3D" parent="Torretta" unique_id=769498535]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 2.1, 4.2, 2.85)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_mo8hc")
 
-[node name="Trave39" type="MeshInstance3D" parent="Torretta" unique_id=2002239957]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 1.7391304, 1.8130435)
-material_override = SubResource("StandardMaterial3D_i0xsp")
+[node name="Trave41" type="MeshInstance3D" parent="Torretta" unique_id=1987234142]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 2.1, 4.5, 2.85)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_gbg58")
 
-[node name="Trave40" type="MeshInstance3D" parent="Torretta" unique_id=2033317376]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 2.0869565, 1.7956522)
-material_override = SubResource("StandardMaterial3D_i0xsp")
+[node name="Trave42" type="MeshInstance3D" parent="Torretta" unique_id=566287116]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 2.1, 4.8, 2.85)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_le5wj")
 
-[node name="Trave41" type="MeshInstance3D" parent="Torretta" unique_id=97021107]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 2.4347825, 1.7782608)
-material_override = SubResource("StandardMaterial3D_i0xsp")
+[node name="Trave43" type="MeshInstance3D" parent="Torretta" unique_id=1789952213]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 2.1, 5.1, 2.85)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_2um21")
 
-[node name="Trave42" type="MeshInstance3D" parent="Torretta" unique_id=1339689552]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 2.7826087, 1.7608696)
-material_override = SubResource("StandardMaterial3D_i0xsp")
+[node name="Trave44" type="MeshInstance3D" parent="Torretta" unique_id=801686938]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 2.1, 5.4, 2.85)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_ak6tq")
 
-[node name="Trave43" type="MeshInstance3D" parent="Torretta" unique_id=1400652719]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 3.1304348, 1.7434783)
-material_override = SubResource("StandardMaterial3D_i0xsp")
+[node name="Trave45" type="MeshInstance3D" parent="Torretta" unique_id=2075922930]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 2.1, 5.7, 2.85)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_w7qqv")
 
-[node name="Trave44" type="MeshInstance3D" parent="Torretta" unique_id=1207687029]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 3.4782608, 1.726087)
-material_override = SubResource("StandardMaterial3D_i0xsp")
+[node name="Trave46" type="MeshInstance3D" parent="Torretta" unique_id=1755694722]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 2.1, 6, 2.85)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_3gvdc")
 
-[node name="Trave45" type="MeshInstance3D" parent="Torretta" unique_id=1731249454]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 3.826087, 1.7086957)
-material_override = SubResource("StandardMaterial3D_i0xsp")
+[node name="Trave47" type="MeshInstance3D" parent="Torretta" unique_id=813671885]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 2.1, 6.3, 2.85)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_h0sjo")
 
-[node name="Trave46" type="MeshInstance3D" parent="Torretta" unique_id=20399738]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 4.173913, 1.6913043)
-material_override = SubResource("StandardMaterial3D_i0xsp")
+[node name="Trave48" type="MeshInstance3D" parent="Torretta" unique_id=1969270660]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 2.1, 6.6, 2.85)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_uqsbb")
 
-[node name="Trave47" type="MeshInstance3D" parent="Torretta" unique_id=1115296231]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 4.521739, 1.673913)
-material_override = SubResource("StandardMaterial3D_i0xsp")
+[node name="Trave49" type="MeshInstance3D" parent="Torretta" unique_id=245447746]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 2.1, 6.9, 2.85)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_gfi32")
 
-[node name="Trave48" type="MeshInstance3D" parent="Torretta" unique_id=1232667139]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 4.869565, 1.6565218)
-material_override = SubResource("StandardMaterial3D_i0xsp")
+[node name="Trave50" type="MeshInstance3D" parent="Torretta" unique_id=222873273]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 12.700001, 0)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_12204")
 
-[node name="Trave49" type="MeshInstance3D" parent="Torretta" unique_id=1900844029]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 5.2173915, 1.6391305)
-material_override = SubResource("StandardMaterial3D_i0xsp")
+[node name="Trave51" type="MeshInstance3D" parent="Torretta" unique_id=1671959364]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 12.1, 0)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_trkoe")
 
-[node name="Trave50" type="MeshInstance3D" parent="Torretta" unique_id=191346718]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 5.5652175, 1.6217391)
-material_override = SubResource("StandardMaterial3D_i0xsp")
+[node name="Trave52" type="MeshInstance3D" parent="Torretta" unique_id=2126698701]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 13.3, 0)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_bvlej")
 
-[node name="Trave51" type="MeshInstance3D" parent="Torretta" unique_id=177901658]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 5.9130435, 1.6043478)
-material_override = SubResource("StandardMaterial3D_i0xsp")
+[node name="Trave53" type="MeshInstance3D" parent="Torretta" unique_id=212531615]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 14.5, 0)
+material_override = SubResource("StandardMaterial3D_ntx8l")
 mesh = SubResource("BoxMesh_ycw8e")
 
-[node name="Trave52" type="MeshInstance3D" parent="Torretta" unique_id=528175478]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 6.2608695, 1.5869565)
-material_override = SubResource("StandardMaterial3D_i0xsp")
-mesh = SubResource("BoxMesh_2gd4m")
+[node name="Spia" type="MeshInstance3D" parent="Torretta" unique_id=709128286]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.7, 0)
+material_override = SubResource("StandardMaterial3D_2gd4m")
+mesh = SubResource("SphereMesh_61bol")
 
-[node name="Trave53" type="MeshInstance3D" parent="Torretta" unique_id=979989390]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 6.6086955, 1.5695652)
-material_override = SubResource("StandardMaterial3D_i0xsp")
-mesh = SubResource("BoxMesh_61bol")
-
-[node name="Trave54" type="MeshInstance3D" parent="Torretta" unique_id=1369802704]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 6.9565215, 1.552174)
-material_override = SubResource("StandardMaterial3D_i0xsp")
-mesh = SubResource("BoxMesh_lix4w")
-
-[node name="Trave55" type="MeshInstance3D" parent="Torretta" unique_id=1487401409]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 7.304348, 1.5347826)
-material_override = SubResource("StandardMaterial3D_i0xsp")
-mesh = SubResource("BoxMesh_kmrid")
-
-[node name="Trave56" type="MeshInstance3D" parent="Torretta" unique_id=1122449997]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 7.652174, 1.5173913)
-material_override = SubResource("StandardMaterial3D_i0xsp")
-mesh = SubResource("BoxMesh_c6fgv")
-
-[node name="Trave57" type="MeshInstance3D" parent="Torretta" unique_id=653343401]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.6, 0)
-material_override = SubResource("StandardMaterial3D_i0xsp")
-mesh = SubResource("BoxMesh_fd6dt")
-
-[node name="Trave58" type="MeshInstance3D" parent="Torretta" unique_id=1431694849]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 13, 0)
-material_override = SubResource("StandardMaterial3D_i0xsp")
-mesh = SubResource("BoxMesh_gttkg")
-
-[node name="Trave59" type="MeshInstance3D" parent="Torretta" unique_id=1336595327]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 14.2, 0)
-material_override = SubResource("StandardMaterial3D_i0xsp")
-mesh = SubResource("BoxMesh_hiwvf")
-
-[node name="Trave60" type="MeshInstance3D" parent="Torretta" unique_id=1519498267]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 15.4, 0)
-material_override = SubResource("StandardMaterial3D_i0xsp")
-mesh = SubResource("BoxMesh_ed5de")
-
-[node name="Spia" type="MeshInstance3D" parent="Torretta" unique_id=460395636]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.6, 0)
-material_override = SubResource("StandardMaterial3D_e31mi")
-mesh = SubResource("SphereMesh_mq14a")
-
-[node name="LuceSpia" type="OmniLight3D" parent="Torretta" unique_id=2112451304]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 16.6, 0)
+[node name="LuceSpia" type="OmniLight3D" parent="Torretta" unique_id=798809791]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 15.7, 0)
 light_color = Color(1, 0.1, 0.05, 1)
 omni_range = 7.0

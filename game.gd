@@ -35,6 +35,9 @@ var watching := false
 var over := false
 
 const GEN := Vector3(19, 0, -11)
+# scala interna verso la torre di osservazione
+const LADDER := Vector3(2.1, 0, 2.35)
+const DECK := 7.0
 var sounds := {}
 var tip := Label.new()
 var step_wait := 0.0
@@ -273,6 +276,10 @@ func update_moment():
 
 func spot() -> String:
 	var p := player.position * Vector3(1, 0, 1)
+	if p.distance_to(LADDER) < 0.9:
+		return "scala"
+	if player.position.y > 1.0:
+		return "torre"
 	if absf(p.x - BOARD_AT.x) < 1.2 and p.z > 1.6 and p.z < 3.0:
 		return "board"
 	for id in closed:
@@ -374,6 +381,16 @@ func take_photo():
 		board.add_photo(ImageTexture.create_from_image(image), "Foto %d" % photo_count)
 		sounds.click.play()
 
+# sale o scende la scala: si avvicina, fa la salita e si stacca dai pioli
+func climb():
+	var up := player.position.y < 1.0
+	var from := 0.0 if up else DECK
+	var to := DECK if up else 0.0
+	await walk_to(Vector3(LADDER.x, from, LADDER.z), PI, 0.5)
+	sounds.step_wood.play()
+	await walk_to(Vector3(LADDER.x, to, LADDER.z), PI, 3.0)
+	await walk_to(Vector3(LADDER.x, to, 1.6), 0.0, 0.6)
+
 func _unhandled_input(event):
 	if notebook.visible:
 		return
@@ -406,7 +423,9 @@ func _unhandled_input(event):
 			torch.visible = not torch.visible
 			sounds.click.play()
 		elif key == KEY_E:
-			if spot() == "board":
+			if spot() == "scala":
+				climb()
+			elif spot() == "board":
 				use_board()
 			elif spot() == "pc":
 				set_watching(true)
@@ -491,7 +510,8 @@ func _process(delta):
 		hud.text += "\n%s REC   CAM %d - %s   %02d:%02d:%02d" % ["●" if int(time * 2) % 2 == 0 else "  ", cam_index + 1, CAMS[cam_index][0], (clock / 3600) if clock >= 3600 else 12, clock / 60 % 60, clock % 60]
 		tip.text = ""
 	else:
-		var hints := {"board": "[E] bacheca delle prove", "pc": "[E] telecamere", "porta_sx": "[E] porta", "porta_dx": "[E] porta", "gen": "Tieni [E] per ricaricare"}
+		var hints := {"board": "[E] bacheca delle prove", "pc": "[E] telecamere", "porta_sx": "[E] porta", "porta_dx": "[E] porta", "gen": "Tieni [E] per ricaricare",
+			"scala": "[E] scendi" if player.position.y > 1.0 else "[E] sali sulla torre"}
 		tip.text = hints.get(at, "WASD muovi   Shift corri   F torcia   C foto   TAB taccuino")
 		if closed.has(at) and outside():
 			tip.text = "[E] apri la porta" if closed[at] else ""
