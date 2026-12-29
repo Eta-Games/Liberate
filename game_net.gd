@@ -2,6 +2,7 @@ extends "res://game.gd"
 
 var net := preload("res://net.gd").new()
 var link_box := LineEdit.new()
+var phone := preload("res://phone.gd").new()
 var notice := Label.new()
 
 func _init():
@@ -11,6 +12,10 @@ func _ready():
 	super()
 	add_child(net)
 	board.net = net
+	phone.net = net
+	add_child(phone)
+	net.call_changed.connect(phone.set_call)
+	phone.toggled.connect(func(): free_mouse(phone.expanded or board.visible or notebook.visible or watching))
 	net.state_changed.connect(on_state)
 	net.message.connect(func(text: String): link_box.placeholder_text = text; notice.text = text)
 	build_link_ui()
@@ -47,6 +52,7 @@ func toggle_link():
 
 func on_state(state: Dictionary):
 	board.apply(state)
+	phone.update_roster(state)
 	var phase: String = state.game.phase
 	var ending := phase.begins_with("GAME_OVER") or phase == "VICTORY_TEAM"
 	if ending and not over:
@@ -86,8 +92,29 @@ func _input(event):
 			toggle_link()
 			get_viewport().set_input_as_handled()
 			return
-	if not link_box.visible:
+	if not link_box.visible and not phone_key(event):
 		super(event)
+
+func phone_key(event: InputEvent) -> bool:
+	if not (net.active and event is InputEventKey and event.pressed and not event.echo):
+		return false
+	if get_viewport().gui_get_focus_owner() is LineEdit:
+		return false
+	var key: int = event.physical_keycode
+	if key == KEY_V:
+		phone.toggle()
+	elif phone.call == null:
+		return false
+	elif key == KEY_Y and phone.call.incoming:
+		phone.command("accept")
+	elif key == KEY_N:
+		phone.command("hang")
+	elif key == KEY_M and not phone.call.incoming:
+		phone.command("mute")
+	else:
+		return false
+	get_viewport().set_input_as_handled()
+	return true
 
 func _unhandled_input(event):
 	if link_box.visible:

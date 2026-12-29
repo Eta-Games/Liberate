@@ -2,6 +2,7 @@ extends Node
 
 signal state_changed(state: Dictionary)
 signal message(text: String)
+signal call_changed(call, group: String)
 
 const SAVE := "user://server.txt"
 
@@ -11,6 +12,8 @@ var socket: WebSocketPeer
 var authenticated := false
 var active := false
 var wait := 0.0
+var online: Array = []
+var patch = null
 
 func start():
 	var args := OS.get_cmdline_user_args()
@@ -65,16 +68,23 @@ func receive(data):
 		return
 	if data.get("type") == "state":
 		message.emit("Online - " + str(data.state.game.phase))
+		online = data.get("online", [])
+		patch = data.get("patch")
 		state_changed.emit(data.state)
+	elif data.get("type") == "call_status":
+		call_changed.emit(data.get("call"), str(data.get("group", "")))
 	elif data.get("type") == "error":
 		message.emit(str(data.error))
 
 func new_key() -> String:
 	return "godot-%d-%d" % [Time.get_ticks_usec(), randi()]
 
-func act(action: String, payload: Dictionary):
+func send(data: Dictionary):
 	if authenticated and socket.get_ready_state() == WebSocketPeer.STATE_OPEN:
-		socket.send_text(JSON.stringify({"type": "action", "action": action, "key": new_key(), "payload": payload}))
+		socket.send_text(JSON.stringify(data))
+
+func act(action: String, payload: Dictionary):
+	send({"type": "action", "action": action, "key": new_key(), "payload": payload})
 
 func fetch(path: String, method := HTTPClient.METHOD_GET, body := "") -> Array:
 	var request := HTTPRequest.new()
