@@ -166,6 +166,7 @@ func act(action: String, payload: Dictionary):
 
 func fetch(path: String, method := HTTPClient.METHOD_GET, body := "") -> Array:
 	var request := HTTPRequest.new()
+	request.timeout = 8.0
 	add_child(request)
 	var headers := ["Authorization: Bearer " + token, "Content-Type: application/json"]
 	if request.request(base + path, headers, method, body) != OK:

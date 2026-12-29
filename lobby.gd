@@ -32,6 +32,7 @@ func _ready():
 	button(top, "Crea partita", create)
 	button(top, "Chiudi [F2]", toggle)
 	info.text = "Crea una partita, oppure chiudi per giocare da solo."
+	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(info)
 	box.add_child(settings)
 	address.placeholder_text = "Indirizzo per i telefoni (https del tunnel)"
@@ -93,13 +94,41 @@ func ensure_server() -> bool:
 	net.base = "http://127.0.0.1:%d" % PORT
 	if (await net.fetch("/session"))[0] != 0:
 		return true
-	OS.set_environment("DB_PATH", ProjectSettings.globalize_path("user://game.sqlite"))
-	pid = OS.create_process("node", [ProjectSettings.globalize_path("res://server/src/server.js")])
-	for attempt in 20:
+	if pid <= 0 or not OS.is_process_running(pid):
+		var problem := check_server()
+		if problem != "":
+			return fail(problem)
+		OS.set_environment("DB_PATH", ProjectSettings.globalize_path("user://game.sqlite"))
+		pid = OS.create_process("node", [ProjectSettings.globalize_path("res://server/src/server.js")])
+		if pid <= 0:
+			return fail("Impossibile avviare node.")
+	var start := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - start < 30000:
 		await get_tree().create_timer(0.5).timeout
 		if (await net.fetch("/session"))[0] != 0:
 			return true
-	info.text = "Server non avviato: installa Node 22.13+ e fai «npm install» nella cartella server."
+		if not OS.is_process_running(pid):
+			return fail("Il server si è chiuso subito. Lancia «npm start» nella cartella server per vedere l'errore.")
+		info.text = "Avvio del server... %d s" % ((Time.get_ticks_msec() - start) / 1000)
+	return fail("Il server non risponde sulla porta %d. Lancia «npm start» nella cartella server." % PORT)
+
+# Prova Node e le librerie prima di lanciare il server, così l'errore si vede.
+func check_server() -> String:
+	var folder := ProjectSettings.globalize_path("res://server/")
+	if not DirAccess.dir_exists_absolute(folder + "node_modules/ws"):
+		return "Mancano le librerie: apri un terminale in %s e lancia «npm install»." % folder
+	var output: Array = []
+	var test := "const r=require('module').createRequire(process.argv[1]+'package.json');require('node:sqlite');r('sharp');r('onnxruntime-node')"
+	var code := OS.execute("node", ["-e", test, folder], output, true)
+	if code == -1:
+		return "Node non trovato: installalo (22.13 o più nuovo) e riavvia Godot."
+	if code != 0:
+		return "Errore di Node:\n" + str(output[0]).right(600)
+	return ""
+
+func fail(text: String) -> bool:
+	info.text = text
+	push_error(text)
 	return false
 
 func create():
