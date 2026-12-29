@@ -29,6 +29,14 @@ var connect_patch: Button
 var end_patch: Button
 var ring_wait := 0.0
 var roster := ""
+var briefing_box := VBoxContainer.new()
+var briefing_info := Label.new()
+var recall: Button
+var register := VBoxContainer.new()
+var requests := {}   # id -> ora dell'ultima richiesta di ingresso
+var waiting := {}    # id -> la richiesta è ancora da approvare
+var stage := ""
+var register_key := ""
 
 func _ready():
 	layer = 2
@@ -63,6 +71,12 @@ func _ready():
 	hang = button(actions, "", command.bind("hang"))
 	join = button(box, "Entra nella chiamata di gruppo", command.bind("group"))
 	group_mute = button(box, "", command.bind("groupMute"))
+	box.add_child(briefing_box)
+	briefing_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	briefing_box.add_child(briefing_info)
+	recall = button(briefing_box, "Richiama tutti in sede", func(): net.act("BRIEFING", {"mode": "base"}))
+	briefing_box.add_child(register)
+	briefing_box.hide()
 	box.add_child(patch_box)
 	box.add_child(contacts)
 	patch_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -130,7 +144,59 @@ func set_call(value, group_state: String):
 		ring_wait = 0.0
 	refresh()
 
+# briefing in sede: richiamo e registro di chi ha chiesto di entrare
+func update_briefing(state: Dictionary):
+	var flow = state.get("flow")
+	briefing_box.visible = net.patch != null and flow != null
+	if flow == null:
+		stage = ""
+		requests.clear()
+		waiting.clear()
+		return
+	# a ogni nuova ricerca il registro riparte da zero
+	if flow.stage == "SEARCH" and stage != "SEARCH":
+		requests.clear()
+		waiting.clear()
+	stage = flow.stage
+	var players: Array = state.players.filter(func(p): return int(p.alive) == 1 and p.id != state.me.id)
+	for p in players:
+		var pending: bool = int(p.get("pending", 0)) == 1
+		if pending and not waiting.get(p.id, false):
+			requests[p.id] = Time.get_time_string_from_system().substr(0, 5)
+		waiting[p.id] = pending
+	var here: bool = stage == "BRIEFING" and flow.get("mode") == "base"
+	recall.disabled = stage != "CHOOSE"
+	var hint := "Puoi richiamare a ricerca finita."
+	if stage == "CHOOSE":
+		hint = "La ricerca è finita: richiama la squadra."
+	elif here:
+		hint = "Briefing in sede in corso."
+	briefing_info.text = "BRIEFING IN SEDE\n%s\nRichieste di ingresso: %d" % [hint, requests.size()]
+	var key := JSON.stringify([players.map(func(p): return [p.id, p.name, p.get("pending", 0), p.get("inside_base", 0)]), requests])
+	if key == register_key:
+		return
+	register_key = key
+	for child in register.get_children():
+		child.queue_free()
+	for p in players:
+		var line := HBoxContainer.new()
+		register.add_child(line)
+		var label := Label.new()
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		label.clip_text = true
+		var inside: bool = int(p.get("inside_base", 0)) == 1
+		var where := "dentro" if inside else "fuori"
+		if waiting.get(p.id, false):
+			where = "chiede di entrare"
+		label.text = "%s: %s" % [p.name, where]
+		if requests.has(p.id):
+			label.text += " (%s)" % requests[p.id]
+		line.add_child(label)
+		if waiting.get(p.id, false):
+			button(line, "Fai entrare", func(): net.act("APPROVE_CHECKIN", {"target": p.id}))
+
 func update_roster(state: Dictionary):
+	update_briefing(state)
 	var players: Array = state.players.filter(func(p): return int(p.alive) == 1 and p.id != state.me.id)
 	var value := JSON.stringify([players.map(func(p): return [p.id, p.name, p.id in net.online]), call != null])
 	if value != roster:
