@@ -19,6 +19,7 @@ var patch_box := VBoxContainer.new()
 var first := OptionButton.new()
 var second := OptionButton.new()
 var patch_info := Label.new()
+var buy_patch: Button
 var accept: Button
 var hang: Button
 var mute: Button
@@ -62,9 +63,11 @@ func _ready():
 	hang = button(actions, "", command.bind("hang"))
 	join = button(box, "Entra nella chiamata di gruppo", command.bind("group"))
 	group_mute = button(box, "", command.bind("groupMute"))
-	box.add_child(contacts)
 	box.add_child(patch_box)
+	box.add_child(contacts)
+	patch_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	patch_box.add_child(patch_info)
+	buy_patch = button(patch_box, "Compra PATCH-LINK (3 crediti)", func(): net.act("BUY", {"item": "PATCH-LINK"}))
 	patch_box.add_child(first)
 	patch_box.add_child(second)
 	connect_patch = button(patch_box, "Collega i due", start_patch)
@@ -164,14 +167,24 @@ func refresh():
 	group_mute.text = group
 	contacts.visible = line
 	var info = net.patch if net else null
-	patch_box.visible = info != null and (int(info.links) > 0 or info.call != null)
+	# la sezione c'è sempre per il Centralinista, anche senza PATCH-LINK
+	patch_box.visible = info != null
 	if patch_box.visible:
 		var active = info.call
-		patch_info.text = "PATCH-LINK: %d" % int(info.links) if active == null else " - ".join(active.names)
+		var links := int(info.links)
+		if active != null:
+			patch_info.text = "IN LINEA: " + " - ".join(active.names)
+		else:
+			patch_info.text = "METTI IN CONTATTO 2 GIOCATORI   (PATCH-LINK: %d)" % links
+			if links == 0:
+				patch_info.text += "\nServe un PATCH-LINK."
+			elif first.item_count < 2:
+				patch_info.text += "\nServono due giocatori online."
+		buy_patch.visible = active == null and links == 0
 		first.visible = active == null
 		second.visible = active == null
 		connect_patch.visible = active == null
-		connect_patch.disabled = info.busy or first.item_count < 2
+		connect_patch.disabled = info.busy or links == 0 or first.item_count < 2 or call != null
 		end_patch.visible = active != null
 
 func on_event(data: Dictionary):
