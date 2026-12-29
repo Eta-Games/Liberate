@@ -129,6 +129,7 @@ export function startRound(db,g,now=Date.now(),chosen,dev){
  if(s.phase!=='LOBBY')fail('La lobby è già stata avviata.');
  if(s.origin_lat==null||s.origin_lon==null)fail('Imposta il riferimento GPS prima di avviare il round.');
  const people=db.prepare('SELECT id FROM players WHERE game_id=? AND is_admin=0 AND alive=1 AND online_at>=?').all(g,now-35000);
+ if(dev&&!people.length)fail('Nessun telefono collegato a questa lobby: falli entrare dal link d’invito attuale.');
  if(people.length<(dev?1:3))fail('Servono almeno tre telefoni collegati: Centralinista, impostore e un esploratore.');
  const requested=people.find(p=>p.id===chosen);
  const centralinista=requested||people[randomInt(people.length)];

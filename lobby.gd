@@ -110,10 +110,9 @@ func _ready():
 	map.picked.connect(func(lat: float, lon: float):
 		gps_log.text = "Base: %.6f, %.6f" % [lat, lon]
 		net.act("SET_ORIGIN", {"lat": lat, "lon": lon, "source": "manual"}))
-	button(place, "Chiedi la posizione ai telefoni", func():
-		gps_log.text = ""
-		net.send({"type": "gps_request"}))
+	button(place, "Chiedi la posizione ai telefoni", ask_positions)
 	place.add_child(gps_log)
+	place.move_child(gps_log, 1)
 	coords.placeholder_text = "oppure incolla: 43.1107, 12.3908"
 	place.add_child(coords)
 	button(place, "Imposta da coordinate", func():
@@ -145,6 +144,14 @@ func _ready():
 	open_page("Panoramica")
 	panel.hide()
 	update_room.call_deferred()
+
+func ask_positions():
+	var count := phones().size() if state else 0
+	if count == 0:
+		gps_log.text = "Nessun telefono collegato a questa lobby: falli entrare dal link d'invito attuale."
+		return
+	gps_log.text = "Richiesta inviata a %d telefoni, attendo risposta...\n" % count
+	net.send({"type": "gps_request"})
 
 func add_problem(parent: Node):
 	problem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

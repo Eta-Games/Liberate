@@ -326,7 +326,7 @@ function answerGps(){
  navigator.geolocation.getCurrentPosition(({coords})=>{
   gameAction('GPS',{lat:coords.latitude,lon:coords.longitude,accuracy:coords.accuracy});
   window.liberateSend({type:'gps_reply',ok:true,accuracy:coords.accuracy});
- },e=>fail(e.code===1?'permesso negato':'tempo scaduto'),{enableHighAccuracy:true,timeout:15000,maximumAge:5000});
+ },e=>fail(e.code===1?'permesso negato':'tempo scaduto'),{enableHighAccuracy:true,timeout:15000,maximumAge:60000});
 }
 window.liberateSend=send;window.liberateStream=()=>stream;window.liberateIce=()=>iceServers;
 window.liberateCall=id=>{if(session?.me.role==='centralinista'||session?.me.is_admin)startCall(id)};
