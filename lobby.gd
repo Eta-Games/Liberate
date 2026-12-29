@@ -319,10 +319,11 @@ func reachable(url: String) -> bool:
 
 # Accende il funnel (se non lo è già) e mette l'indirizzo nel link d'invito.
 func start_funnel():
+	problem.text = ""
 	if public_url == "":
 		find_public_url()
 	if public_url == "":
-		info.text = "Tailscale non trovato o non collegato: avvialo, oppure scrivi l'indirizzo a mano."
+		problem.text = "Tailscale non trovato o non collegato: avvialo, oppure scrivi l'indirizzo a mano."
 		return
 	address.text = public_url
 	FileAccess.open(PUBLIC, FileAccess.WRITE).store_string(public_url)
@@ -335,7 +336,7 @@ func start_funnel():
 		await get_tree().create_timer(2.0).timeout
 		if await reachable(public_url):
 			return
-	info.text = "Il funnel non risponde ancora: lancia «tailscale funnel %d» in un terminale e guarda cosa dice." % PORT
+	problem.text = "Il funnel non risponde ancora: lancia «tailscale funnel %d» in un terminale e guarda cosa dice." % PORT
 
 # Prova Node e le librerie prima di lanciare il server, così l'errore si vede.
 func check_server() -> String:

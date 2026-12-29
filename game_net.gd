@@ -22,6 +22,11 @@ func _ready():
 	build_ui_online()
 	if await lobby.ensure_server():
 		net.start()
+		resume_funnel()
+
+func resume_funnel():
+	if net.active:
+		lobby.start_funnel()
 
 func build_ui_online():
 	var layer := CanvasLayer.new()
