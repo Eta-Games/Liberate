@@ -7,6 +7,7 @@ var send_packet: Callable
 var capture := AudioEffectCapture.new()
 var output := AudioStreamPlayer.new()
 var queues := {}
+var capacity := 0
 
 func _ready():
 	var bus := AudioServer.bus_count
@@ -58,7 +59,12 @@ func _process(_delta):
 	var count := 0
 	for queue in queues.values():
 		count = maxi(count, queue.size())
-	count = mini(count, playback.get_frames_available())
+	var free := playback.get_frames_available()
+	capacity = maxi(capacity, free)
+	# a uscita vuota aspetta 120 ms di voce, così la rete irregolare non la spezzetta
+	if free >= capacity and count < int(RATE * 0.12):
+		return
+	count = mini(count, free)
 	if count <= 0:
 		return
 	var mix := PackedFloat32Array()

@@ -28,7 +28,7 @@ var ring_wait := 0.0
 var roster := ""
 
 func _ready():
-	layer = 3
+	layer = 5 # sopra il menu e la mappa: la chiamata si vede sempre
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.02, 0.07, 0.04, 0.93)
 	style.border_color = Color(0.55, 0.9, 0.65, 0.8)

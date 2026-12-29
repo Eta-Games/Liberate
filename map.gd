@@ -8,6 +8,7 @@ var zoom := 18
 var center := Vector2(43.1107, 12.3908) # lat, lon
 var game := {}
 var players: Array = []
+var online: Array = []
 var placing := false
 var tiles := {}
 var dragged := 0.0
@@ -30,10 +31,11 @@ func latlon(point: Vector2) -> Vector2:
 func screen(lat: float, lon: float) -> Vector2:
 	return world(lat, lon) - world(center.x, center.y) + size / 2
 
-func update_state(value: Dictionary, list: Array):
+func update_state(value: Dictionary, list: Array, connected: Array = []):
 	var first: bool = game.get("origin_lat") == null and value.get("origin_lat") != null
 	game = value
 	players = list
+	online = connected
 	if first:
 		recenter()
 	queue_redraw()
@@ -92,8 +94,23 @@ func _draw():
 			var lat: float = game.origin_lat + rad_to_deg((p.y - game.base_y) / R)
 			var lon: float = game.origin_lon + rad_to_deg((p.x - game.base_x) / (R * cos(deg_to_rad(game.origin_lat))))
 			var at := screen(lat, lon)
-			draw_circle(at, 6, Color("27e0d6"))
-			draw_string(font, at + Vector2(9, 4), str(p.name))
+			# secondi dall'ultimo GPS (server e gioco stanno sullo stesso PC)
+			var age := int(Time.get_unix_time_from_system() - float(p.get("gps_at", 0) if p.get("gps_at") != null else 0) / 1000.0)
+			var color := Color("27e0d6")
+			var text := str(p.name)
+			if int(p.get("alive", 1)) == 0:
+				color = Color("6b6b6b")
+				text += " (eliminato)"
+			elif not p.id in online:
+				color = Color("ff5468")
+				text += " (offline)"
+			elif age > 20:
+				color = Color("ffa03f")
+				text += " (%d s fa)" % age
+			draw_circle(at, 9, Color.BLACK)
+			draw_circle(at, 7, color)
+			draw_string_outline(font, at + Vector2(11, 5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, 6, Color.BLACK)
+			draw_string(font, at + Vector2(11, 5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 16, color)
 	draw_string(font, Vector2(6, size.y - 6), "© OpenStreetMap contributors", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.BLACK)
 
 func set_zoom(value: int):

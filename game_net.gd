@@ -15,9 +15,9 @@ func _ready():
 	phone.net = net
 	add_child(phone)
 	net.call_changed.connect(phone.set_call)
-	phone.toggled.connect(func(): free_mouse(phone.expanded or board.visible or notebook.visible or watching))
+	phone.toggled.connect(func(): free_mouse(phone.expanded or lobby.panel.visible or board.visible or notebook.visible or watching))
 	net.state_changed.connect(on_state)
-	net.message.connect(func(text: String): notice.text = text + "   [F2]"; lobby.info.text = text)
+	net.message.connect(func(text: String): notice.text = text + "   [F2] partita   [G] mappa"; lobby.info.text = text)
 	build_ui_online()
 	if await lobby.ensure_server():
 		net.start()
@@ -30,7 +30,7 @@ func build_ui_online():
 	notice.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	notice.offset_right = -24
 	notice.offset_top = 16
-	notice.text = "[F2] partita"
+	notice.text = "[F2] partita   [G] mappa"
 	layer.add_child(notice)
 	lobby.net = net
 	add_child(lobby)
@@ -85,7 +85,14 @@ func _input(event):
 		lobby.toggle()
 		get_viewport().set_input_as_handled()
 		return
-	if not lobby.busy() and not phone_key(event):
+	if phone_key(event):
+		return
+	if net.active and event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_G \
+			and not get_viewport().gui_get_focus_owner() is LineEdit:
+		lobby.toggle_map()
+		get_viewport().set_input_as_handled()
+		return
+	if not lobby.busy():
 		super(event)
 
 func phone_key(event: InputEvent) -> bool:

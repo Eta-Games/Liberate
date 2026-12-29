@@ -19,6 +19,7 @@ var pages := {}
 var tabs := {}
 var summary := Label.new()
 var gps_log := Label.new()
+var place_tools: Array[Control] = []
 var panel := PanelContainer.new()
 var info := Label.new()
 var address := LineEdit.new()
@@ -119,6 +120,11 @@ func _ready():
 			net.act("SET_ORIGIN", {"lat": float(parts[0]), "lon": float(parts[1]), "source": "manual"}))
 	net.gps_reply.connect(func(data: Dictionary):
 		gps_log.text += "%s: %s\n" % [data.name, "precisione %d m" % int(data.accuracy) if data.ok else str(data.error)])
+	# in partita la mappa serve solo a guardare: i comandi per la base spariscono
+	for node in place.get_children():
+		if node != map and node != tools and node != pages.Posizione.get_child(0):
+			place_tools.append(node)
+	place_tools.append(tools.get_child(3))
 	var gallery := GridContainer.new()
 	gallery.columns = 4
 	pages["Mostri"] = VBoxContainer.new()
@@ -151,6 +157,13 @@ func update_room():
 	room.busy = panel.visible
 	side.visible = not inside
 	toggled.emit()
+
+func toggle_map():
+	if panel.visible and pages.Posizione.visible:
+		panel.hide()
+		update_room()
+	else:
+		open_station("Posizione")
 
 func open_station(title: String):
 	open_page(title)
@@ -367,13 +380,17 @@ func apply(value: Dictionary):
 	elif was == "LOBBY" and not lobby:
 		panel.hide()
 	settings.visible = lobby
-	for title in ["Impostazioni", "Posizione"]:
-		tabs[title].visible = lobby
+	tabs.Impostazioni.visible = lobby
+	tabs.Posizione.text = "Posizione" if lobby else "Mappa [G]"
+	for node in place_tools:
+		node.visible = lobby
+	map.update_state(game, state.players.filter(func(p): return p.id != state.me.id), net.online)
 	if lobby:
 		sync_settings()
-		map.update_state(game, state.players.filter(func(p): return p.id != state.me.id))
 	else:
-		open_page("Panoramica")
+		map.placing = false
+		if was == "LOBBY" or pages.Impostazioni.visible:
+			open_page("Panoramica")
 	if was != game.phase or game.id != old_id:
 		update_room()
 	var flow: Dictionary = state.flow if state.get("flow") else {}

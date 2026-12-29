@@ -2,6 +2,12 @@ import {drawZone,drawStreet} from '/satmap.js';
 const $=id=>document.getElementById(id);
 let watch=null,lastSent=0,originReady=false,connected=false;
 const act=(type,payload={})=>window.liberateAction?.(type,payload);
+function share(p){
+ const now=Date.now();if(watch===null||now-lastSent<4000)return;
+ if(act('GPS',{lat:p.coords.latitude,lon:p.coords.longitude,accuracy:p.coords.accuracy})){lastSent=now;status('Posizione condivisa con il Centralinista')}
+}
+// Da fermi watchPosition tace: si rilegge il GPS perché la mappa del Centralinista resti aggiornata.
+setInterval(()=>{if(watch!==null&&Date.now()-lastSent>8000)navigator.geolocation.getCurrentPosition(share,()=>{},{enableHighAccuracy:true,maximumAge:5000,timeout:7000})},4000);
 function status(text){if($('gpsStatus'))$('gpsStatus').textContent=text}
 function stop(){
  if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null;lastSent=0;act('GPS_STOP')}
@@ -46,10 +52,7 @@ if($('gpsToggle')){
   if(!connected||!originReady){status('Attendi il riferimento GPS del Centralinista.');return}
   if(!navigator.geolocation){status('GPS non disponibile in questo browser.');return}
   status('In attesa del permesso…');localStorage.setItem('liberateGps','1');
-  watch=navigator.geolocation.watchPosition(p=>{
-   const now=Date.now();if(now-lastSent<4000)return;
-   if(act('GPS',{lat:p.coords.latitude,lon:p.coords.longitude,accuracy:p.coords.accuracy})){lastSent=now;status('Posizione condivisa con il Centralinista')}
-  },e=>{if(e.code===1)localStorage.removeItem('liberateGps');stop();status('GPS non disponibile · '+e.message)},{enableHighAccuracy:true,maximumAge:3000,timeout:15000});
+  watch=navigator.geolocation.watchPosition(share,e=>{if(e.code===1)localStorage.removeItem('liberateGps');stop();status('GPS non disponibile · '+e.message)},{enableHighAccuracy:true,maximumAge:3000,timeout:15000});
   $('gpsToggle').textContent='Interrompi condivisione';
  };
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&watch!==null&&!window.LiberateNative)stop()});

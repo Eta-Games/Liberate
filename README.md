@@ -23,4 +23,4 @@ Serve Node 22.13+; una volta sola: `cd server && npm install`. Non esiste una co
 2. In Godot (F5) sei nella pre-lobby (WASD + E): al terminale **Crea partita**, al tabellone le impostazioni, alla mappa la base.
 3. Quando i telefoni sono nella lobby: **Avvia round**, poi conferma il Centralinista.
 
-F2 apre lobby e comandi di partita. V apre il telefono (Y accetta, N chiude, M muta); la voce passa dal gioco. Usa le cuffie: non c'è cancellazione dell'eco.
+F2 apre lobby e comandi di partita. G apre la mappa in tempo reale dei giocatori (turchese: aggiornato; arancio: GPS fermo da oltre 20 s; rosso: offline; grigio: eliminato). V apre il telefono (Y accetta, N chiude, M muta); la voce passa dal gioco. Usa le cuffie: non c'è cancellazione dell'eco.
