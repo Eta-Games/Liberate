@@ -53,7 +53,8 @@ func on_state(state: Dictionary):
 		if board.visible:
 			close_board()
 		notebook.hide()
-		tower_map.hide()
+		if tower_map.visible:
+			close_map()
 		center.text = "La squadra ha vinto" if phase == "VICTORY_TEAM" else "Partita persa"
 	elif not ending and over and net.active:
 		over = false

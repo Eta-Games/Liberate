@@ -23,6 +23,7 @@ var board := preload("res://board.gd").new()
 var notebook := preload("res://notebook.gd").new()
 const BOARD_AT := Vector3(0, 1.65, 2.97)   # parete di fondo
 var wall: Node3D
+var map_panel: Node3D
 var torch_at_board := false
 var photo_count := 0
 var shooting := false
@@ -62,7 +63,8 @@ func _ready():
 	atmo.setup(env, $Luna)
 	add_child(atmo)
 	add_child(tower_map)
-	add_child(tower_map.build_wall())
+	map_panel = tower_map.build_wall()
+	add_child(map_panel)
 	for id in doors:
 		make_hinge(id)
 	smoke_texture = make_smoke_texture()
@@ -333,39 +335,51 @@ func toggle_board():
 
 func close_board():
 	board.close()
-	body.show()
-	torch.visible = torch_at_board and power > 0
-	create_tween().set_trans(Tween.TRANS_SINE).tween_property(camera, "h_offset", 0.0, 0.3)
+	leave_panel()
 	free_mouse(notebook.visible)
 
 func free_mouse(value: bool):
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value else Input.MOUSE_MODE_CAPTURED
 
-# ci si avvicina, la visuale si sposta lasciando la bacheca a sinistra e compare il menu
-func use_board():
+# ci si avvicina e la visuale si sposta lasciando il pannello a sinistra del menu.
+# "panel" è la bacheca o la mappa; ritorna il rettangolo che occupa sullo schermo
+func approach(panel: CanvasLayer, node: Node3D, yaw: float) -> Rect2:
 	var screen := get_viewport().get_visible_rect().size
 	var half_view := tan(deg_to_rad(camera.fov / 2))
-	# pixel per metro: la bacheca deve stare nello spazio a sinistra del menu
-	var scale_px := minf(screen.y / (2.1 * half_view), (screen.x - board.MENU_WIDTH - 20) / 1.95)
-	var distance := screen.y / (2 * half_view * scale_px)
+	# pixel per metro: il pannello deve stare nello spazio a sinistra del menu
+	var scale_px := minf(screen.y / (2.1 * half_view), (screen.x - panel.MENU_WIDTH - 20) / 1.95)
+	var distance: float = screen.y / (2 * half_view * scale_px) + 0.02
 	torch_at_board = torch.visible
 	torch.visible = false
 	body.hide()
-	await walk_to(Vector3(BOARD_AT.x, player.position.y, BOARD_AT.z - 0.02 - distance), PI, 0.8)
+	var front := node.global_position + node.global_basis.z * distance
+	await walk_to(Vector3(front.x, player.position.y, front.z), yaw, 0.8)
 	if over:
-		return
+		body.show()
+		return Rect2()
 	auto_walk = true
 	var tween := create_tween().set_trans(Tween.TRANS_SINE)
-	tween.tween_property(camera, "h_offset", board.MENU_WIDTH / 2 / scale_px, 0.4)
+	tween.tween_property(camera, "h_offset", panel.MENU_WIDTH / 2 / scale_px, 0.4)
 	await tween.finished
 	auto_walk = false
 	if over:
-		return
-	var half: Vector2 = board.SURFACE / 2
-	var from := camera.unproject_position(wall.to_global(Vector3(-half.x, half.y, 0.02)))
-	var to := camera.unproject_position(wall.to_global(Vector3(half.x, -half.y, 0.02)))
-	board.open(Rect2(from, to - from))
-	free_mouse(true)
+		leave_panel()
+		return Rect2()
+	var half: Vector2 = panel.SURFACE / 2
+	var from := camera.unproject_position(node.to_global(Vector3(-half.x, half.y, 0.02)))
+	var to := camera.unproject_position(node.to_global(Vector3(half.x, -half.y, 0.02)))
+	return Rect2(from, to - from)
+
+func leave_panel():
+	body.show()
+	torch.visible = torch_at_board and power > 0
+	create_tween().set_trans(Tween.TRANS_SINE).tween_property(camera, "h_offset", 0.0, 0.3)
+
+func use_board():
+	var rect := await approach(board, wall, PI)
+	if rect.has_area():
+		board.open(rect)
+		free_mouse(true)
 
 # foto-prova: quello che vedi, senza scritte, finisce tra le foto del tabellone
 func take_photo():
@@ -395,19 +409,15 @@ func climb():
 	await walk_to(Vector3(LADDER.x, to, 1.6), 0.0, 0.6)
 
 func use_map():
-	body.hide()
-	torch.visible = false
-	await walk_to(Vector3(0, DECK, -1.4), 0.0, 0.6)
-	if over:
-		body.show()
-		return
-	tower_map.show()
-	free_mouse(true)
+	var rect := await approach(tower_map, map_panel, 0.0)
+	if rect.has_area():
+		tower_map.open(rect)
+		free_mouse(true)
 
 func close_map():
-	tower_map.hide()
-	body.show()
-	free_mouse(false)
+	tower_map.close()
+	leave_panel()
+	free_mouse(notebook.visible)
 
 func _unhandled_input(event):
 	if notebook.visible:
@@ -508,7 +518,8 @@ func _process(delta):
 		if board.visible:
 			close_board()
 		notebook.hide()
-		tower_map.hide()
+		if tower_map.visible:
+			close_map()
 		center.text = "6:00\nSei sopravvissuto\n[R] rigioca"
 		return
 	var use := 1
