@@ -2,6 +2,7 @@ extends Node
 
 signal state_changed(state: Dictionary)
 signal message(text: String)
+signal gps_reply(data: Dictionary)
 signal call_changed(call, group: String)
 
 const SAVE := "user://server.txt"
@@ -107,6 +108,9 @@ func new_key() -> String:
 
 func handle_call(data: Dictionary):
 	var type := str(data.get("type"))
+	if type == "gps_reply":
+		gps_reply.emit(data)
+		return
 	var id := str(data.get("id", ""))
 	var mine: bool = call != null and call.id == id
 	if type == "call_incoming":

@@ -34,7 +34,12 @@ func build_ui_online():
 	layer.add_child(notice)
 	lobby.net = net
 	add_child(lobby)
-	lobby.toggled.connect(func(): free_mouse(lobby.panel.visible or board.visible or notebook.visible or watching))
+	lobby.toggled.connect(func():
+		hud.visible = not lobby.panel.visible
+		tip.visible = hud.visible
+		free_mouse(lobby.panel.visible or board.visible or notebook.visible or watching))
+	hud.hide()
+	tip.hide()
 	free_mouse(true)
 
 func on_state(state: Dictionary):
@@ -115,6 +120,9 @@ func _physics_process(delta):
 		super(delta)
 
 func _process(delta):
+	# in pre-lobby l’orologio della notte sta fermo
+	if lobby.panel.visible and not net.active:
+		return
 	if net.active:
 		time = minf(time, HOUR * 6 - delta - 0.01)
 	super(delta)

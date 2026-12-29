@@ -10,6 +10,11 @@ var state := {}
 var pid := -1
 var invite := ""
 var signature := ""
+var room := preload("res://room.gd").new()
+var pages := {}
+var tabs := {}
+var summary := Label.new()
+var gps_log := Label.new()
 var panel := PanelContainer.new()
 var info := Label.new()
 var address := LineEdit.new()
@@ -21,20 +26,43 @@ var spins := {}
 
 func _ready():
 	layer = 4
-	panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 60)
+	add_child(room)
+	panel.theme = make_theme()
+	panel.anchor_right = 0.58
+	panel.anchor_bottom = 1.0
 	add_child(panel)
+	var columns := row(panel)
+	var side := VBoxContainer.new()
+	side.custom_minimum_size.x = 170
+	columns.add_child(side)
+	var logo := TextureRect.new()
+	logo.texture = load("res://assets/ui/logo.png")
+	logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	logo.custom_minimum_size = Vector2(160, 80)
+	side.add_child(logo)
 	var scroll := ScrollContainer.new()
-	panel.add_child(scroll)
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	columns.add_child(scroll)
 	var box := VBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(box)
-	var top := row(box)
-	button(top, "Crea partita", create)
-	button(top, "Chiudi [F2]", toggle)
+	for title in ["Panoramica", "Impostazioni", "Posizione"]:
+		var page := VBoxContainer.new()
+		box.add_child(page)
+		pages[title] = page
+		tabs[title] = button(side, title, open_page.bind(title))
+		tabs[title].toggle_mode = true
+		heading(page, title, 44)
+	button(side, "Chiudi [F2]", toggle)
+
+	var home: VBoxContainer = pages.Panoramica
 	info.text = "Crea una partita, oppure chiudi per giocare da solo."
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(info)
-	box.add_child(settings)
+	home.add_child(info)
+	button(home, "Crea partita", create)
+	home.add_child(settings)
+	heading(settings, "Invito per i telefoni", 30)
 	address.placeholder_text = "Indirizzo per i telefoni (https del tunnel)"
 	if FileAccess.file_exists(PUBLIC):
 		address.text = FileAccess.get_file_as_string(PUBLIC)
@@ -44,34 +72,103 @@ func _ready():
 	settings.add_child(address)
 	link.editable = false
 	settings.add_child(link)
-	button(settings, "Copia link d'invito", func(): DisplayServer.clipboard_set(link.text))
-	var values := row(settings)
-	for item in [["radius", "Raggio m", 20, 5000, 100], ["props", "Prop", 0, 50, 6], ["roundMinutes", "Minuti", 1, 360, 30]]:
+	button(settings, "Copia link", func(): DisplayServer.clipboard_set(link.text))
+	settings.add_child(summary)
+	settings.hide()
+	home.add_child(dynamic)
+
+	var options: VBoxContainer = pages.Impostazioni
+	note(options, "Si salvano da sole quando cambi un valore.")
+	heading(options, "Area, oggetti e monete", 30)
+	grid(options, "LOBBY_SETTINGS", [["radius", "Raggio area (m)", 20, 5000, 100], ["props", "Numero prop", 0, 50, 6],
+		["roundMinutes", "Durata round (min)", 1, 360, 30], ["propRespawnSeconds", "Ricarica prop (sec)", 0, 86400, 120],
+		["coinPerMinute", "Monete al minuto", 0, 10000, 1], ["coinPerProp", "Monete per prop", 0, 10000, 2], ["coinPerClue", "Monete per indizio", 0, 10000, 1]])
+	heading(options, "Tempi", 30)
+	grid(options, "FLOW_SETTINGS", [["act", "Ricerca prop (min)", 1, 120, 10], ["base", "Briefing in sede (min)", 1, 60, 5],
+		["remote", "Briefing a distanza (min)", 1, 60, 3], ["events", "Eventi del mostro", 0, 10, 3], ["decide", "Decisione (sec)", 10, 600, 60]])
+
+	var place: VBoxContainer = pages.Posizione
+	button(place, "Chiedi la posizione ai telefoni", func():
+		gps_log.text = ""
+		net.send({"type": "gps_request"}))
+	place.add_child(gps_log)
+	coords.placeholder_text = "oppure incolla: 43.1107, 12.3908"
+	place.add_child(coords)
+	button(place, "Imposta da coordinate", func():
+		var parts := coords.text.split(",")
+		if parts.size() == 2:
+			net.act("SET_ORIGIN", {"lat": float(parts[0]), "lon": float(parts[1]), "source": "manual"}))
+	net.gps_reply.connect(func(data: Dictionary):
+		gps_log.text += "%s: %s\n" % [data.name, "precisione %d m" % int(data.accuracy) if data.ok else str(data.error)])
+	open_page("Panoramica")
+	room.enter(true)
+
+func make_theme() -> Theme:
+	var theme := Theme.new()
+	var styles := [["PanelContainer", "panel", "08070a", 0.93], ["Button", "normal", "1a1014", 1.0], ["Button", "hover", "3a0c14", 1.0],
+		["Button", "pressed", "5a1220", 1.0], ["LineEdit", "normal", "120d10", 1.0], ["LineEdit", "read_only", "120d10", 1.0]]
+	for item in styles:
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color(item[2], item[3])
+		style.border_color = Color("27e0d6") if item[1] == "hover" else Color("4a2a33")
+		style.set_border_width_all(1)
+		style.set_corner_radius_all(2)
+		style.set_content_margin_all(8)
+		theme.set_stylebox(item[1], item[0], style)
+	theme.set_color("font_color", "Label", Color("f3ecec"))
+	return theme
+
+func heading(parent: Node, text: String, size: int):
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_override("font", load("res://assets/ui/vt323.ttf"))
+	label.add_theme_font_size_override("font_size", size)
+	label.add_theme_color_override("font_shadow_color", Color("ff2b4e", 0.6))
+	parent.add_child(label)
+
+func note(parent: Node, text: String):
+	var label := Label.new()
+	label.text = text
+	label.modulate.a = 0.6
+	parent.add_child(label)
+
+func grid(parent: Node, action: String, items: Array):
+	var table := GridContainer.new()
+	table.columns = 2
+	parent.add_child(table)
+	for item in items:
 		var label := Label.new()
 		label.text = item[1]
-		values.add_child(label)
+		table.add_child(label)
 		var spin := SpinBox.new()
 		spin.min_value = item[2]
 		spin.max_value = item[3]
 		spin.value = item[4]
-		values.add_child(spin)
+		table.add_child(spin)
 		spins[item[0]] = spin
-	button(values, "Salva", func():
-		var data := {}
-		for key in spins:
-			data[key] = int(spins[key].value)
-		net.act("LOBBY_SETTINGS", data))
-	var gps := row(settings)
-	button(gps, "Chiedi GPS ai telefoni", func(): net.send({"type": "gps_request"}))
-	coords.placeholder_text = "oppure: lat, lon"
-	coords.custom_minimum_size.x = 300
-	gps.add_child(coords)
-	button(gps, "Imposta base", func():
-		var parts := coords.text.split(",")
-		if parts.size() == 2:
-			net.act("SET_ORIGIN", {"lat": float(parts[0]), "lon": float(parts[1]), "source": "manual"}))
-	settings.hide()
-	box.add_child(dynamic)
+		spin.value_changed.connect(func(_value):
+			var data := {}
+			for other in items:
+				data[other[0]] = int(spins[other[0]].value)
+			net.act(action, data))
+
+func open_page(title: String):
+	for key in pages:
+		pages[key].visible = key == title
+		tabs[key].button_pressed = key == title
+
+# Allinea i campi ai valori salvati sul server.
+func sync_settings():
+	var game: Dictionary = state.game
+	var saved := {"radius": "radius_m", "props": "prop_count", "roundMinutes": "round_minutes", "propRespawnSeconds": "prop_respawn_seconds",
+		"coinPerMinute": "coin_per_minute", "coinPerProp": "coin_per_prop", "coinPerClue": "coin_per_clue"}
+	var values: Dictionary = state.get("flow_settings", {}).duplicate()
+	for key in saved:
+		values[key] = game.get(saved[key])
+	for key in spins:
+		if values.get(key) != null and not spins[key].get_line_edit().has_focus():
+			spins[key].set_value_no_signal(values[key])
+	summary.text = "Area %d m - %d prop - round %d min" % [int(spins.radius.value), int(spins.props.value), int(spins.roundMinutes.value)]
 
 func row(parent: Node) -> HBoxContainer:
 	var line := HBoxContainer.new()
@@ -87,6 +184,7 @@ func button(parent: Node, text: String, action: Callable) -> Button:
 
 func toggle():
 	panel.visible = not panel.visible
+	room.enter(panel.visible and (state.is_empty() or state.game.phase == "LOBBY"))
 	toggled.emit()
 
 # Avvia il server se non sta già girando su questo PC.
@@ -167,6 +265,14 @@ func apply(value: Dictionary):
 	elif was == "LOBBY" and not lobby and panel.visible:
 		toggle()
 	settings.visible = lobby
+	for title in ["Impostazioni", "Posizione"]:
+		tabs[title].visible = lobby
+	if lobby:
+		sync_settings()
+		room.enter(panel.visible)
+	else:
+		open_page("Panoramica")
+		room.enter(false)
 	var flow: Dictionary = state.flow if state.get("flow") else {}
 	info.text = "Lobby: %d telefoni online - base GPS %s" % [phones().size(), "pronta" if game.origin_set else "mancante"] if lobby else \
 		"%s - %s - %s crediti" % [game.phase, flow.get("stage", ""), str(int(game.get("wallet", 0)))]
@@ -174,6 +280,7 @@ func apply(value: Dictionary):
 		state.players.map(func(p): return [p.id, p.name, p.alive, p.pending, p.inside_base, p.id in net.online])])
 	if next != signature:
 		signature = next
+		room.set_people(state.players.filter(func(p): return p.id != state.me.id).map(func(p): return {"name": p.name, "online": p.id in net.online}))
 		rebuild(flow)
 
 func phones() -> Array:
