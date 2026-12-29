@@ -1,7 +1,8 @@
 extends Control
-# Mappa satellitare (tile Esri, come la console web): trascina, rotella, clic per spostare la base.
+# Mappa stradale (OpenStreetMap): trascina, rotella, clic per spostare la base.
 signal picked(lat: float, lon: float)
-const URL := "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/%d/%d/%d"
+const URL := "https://tile.openstreetmap.org/%d/%d/%d.png"
+const CACHE := "user://tiles"
 const R := 6371000.0
 var zoom := 18
 var center := Vector2(43.1107, 12.3908) # lat, lon
@@ -44,15 +45,23 @@ func recenter():
 
 func load_tile(key: Vector3i):
 	tiles[key] = null
+	var path := "%s/%d_%d_%d.png" % [CACHE, key.z, key.x, key.y]
+	var image := Image.new()
+	if FileAccess.file_exists(path) and image.load_png_from_buffer(FileAccess.get_file_as_bytes(path)) == OK:
+		tiles[key] = ImageTexture.create_from_image(image)
+		queue_redraw.call_deferred()
+		return
 	var request := HTTPRequest.new()
 	request.timeout = 10.0
 	add_child(request)
-	request.request(URL % [key.z, key.y, key.x], ["User-Agent: Liberate"])
+	# OpenStreetMap chiede uno User-Agent riconoscibile e la cache locale
+	request.request(URL % [key.z, key.x, key.y], ["User-Agent: Liberate/0.1 (+https://github.com/Eta-Games/Liberate)"])
 	var result: Array = await request.request_completed
 	request.queue_free()
-	var image := Image.new()
-	if result[1] == 200 and image.load_jpg_from_buffer(result[3]) == OK:
+	if result[1] == 200 and image.load_png_from_buffer(result[3]) == OK:
 		tiles[key] = ImageTexture.create_from_image(image)
+		DirAccess.make_dir_recursive_absolute(CACHE)
+		FileAccess.open(path, FileAccess.WRITE).store_buffer(result[3])
 		queue_redraw()
 	else:
 		await get_tree().create_timer(5).timeout
@@ -85,7 +94,7 @@ func _draw():
 			var at := screen(lat, lon)
 			draw_circle(at, 6, Color("27e0d6"))
 			draw_string(font, at + Vector2(9, 4), str(p.name))
-	draw_string(font, Vector2(6, size.y - 6), "Esri World Imagery", HORIZONTAL_ALIGNMENT_LEFT, -1, 11)
+	draw_string(font, Vector2(6, size.y - 6), "© OpenStreetMap contributors", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color.BLACK)
 
 func set_zoom(value: int):
 	zoom = clampi(value, 3, 19)

@@ -122,6 +122,21 @@ func _ready():
 			net.act("SET_ORIGIN", {"lat": float(parts[0]), "lon": float(parts[1]), "source": "manual"}))
 	net.gps_reply.connect(func(data: Dictionary):
 		gps_log.text += "%s: %s\n" % [data.name, "precisione %d m" % int(data.accuracy) if data.ok else str(data.error)])
+	var gallery := GridContainer.new()
+	gallery.columns = 4
+	pages["Mostri"] = VBoxContainer.new()
+	tabs["Mostri"] = button(side, "Mostri", open_page.bind("Mostri"))
+	tabs["Mostri"].toggle_mode = true
+	box.add_child(pages.Mostri)
+	heading(pages.Mostri, "Mostri", 44)
+	pages.Mostri.add_child(gallery)
+	for file in ["thisman.png", "ciochins.jpg", "pacciani.jpg", "gnomo.jpg"]:
+		var picture := TextureRect.new()
+		picture.texture = load("res://assets/taccuino/" + file)
+		picture.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		picture.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		picture.custom_minimum_size = Vector2(180, 240)
+		gallery.add_child(picture)
 	open_page("Panoramica")
 	panel.hide()
 	update_room.call_deferred()

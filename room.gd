@@ -43,7 +43,7 @@ func _physics_process(_delta):
 	player.velocity = direction * (5.0 if Input.is_physical_key_pressed(KEY_SHIFT) else 3.0)
 	player.move_and_slide()
 	var page := target()
-	var names := {"Panoramica": "aprire il terminale", "Impostazioni": "cambiare le impostazioni", "Posizione": "aprire la mappa"}
+	var names := {"Panoramica": "aprire il terminale", "Impostazioni": "cambiare le impostazioni", "Posizione": "aprire la mappa", "Mostri": "guardare i mostri"}
 	tip.text = "" if busy else ("[E] per " + names[page] if page else "WASD per muoverti")
 
 func _unhandled_input(event):
