@@ -13,7 +13,8 @@ var signature := ""
 var room := preload("res://lobby.tscn").instantiate()
 var map := preload("res://map.gd").new()
 var side := VBoxContainer.new()
-var solo := false
+var public_url := ""
+var funnel_pid := -1
 var pages := {}
 var tabs := {}
 var summary := Label.new()
@@ -63,14 +64,10 @@ func _ready():
 	button(box, "Chiudi [Esc]", toggle)
 
 	var home: VBoxContainer = pages.Panoramica
-	info.text = "Crea una partita, oppure chiudi per giocare da solo."
+	info.text = "Crea una partita per cominciare."
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	home.add_child(info)
 	button(home, "Crea partita", create)
-	button(home, "Gioca da solo", func():
-		solo = true
-		panel.hide()
-		update_room())
 	home.add_child(settings)
 	heading(settings, "Invito per i telefoni", 30)
 	address.placeholder_text = "Indirizzo per i telefoni (https del tunnel)"
@@ -142,7 +139,7 @@ func _ready():
 	update_room.call_deferred()
 
 func in_room() -> bool:
-	return not solo and (state.is_empty() or state.game.phase == "LOBBY")
+	return state.is_empty() or state.game.phase == "LOBBY"
 
 func busy() -> bool:
 	return panel.visible or room.active
@@ -254,6 +251,10 @@ func ensure_server() -> bool:
 		var problem := check_server()
 		if problem != "":
 			return fail(problem)
+		find_public_url()
+		if public_url != "":
+			# serve al server per il link e per comparire nella lista dell'app Android
+			OS.set_environment("PUBLIC_BASE_URL", public_url)
 		OS.set_environment("DB_PATH", ProjectSettings.globalize_path("user://game.sqlite"))
 		pid = OS.create_process("node", [ProjectSettings.globalize_path("res://server/src/server.js")])
 		if pid <= 0:
@@ -267,6 +268,48 @@ func ensure_server() -> bool:
 			return fail("Il server si è chiuso subito. Lancia «npm start» nella cartella server per vedere l'errore.")
 		info.text = "Avvio del server... %d s" % ((Time.get_ticks_msec() - start) / 1000)
 	return fail("Il server non risponde sulla porta %d. Lancia «npm start» nella cartella server." % PORT)
+
+# Indirizzo https di questo PC su Tailscale, vuoto se Tailscale non c'è.
+func find_public_url():
+	var output: Array = []
+	if OS.execute("tailscale", ["status", "--json"], output) != 0:
+		return
+	var data = JSON.parse_string(output[0])
+	if data is Dictionary and data.get("Self"):
+		var host := str(data.Self.get("DNSName", "")).trim_suffix(".")
+		if host != "":
+			public_url = "https://" + host
+
+func reachable(url: String) -> bool:
+	var request := HTTPRequest.new()
+	request.timeout = 5.0
+	add_child(request)
+	var code := 0
+	if request.request(url + "/session") == OK:
+		var result: Array = await request.request_completed
+		code = result[1]
+	request.queue_free()
+	return code == 401
+
+# Accende il funnel (se non lo è già) e mette l'indirizzo nel link d'invito.
+func start_funnel():
+	if public_url == "":
+		find_public_url()
+	if public_url == "":
+		info.text = "Tailscale non trovato o non collegato: avvialo, oppure scrivi l'indirizzo a mano."
+		return
+	address.text = public_url
+	FileAccess.open(PUBLIC, FileAccess.WRITE).store_string(public_url)
+	show_link()
+	if await reachable(public_url):
+		return
+	if funnel_pid <= 0 or not OS.is_process_running(funnel_pid):
+		funnel_pid = OS.create_process("tailscale", ["funnel", str(PORT)])
+	for attempt in 6:
+		await get_tree().create_timer(2.0).timeout
+		if await reachable(public_url):
+			return
+	info.text = "Il funnel non risponde ancora: lancia «tailscale funnel %d» in un terminale e guarda cosa dice." % PORT
 
 # Prova Node e le librerie prima di lanciare il server, così l'errore si vede.
 func check_server() -> String:
@@ -297,6 +340,7 @@ func create():
 		return
 	var room: Dictionary = JSON.parse_string(result[1].get_string_from_utf8())
 	net.link(net.base + "#" + room.token)
+	start_funnel()
 
 func load_invite():
 	var result: Array = await net.fetch("/invite")
@@ -319,7 +363,6 @@ func apply(value: Dictionary):
 	var game: Dictionary = state.game
 	var lobby: bool = game.phase == "LOBBY"
 	if game.id != old_id:
-		solo = false
 		load_invite()
 	elif was == "LOBBY" and not lobby:
 		panel.hide()
@@ -398,5 +441,6 @@ func rebuild(flow: Dictionary):
 	button(vote, "Vota entità", func(): net.act("VOTE", {"entity": entity.get_item_text(entity.selected)}))
 
 func _exit_tree():
-	if pid > 0:
-		OS.kill(pid)
+	for process in [pid, funnel_pid]:
+		if process > 0:
+			OS.kill(process)
