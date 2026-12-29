@@ -344,9 +344,16 @@ func start_funnel():
 
 func funnel_on() -> bool:
 	var output: Array = []
-	OS.execute("tailscale", ["funnel", "status"], output)
-	var text := "".join(output)
-	return text.contains("(Funnel on)") and text.contains(":%d" % PORT)
+	OS.execute("tailscale", ["funnel", "status", "--json"], output)
+	var data = JSON.parse_string("".join(output))
+	if not data is Dictionary:
+		return false
+	for config in [data] + data.get("Foreground", {}).values():
+		var web: Dictionary = config.get("Web", {})
+		for host in config.get("AllowFunnel", {}):
+			if config["AllowFunnel"][host] and JSON.stringify(web.get(host, {})).contains(":%d\"" % PORT):
+				return true
+	return false
 
 func open_funnel():
 	if funnel_pid > 0 and OS.is_process_running(funnel_pid):
