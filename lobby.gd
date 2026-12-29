@@ -22,6 +22,7 @@ var gps_log := Label.new()
 var place_tools: Array[Control] = []
 var panel := PanelContainer.new()
 var info := Label.new()
+var problem := Label.new()
 var address := LineEdit.new()
 var link := LineEdit.new()
 var coords := LineEdit.new()
@@ -68,6 +69,7 @@ func _ready():
 	info.text = "Crea una partita per cominciare."
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	home.add_child(info)
+	add_problem(home)
 	button(home, "Crea partita", create)
 	home.add_child(settings)
 	heading(settings, "Invito per i telefoni", 30)
@@ -143,6 +145,17 @@ func _ready():
 	open_page("Panoramica")
 	panel.hide()
 	update_room.call_deferred()
+
+func add_problem(parent: Node):
+	problem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	problem.add_theme_color_override("font_color", Color("ff5468"))
+	parent.add_child(problem)
+
+func show_problem(text: String):
+	problem.text = text
+	await get_tree().create_timer(8.0).timeout
+	if problem.text == text:
+		problem.text = ""
 
 func in_room() -> bool:
 	return state.is_empty() or state.game.phase == "LOBBY"

@@ -2,6 +2,7 @@ extends Node
 
 signal state_changed(state: Dictionary)
 signal message(text: String)
+signal failed(text: String)
 signal gps_reply(data: Dictionary)
 signal call_changed(call, group: String)
 
@@ -100,6 +101,7 @@ func receive(data):
 		state_changed.emit(data.state)
 	elif data.get("type") == "error":
 		message.emit(str(data.error))
+		failed.emit(str(data.error))
 	else:
 		handle_call(data)
 

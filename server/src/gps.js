@@ -34,6 +34,12 @@ export function lobbyGps(db,p,{lat,lon,accuracy},now){
  if(!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>90||Math.abs(lon)>180)throw new Error('Coordinate non valide.');
  db.prepare('UPDATE players SET gps_at=?,lat=?,lon=?,acc=? WHERE id=?').run(now,lat,lon,Number.isFinite(accuracy)?accuracy:null,p.id);
  const kicked=applyPhones(db,p.game_id,now);
+ roughBase(db,p.game_id,now);
  if(read(db,p.game_id).origin_lat!=null)reposition(db,p.game_id);
  return kicked;
+}
+function roughBase(db,g,now){
+ if(read(db,g).origin_lat!=null)return;
+ const p=db.prepare('SELECT lat,lon FROM players WHERE game_id=? AND is_admin=0 AND banned=0 AND lat IS NOT NULL AND acc<=75 AND gps_at>=? ORDER BY acc').get(g,now-FRESH_MS);
+ if(p)db.prepare('UPDATE games SET origin_lat=?,origin_lon=? WHERE id=?').run(p.lat,p.lon,g);
 }

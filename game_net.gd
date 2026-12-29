@@ -18,6 +18,7 @@ func _ready():
 	phone.toggled.connect(func(): free_mouse(phone.expanded or lobby.panel.visible or board.visible or tower_map.visible or notebook.visible or watching))
 	net.state_changed.connect(on_state)
 	net.message.connect(func(text: String): notice.text = text + "   [F2] partita   [G] mappa"; lobby.info.text = text)
+	net.failed.connect(lobby.show_problem)
 	build_ui_online()
 	if await lobby.ensure_server():
 		net.start()
