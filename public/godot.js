@@ -20,6 +20,6 @@ window.onRemote=({cmd,target,a,b})=>({
 setInterval(()=>{
  const open=!byId('callbox').hidden,groupMute=byText('Muta microfono')||byText('Riattiva microfono');
  window.liberateSend?.({type:'call_status',
-  call:open?{title:byId('calltitle').textContent,state:byId('callstate').textContent,incoming:!byId('accept').hidden,muted:byId('mute').textContent!=='Muta audio'}:null,
+  call:open?{title:byId('calltitle').textContent,state:byId('callstate').textContent,incoming:!byId('accept').hidden,muted:byId('mute').textContent==='Riattiva audio'}:null,
   group:byText('Entra nella chiamata')?'join':groupMute?groupMute.textContent:''});
 },500);
