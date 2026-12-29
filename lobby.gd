@@ -33,6 +33,7 @@ var dynamic := VBoxContainer.new()
 var spins := {}
 
 func _ready():
+	add_supervisor()
 	layer = 4
 	add_child(room)
 	panel.theme = make_theme()
@@ -170,6 +171,9 @@ func show_problem(text: String):
 	await get_tree().create_timer(8.0).timeout
 	if problem.text == text:
 		problem.text = ""
+
+func add_supervisor():
+	add_child(preload("res://supervisor.gd").new())
 
 func in_room() -> bool:
 	return state.is_empty() or state.game.phase == "LOBBY"
