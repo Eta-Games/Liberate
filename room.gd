@@ -1,58 +1,62 @@
 extends Node3D
-# La stanza della pre-lobby: chi si collega compare in piedi attorno al tavolo.
-var camera := Camera3D.new()
-var people := Node3D.new()
+# Pre-lobby percorribile: WASD, mouse, E davanti a terminale, tabellone o mappa.
+signal used(page: String)
+var active := false
+var busy := false
 var previous: Camera3D
+@onready var player: CharacterBody3D = $Player
+@onready var camera: Camera3D = $Player/Camera
+@onready var people: Node3D = $Persone
+@onready var tip: Label = $Hud/Tip
 
 func _ready():
-	position = Vector3(0, -100, 0)
-	var env := Environment.new()
-	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("08070a")
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("3a2a30")
-	camera.environment = env
-	camera.position = Vector3(0, 2.3, 4.6)
-	camera.rotation_degrees.x = -14
-	camera.h_offset = -1.8
-	add_child(camera)
-	var wood := Color("3b2a20")
-	var wall := Color("2a2226")
-	block(Vector3(9, 0.2, 9), Vector3(0, -0.1, 0), wood)
-	block(Vector3(9, 4, 0.2), Vector3(0, 2, -4), wall)
-	block(Vector3(0.2, 4, 9), Vector3(-4.5, 2, 0), wall)
-	block(Vector3(0.2, 4, 9), Vector3(4.5, 2, 0), wall)
-	block(Vector3(2.2, 0.1, 1.2), Vector3(0, 0.8, -0.6), wood)
-	for x in [-1.0, 1.0]:
-		block(Vector3(0.1, 0.8, 1.0), Vector3(x, 0.4, -0.6), wood)
-	var sign := Label3D.new()
-	sign.text = "LIBERATE"
-	sign.font = load("res://assets/ui/vt323.ttf")
-	sign.font_size = 160
-	sign.modulate = Color("ff2b4e")
-	sign.position = Vector3(0, 2.7, -3.85)
-	add_child(sign)
-	for item in [[Vector3(0, 3, -0.5), Color("ffd2a0"), 2.5], [Vector3(-3.5, 2, -3), Color("ff2b4e"), 1.2], [Vector3(3.5, 2, -3), Color("27e0d6"), 1.2]]:
-		var light := OmniLight3D.new()
-		light.position = item[0]
-		light.light_color = item[1]
-		light.light_energy = item[2]
-		light.omni_range = 8
-		light.shadow_enabled = true
-		add_child(light)
-	add_child(people)
+	enter(false)
 
-func block(size: Vector3, at: Vector3, color: Color):
-	var mesh := MeshInstance3D.new()
-	var shape := BoxMesh.new()
-	shape.size = size
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.9
-	shape.material = material
-	mesh.mesh = shape
-	mesh.position = at
-	add_child(mesh)
+func enter(value: bool):
+	active = value
+	visible = value
+	$Hud.visible = value
+	if value:
+		if get_viewport().get_camera_3d() != camera:
+			previous = get_viewport().get_camera_3d()
+		camera.make_current()
+	elif previous:
+		previous.make_current()
+
+func target() -> String:
+	var forward := -camera.global_basis.z
+	for node in get_tree().get_nodes_in_group("stazione"):
+		var to: Vector3 = node.global_position - player.global_position
+		to.y = 0
+		if to.length() < 2.0 and Vector3(forward.x, 0, forward.z).normalized().dot(to.normalized()) > 0.6:
+			return node.get_meta("page")
+	return ""
+
+func _physics_process(_delta):
+	if not active:
+		return
+	var move := Vector2.ZERO
+	if not busy:
+		move.x = float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A))
+		move.y = float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W))
+	var direction := player.global_basis * Vector3(move.x, 0, move.y).normalized()
+	player.velocity = direction * (5.0 if Input.is_physical_key_pressed(KEY_SHIFT) else 3.0)
+	player.move_and_slide()
+	var page := target()
+	var names := {"Panoramica": "aprire il terminale", "Impostazioni": "cambiare le impostazioni", "Posizione": "aprire la mappa"}
+	tip.text = "" if busy else ("[E] per " + names[page] if page else "WASD per muoverti")
+
+func _unhandled_input(event):
+	if not active or busy:
+		return
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		player.rotate_y(-event.relative.x * 0.0025)
+		camera.rotation.x = clampf(camera.rotation.x - event.relative.y * 0.0025, -1.3, 1.3)
+	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_E and target():
+		used.emit(target())
+		get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton and event.pressed:
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 func set_people(list: Array):
 	for child in people.get_children():
@@ -66,21 +70,11 @@ func set_people(list: Array):
 		material.albedo_color = Color("27e0d6") if list[i].online else Color("555055")
 		body.material = material
 		figure.mesh = body
-		# due file da quattro dietro al tavolo
-		figure.position = Vector3((i % 4) * 0.9 - 1.35, 0.75, -1.8 - int(i / 4) * 0.9)
+		figure.position = Vector3((i % 6) * 0.9 - 2.25, 0.75, -3.6 + int(i / 6) * 0.8)
 		var tag := Label3D.new()
 		tag.text = str(list[i].name)
 		tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		tag.font_size = 56
-		tag.position.y = 1.0 + int(i / 4) * 0.3
+		tag.position.y = 1.0
 		figure.add_child(tag)
 		people.add_child(figure)
-
-func enter(value: bool):
-	visible = value
-	if value:
-		if get_viewport().get_camera_3d() != camera:
-			previous = get_viewport().get_camera_3d()
-		camera.make_current()
-	elif previous:
-		previous.make_current()

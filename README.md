@@ -20,7 +20,7 @@ Il generatore è fuori, a destra in fondo. Suoni e texture in `assets/sfx` e `as
 Serve Node 22.13+; una volta sola: `cd server && npm install`. Non esiste una console web.
 
 1. Esegui il tunnel: `tailscale funnel 3000` (l'https serve ai telefoni per microfono e GPS).
-2. In Godot (F5) premi **Crea partita**, incolla l'indirizzo https del tunnel e copia il link d'invito.
+2. In Godot (F5) sei nella pre-lobby (WASD + E): al terminale **Crea partita**, al tabellone le impostazioni, alla mappa la base. Premi **Crea partita**, incolla l'indirizzo https del tunnel e copia il link d'invito.
 3. Quando i telefoni sono nella lobby: **Avvia round**, poi conferma il Centralinista.
 
 F2 apre lobby e comandi di partita. V apre il telefono (Y accetta, N chiude, M muta); la voce passa dal gioco. Usa le cuffie: non c'è cancellazione dell'eco.

@@ -10,7 +10,10 @@ var state := {}
 var pid := -1
 var invite := ""
 var signature := ""
-var room := preload("res://room.gd").new()
+var room := preload("res://lobby.tscn").instantiate()
+var map := preload("res://map.gd").new()
+var side := VBoxContainer.new()
+var solo := false
 var pages := {}
 var tabs := {}
 var summary := Label.new()
@@ -28,11 +31,13 @@ func _ready():
 	layer = 4
 	add_child(room)
 	panel.theme = make_theme()
-	panel.anchor_right = 0.58
-	panel.anchor_bottom = 1.0
+	panel.anchor_left = 0.08
+	panel.anchor_right = 0.92
+	panel.anchor_top = 0.06
+	panel.anchor_bottom = 0.94
+	room.used.connect(open_station)
 	add_child(panel)
 	var columns := row(panel)
-	var side := VBoxContainer.new()
 	side.custom_minimum_size.x = 170
 	columns.add_child(side)
 	var logo := TextureRect.new()
@@ -55,12 +60,17 @@ func _ready():
 		tabs[title].toggle_mode = true
 		heading(page, title, 44)
 	button(side, "Chiudi [F2]", toggle)
+	button(box, "Chiudi [Esc]", toggle)
 
 	var home: VBoxContainer = pages.Panoramica
 	info.text = "Crea una partita, oppure chiudi per giocare da solo."
 	info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	home.add_child(info)
 	button(home, "Crea partita", create)
+	button(home, "Gioca da solo", func():
+		solo = true
+		panel.hide()
+		update_room())
 	home.add_child(settings)
 	heading(settings, "Invito per i telefoni", 30)
 	address.placeholder_text = "Indirizzo per i telefoni (https del tunnel)"
@@ -88,6 +98,18 @@ func _ready():
 		["remote", "Briefing a distanza (min)", 1, 60, 3], ["events", "Eventi del mostro", 0, 10, 3], ["decide", "Decisione (sec)", 10, 600, 60]])
 
 	var place: VBoxContainer = pages.Posizione
+	map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	place.add_child(map)
+	var tools := row(place)
+	button(tools, "+", func(): map.set_zoom(map.zoom + 1))
+	button(tools, "-", func(): map.set_zoom(map.zoom - 1))
+	button(tools, "Centra sulla base", map.recenter)
+	button(tools, "Sposta la base sulla mappa", func():
+		map.placing = true
+		gps_log.text = "Clicca sulla mappa il punto della base.")
+	map.picked.connect(func(lat: float, lon: float):
+		gps_log.text = "Base: %.6f, %.6f" % [lat, lon]
+		net.act("SET_ORIGIN", {"lat": lat, "lon": lon, "source": "manual"}))
 	button(place, "Chiedi la posizione ai telefoni", func():
 		gps_log.text = ""
 		net.send({"type": "gps_request"}))
@@ -101,7 +123,27 @@ func _ready():
 	net.gps_reply.connect(func(data: Dictionary):
 		gps_log.text += "%s: %s\n" % [data.name, "precisione %d m" % int(data.accuracy) if data.ok else str(data.error)])
 	open_page("Panoramica")
-	room.enter(true)
+	panel.hide()
+	update_room.call_deferred()
+
+func in_room() -> bool:
+	return not solo and (state.is_empty() or state.game.phase == "LOBBY")
+
+func busy() -> bool:
+	return panel.visible or room.active
+
+func update_room():
+	var inside := in_room()
+	if inside != room.active:
+		room.enter(inside)
+	room.busy = panel.visible
+	side.visible = not inside
+	toggled.emit()
+
+func open_station(title: String):
+	open_page(title)
+	panel.show()
+	update_room()
 
 func make_theme() -> Theme:
 	var theme := Theme.new()
@@ -184,8 +226,9 @@ func button(parent: Node, text: String, action: Callable) -> Button:
 
 func toggle():
 	panel.visible = not panel.visible
-	room.enter(panel.visible and (state.is_empty() or state.game.phase == "LOBBY"))
-	toggled.emit()
+	if panel.visible and in_room():
+		open_page("Panoramica")
+	update_room()
 
 # Avvia il server se non sta già girando su questo PC.
 func ensure_server() -> bool:
@@ -261,18 +304,20 @@ func apply(value: Dictionary):
 	var game: Dictionary = state.game
 	var lobby: bool = game.phase == "LOBBY"
 	if game.id != old_id:
+		solo = false
 		load_invite()
-	elif was == "LOBBY" and not lobby and panel.visible:
-		toggle()
+	elif was == "LOBBY" and not lobby:
+		panel.hide()
 	settings.visible = lobby
 	for title in ["Impostazioni", "Posizione"]:
 		tabs[title].visible = lobby
 	if lobby:
 		sync_settings()
-		room.enter(panel.visible)
+		map.update_state(game, state.players.filter(func(p): return p.id != state.me.id))
 	else:
 		open_page("Panoramica")
-		room.enter(false)
+	if was != game.phase or game.id != old_id:
+		update_room()
 	var flow: Dictionary = state.flow if state.get("flow") else {}
 	info.text = "Lobby: %d telefoni online - base GPS %s" % [phones().size(), "pronta" if game.origin_set else "mancante"] if lobby else \
 		"%s - %s - %s crediti" % [game.phase, flow.get("stage", ""), str(int(game.get("wallet", 0)))]

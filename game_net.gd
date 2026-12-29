@@ -35,12 +35,9 @@ func build_ui_online():
 	lobby.net = net
 	add_child(lobby)
 	lobby.toggled.connect(func():
-		hud.visible = not lobby.panel.visible
+		hud.visible = not lobby.busy()
 		tip.visible = hud.visible
-		free_mouse(lobby.panel.visible or board.visible or notebook.visible or watching))
-	hud.hide()
-	tip.hide()
-	free_mouse(true)
+		free_mouse(lobby.panel.visible or (not lobby.room.active and (board.visible or notebook.visible or watching))))
 
 func on_state(state: Dictionary):
 	lobby.apply(state)
@@ -84,7 +81,11 @@ func _input(event):
 		lobby.toggle()
 		get_viewport().set_input_as_handled()
 		return
-	if not lobby.panel.visible and not phone_key(event):
+	if lobby.panel.visible and event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
+		lobby.toggle()
+		get_viewport().set_input_as_handled()
+		return
+	if not lobby.busy() and not phone_key(event):
 		super(event)
 
 func phone_key(event: InputEvent) -> bool:
@@ -109,19 +110,19 @@ func phone_key(event: InputEvent) -> bool:
 	return true
 
 func _unhandled_input(event):
-	if lobby.panel.visible:
+	if lobby.busy():
 		return
 	if net.active and over and event is InputEventKey and event.physical_keycode == KEY_R:
 		return
 	super(event)
 
 func _physics_process(delta):
-	if not lobby.panel.visible:
+	if not lobby.busy():
 		super(delta)
 
 func _process(delta):
 	# in pre-lobby l’orologio della notte sta fermo
-	if lobby.panel.visible and not net.active:
+	if lobby.busy() and not net.active:
 		return
 	if net.active:
 		time = minf(time, HOUR * 6 - delta - 0.01)
