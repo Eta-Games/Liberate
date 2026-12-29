@@ -12,7 +12,7 @@ import {WebSocketServer,WebSocket} from 'ws';
 import {openDB,seed,createRoom,joinRoom,authenticate,execute,snapshot} from './game.js';
 import {initWorker,tick} from './worker.js';
 import {createIce} from './ice.js';
-import {isGodot,preferBrowser,godotPhoto} from './godot.js';
+import {isGodot,preferBrowser,godotPhoto,relay} from './godot.js';
 import {fogNear} from './fog.js';
 import {apparition,lookOf,gnomePhoto,entityOf} from './entities.js';
 const db=openDB(process.env.DB_PATH||'game.sqlite');initWorker(db);
@@ -262,6 +262,7 @@ wss.on('connection',ws=>{
    if(a.action==='USE'&&extra.item==='LISTEN'){tapped=[...calls.values()].find(c=>c.game===actor.game_id&&c.accepted&&![c.host,c.target].includes(actor.id));if(!tapped)throw Error('Nessuna chiamata in corso da ascoltare.')}
    const result=execute(db,actor,a.key,a.action,extra);
    if(tapped){tapped.tap=actor.id;for(const id of [tapped.host,tapped.target])deliver(tapped.game,id,{type:'tap_start',id:tapped.id,to:actor.id})}send(ws,{type:'ack',key:a.key,result});closeFarPhones(actor.game_id,result.kicked);relogin(actor.game_id,result.relogin);if(a.action==='BAN_PLAYER')closeBannedPlayer(actor.game_id,a.payload?.target);if(a.action==='SHADOW'&&a.payload?.item==='DROP-CALL')shadowDropCall(actor.game_id);broadcast();return}
+  if(relay(ws,a,peers(ws.player.game_id),send))return;
   handleSignal(ws,a);
  }catch(e){send(ws,{type:'error',error:e.message})}});
 });

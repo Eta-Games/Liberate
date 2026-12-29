@@ -203,6 +203,7 @@ function drawPatch(info){
 }
 if($('patchStart'))$('patchStart').onclick=()=>send({type:'call_patch',a:$('patchA').value,b:$('patchB').value});
 async function handle(m){
+ if(m.type==='remote'){window.onRemote?.(m);return}
  if(m.type?.startsWith('tap_')){window.onTap?.(m);return}
  if(m.type?.startsWith('group_')){await window.onGroup?.(m);return}
  if(m.type==='state'){
