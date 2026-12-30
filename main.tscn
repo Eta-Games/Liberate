@@ -37,6 +37,9 @@
 
 [ext_resource type="PackedScene" path="res://telefono.tscn" id="telefono"]
 
+[ext_resource type="PackedScene" path="res://briefing.tscn" id="briefing"]
+[ext_resource type="PackedScene" path="res://negozio.tscn" id="negozio"]
+
 [sub_resource type="Environment" id="Environment_1u8w0"]
 background_mode = 1
 background_color = Color(0.01, 0.015, 0.03, 1)
@@ -15651,3 +15654,9 @@ omni_range = 7.0
 
 [node name="Telefono" parent="." instance=ExtResource("telefono")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.45, 1.5, 3)
+
+[node name="Briefing" parent="." instance=ExtResource("briefing")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -3.95, 1.55, 1.9)
+
+[node name="Negozio" parent="." instance=ExtResource("negozio")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.96, 1.45, -1.9)

@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="m1"]
+albedo_color = Color(0.27, 0.17, 0.09, 1)
+
+[sub_resource type="StandardMaterial3D" id="m2"]
+albedo_color = Color(0.45, 0.32, 0.18, 1)
+
+[sub_resource type="StandardMaterial3D" id="m3"]
+albedo_color = Color(0.55, 0.08, 0.06, 1)
+
+[sub_resource type="StandardMaterial3D" id="m4"]
+albedo_color = Color(0.1, 0.35, 0.22, 1)
+
+[sub_resource type="StandardMaterial3D" id="m5"]
+albedo_color = Color(0.7, 0.58, 0.2, 1)
+
+[sub_resource type="BoxMesh" id="b1"]
+material = SubResource("m1")
+size = Vector3(1.1, 1.4, 0.06)
+
+[sub_resource type="BoxMesh" id="b2"]
+material = SubResource("m2")
+size = Vector3(1.1, 0.04, 0.2)
+
+[sub_resource type="BoxMesh" id="b3"]
+material = SubResource("m3")
+size = Vector3(0.2, 0.22, 0.14)
+
+[sub_resource type="BoxMesh" id="b4"]
+material = SubResource("m4")
+size = Vector3(0.2, 0.16, 0.14)
+
+[sub_resource type="BoxMesh" id="b5"]
+material = SubResource("m5")
+size = Vector3(0.16, 0.2, 0.14)
+
+[node name="Negozio" type="Node3D"]
+
+[node name="Fondo" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("b1")
+
+[node name="Mensola0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.45, 0.1)
+mesh = SubResource("b2")
+
+[node name="Mensola1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0.1)
+mesh = SubResource("b2")
+
+[node name="Mensola2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0.1)
+mesh = SubResource("b2")
+
+[node name="Merce0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.34, -0.32, 0.11)
+mesh = SubResource("b3")
+
+[node name="Merce1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.33, 0.11)
+mesh = SubResource("b5")
+
+[node name="Merce2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, -0.35, 0.11)
+mesh = SubResource("b4")
+
+[node name="Merce3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.34, 0.05, 0.11)
+mesh = SubResource("b4")
+
+[node name="Merce4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0.11)
+mesh = SubResource("b3")
+
+[node name="Merce5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 0.07, 0.11)
+mesh = SubResource("b5")
+
+[node name="Merce6" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.34, 0.47, 0.11)
+mesh = SubResource("b5")
+
+[node name="Merce7" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0.11)
+mesh = SubResource("b4")
+
+[node name="Merce8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.34, 0.48, 0.11)
+mesh = SubResource("b3")
+
+[node name="Insegna" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0.05)
+pixel_size = 0.0018
+text = "NEGOZIO"
+font_size = 48
+

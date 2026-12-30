@@ -15,6 +15,8 @@ func _ready():
 	reset.pressed.connect(new_game)
 	board.net = net
 	phone.net = net
+	briefing.net = net
+	shop.net = net
 	net.call_changed.connect(phone.set_call)
 	net.call_event.connect(phone.on_event)
 	net.failed.connect(phone.show_note)
@@ -43,17 +45,19 @@ func build_ui_online():
 	lobby.net = net
 	add_child(lobby)
 	lobby.toggled.connect(func():
-		if lobby.busy() and phone.visible:
-			close_phone()
+		if lobby.busy() and station != "":
+			close_station()
 		hud.visible = not lobby.busy()
 		tip.visible = hud.visible
-		free_mouse(lobby.panel.visible or (not lobby.room.active and (board.visible or tower_map.visible or phone.visible or notebook.visible or watching))))
+		free_mouse(lobby.panel.visible or (not lobby.room.active and (board.visible or tower_map.visible or station != "" or notebook.visible or watching))))
 
 func on_state(state: Dictionary):
 	lobby.apply(state)
 	board.apply(state)
 	tower_map.apply(state, net.online)
 	phone.update_roster(state)
+	briefing.update(state)
+	shop.update(state)
 	show_reset(state.game.phase)
 	var phase: String = state.game.phase
 	atmo.moment = moment_of(phase, state.get("flow"))
@@ -66,8 +70,8 @@ func on_state(state: Dictionary):
 		notebook.hide()
 		if tower_map.visible:
 			close_map()
-		if phone.visible:
-			close_phone()
+		if station != "":
+			close_station()
 		center.text = "La squadra ha vinto" if phase == "VICTORY_TEAM" else "Partita persa"
 	elif not ending and over and net.active:
 		over = false
