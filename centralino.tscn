@@ -1,0 +1,135 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="m1"]
+albedo_color = Color(0.2, 0.13, 0.08, 1)
+
+[sub_resource type="StandardMaterial3D" id="m2"]
+albedo_color = Color(0.55, 0.45, 0.25, 1)
+metallic = 0.7
+
+[sub_resource type="StandardMaterial3D" id="m3"]
+albedo_color = Color(0.02, 0.02, 0.02, 1)
+
+[sub_resource type="StandardMaterial3D" id="m4"]
+albedo_color = Color(0.8, 0.12, 0.18, 1)
+
+[sub_resource type="StandardMaterial3D" id="m5"]
+albedo_color = Color(0.15, 0.65, 0.6, 1)
+
+[sub_resource type="StandardMaterial3D" id="m6"]
+albedo_color = Color(0.2, 1, 0.5, 1)
+emission_enabled = true
+emission = Color(0.1, 1, 0.4, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="BoxMesh" id="b1"]
+material = SubResource("m1")
+size = Vector3(0.8, 0.62, 0.1)
+
+[sub_resource type="BoxMesh" id="b2"]
+material = SubResource("m2")
+size = Vector3(0.09, 0.09, 0.02)
+
+[sub_resource type="BoxMesh" id="b3"]
+material = SubResource("m3")
+size = Vector3(0.04, 0.04, 0.02)
+
+[sub_resource type="BoxMesh" id="b4"]
+material = SubResource("m4")
+size = Vector3(0.018, 0.34, 0.018)
+
+[sub_resource type="BoxMesh" id="b5"]
+material = SubResource("m5")
+size = Vector3(0.018, 0.34, 0.018)
+
+[sub_resource type="BoxMesh" id="b6"]
+material = SubResource("m4")
+size = Vector3(0.05, 0.08, 0.05)
+
+[sub_resource type="BoxMesh" id="b7"]
+material = SubResource("m5")
+size = Vector3(0.05, 0.08, 0.05)
+
+[sub_resource type="BoxMesh" id="b8"]
+material = SubResource("m6")
+size = Vector3(0.05, 0.05, 0.02)
+
+[node name="Centralino" type="Node3D"]
+
+[node name="Cassa" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+mesh = SubResource("b1")
+
+[node name="Presa0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.12, 0.055)
+mesh = SubResource("b2")
+
+[node name="Foro0" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0.12, 0.068)
+mesh = SubResource("b3")
+
+[node name="Presa1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0.055)
+mesh = SubResource("b2")
+
+[node name="Foro1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, 0.068)
+mesh = SubResource("b3")
+
+[node name="Presa2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.12, 0.055)
+mesh = SubResource("b2")
+
+[node name="Foro2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0.12, 0.068)
+mesh = SubResource("b3")
+
+[node name="Presa3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, -0.05, 0.055)
+mesh = SubResource("b2")
+
+[node name="Foro3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, -0.05, 0.068)
+mesh = SubResource("b3")
+
+[node name="Presa4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0.055)
+mesh = SubResource("b2")
+
+[node name="Foro4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0.068)
+mesh = SubResource("b3")
+
+[node name="Presa5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, -0.05, 0.055)
+mesh = SubResource("b2")
+
+[node name="Foro5" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, -0.05, 0.068)
+mesh = SubResource("b3")
+
+[node name="CavoRosso" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.94, -0.34, 0, 0.34, 0.94, 0, 0, 0, 1, -0.17, -0.4, 0.07)
+mesh = SubResource("b4")
+
+[node name="CavoVerde" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.94, 0.34, 0, -0.34, 0.94, 0, 0, 0, 1, 0.17, -0.4, 0.07)
+mesh = SubResource("b5")
+
+[node name="SpinaRossa" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.11, -0.22, 0.07)
+mesh = SubResource("b6")
+
+[node name="SpinaVerde" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.11, -0.22, 0.07)
+mesh = SubResource("b7")
+
+[node name="Spia" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33, 0.25, 0.055)
+mesh = SubResource("b8")
+
+[node name="Targa" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0.056)
+pixel_size = 0.0015
+text = "PATCH-LINK"
+font_size = 48

@@ -19,6 +19,7 @@ func _ready():
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.theme = preload("res://ui_theme.gd").make(Color("d39a5b"))
 	add_child(root)
 	root.add_child(view)
 	view.custom_minimum_size = Vector2.ZERO

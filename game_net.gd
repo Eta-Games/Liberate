@@ -17,6 +17,10 @@ func _ready():
 	phone.net = net
 	briefing.net = net
 	shop.net = net
+	patchboard.net = net
+	net.failed.connect(func(text: String):
+		shop.show_note(text)
+		patchboard.show_note(text))
 	net.call_changed.connect(phone.set_call)
 	net.call_event.connect(phone.on_event)
 	net.failed.connect(phone.show_note)
@@ -58,6 +62,9 @@ func on_state(state: Dictionary):
 	phone.update_roster(state)
 	briefing.update(state)
 	shop.update(state)
+	patchboard.update(state)
+	if station == "patch" and not patchboard.owned():
+		close_station()
 	show_reset(state.game.phase)
 	var phase: String = state.game.phase
 	atmo.moment = moment_of(phase, state.get("flow"))

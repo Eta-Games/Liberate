@@ -1,7 +1,7 @@
 extends "res://station.gd"
 # Postazione briefing: richiamo in sede con il registro degli ingressi e videochiamata (ancora da collegare).
 
-var briefing_box := VBoxContainer.new()
+var briefing_box: VBoxContainer
 var briefing_info: Label
 var recall: Button
 var register := VBoxContainer.new()
@@ -12,17 +12,21 @@ var register_key := ""
 var tiles := GridContainer.new()
 var tiles_key := ""
 
+func _init():
+	heading = "BRIEFING"
+	accent = Color("8fb4ff")
+
 func build():
-	box.add_child(briefing_box)
-	briefing_info = text(briefing_box, "BRIEFING IN SEDE")
+	briefing_box = card("IN SEDE")
+	briefing_info = text(briefing_box, "")
 	recall = button(briefing_box, "Richiama tutti in sede", func(): net.act("BRIEFING", {"mode": "base"}))
 	briefing_box.add_child(register)
-	briefing_box.hide()
-	text(box, "VIDEOCHIAMATA")
+	briefing_box.get_parent().hide()
+	var video := card("VIDEOCHIAMATA")
 	tiles.columns = 2
-	box.add_child(tiles)
-	button(box, "Avvia videochiamata").disabled = true
-	text(box, "Video in arrivo.")
+	video.add_child(tiles)
+	button(video, "Avvia videochiamata").disabled = true
+	text(video, "Video in arrivo.").add_theme_color_override("font_color", UI.DIM)
 
 # un riquadro vuoto per ogni giocatore vivo: qui andrà il suo video
 func update_call(state: Dictionary):
@@ -37,14 +41,14 @@ func update_call(state: Dictionary):
 		var tile := button(tiles, "%s\nnessun video" % p.name)
 		tile.disabled = true
 		tile.clip_text = true
-		tile.custom_minimum_size = Vector2(150, 90)
+		tile.custom_minimum_size = Vector2(160, 90)
 
 # briefing in sede: richiamo e registro di chi ha chiesto di entrare
 func update(state: Dictionary):
 	update_call(state)
 	var flow = state.get("flow")
 	# solo il Centralinista richiama la squadra
-	briefing_box.visible = net.patch != null and flow != null
+	briefing_box.get_parent().visible = net.patch != null and flow != null
 	if flow == null:
 		stage = ""
 		requests.clear()
@@ -68,7 +72,7 @@ func update(state: Dictionary):
 		hint = "La ricerca è finita: richiama la squadra."
 	elif here:
 		hint = "Briefing in sede in corso."
-	briefing_info.text = "BRIEFING IN SEDE\n%s\nRichieste di ingresso: %d" % [hint, requests.size()]
+	briefing_info.text = "%s\nRichieste di ingresso: %d" % [hint, requests.size()]
 	var key := JSON.stringify([players.map(func(p): return [p.id, p.name, p.get("pending", 0), p.get("inside_base", 0)]), requests])
 	if key == register_key:
 		return

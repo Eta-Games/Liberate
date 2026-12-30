@@ -499,7 +499,6 @@ func rebuild(flow: Dictionary):
 	button(actions, "Briefing in sede", func(): net.act("BRIEFING", {"mode": "base"}))
 	button(actions, "Briefing a distanza", func(): net.act("BRIEFING", {"mode": "remote"}))
 	button(actions, "Voto impostore", func(): net.act("START_BALLOT", {}))
-	button(actions, "Compra PATCH-LINK", func(): net.act("BUY", {"item": "PATCH-LINK"}))
 	var vote := row(dynamic)
 	var entity := OptionButton.new()
 	for id in game.entity_catalog:

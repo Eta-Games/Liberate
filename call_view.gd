@@ -35,7 +35,7 @@ func row(left: Label, right: Label):
 	var box := HBoxContainer.new()
 	add_child(box)
 	for label in [left, right]:
-		label.add_theme_font_size_override("font_size", 12)
+		label.add_theme_font_size_override("font_size", 15)
 		box.add_child(label)
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 

@@ -40,6 +40,7 @@ func _ready():
 	var root := Control.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.theme = preload("res://ui_theme.gd").make(Color("d39a5b"))
 	add_child(root)
 	area.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	area.clip_contents = true

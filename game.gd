@@ -24,6 +24,7 @@ var notebook := preload("res://notebook.gd").new()
 var phone := preload("res://phone.gd").new()
 var briefing := preload("res://briefing.gd").new()
 var shop := preload("res://shop.gd").new()
+var patchboard := preload("res://patchboard.gd").new()
 var stations := {}   # id -> {node, ui, distance}
 var station := ""    # postazione aperta
 const BOARD_AT := Vector3(0, 1.65, 2.97)   # parete di fondo
@@ -79,7 +80,10 @@ func _ready():
 	phone.device = telephone
 	stations = {"telefono": {"node": telephone, "ui": phone, "distance": 0.9},
 		"briefing": {"node": $Briefing, "ui": briefing, "distance": 1.4},
-		"negozio": {"node": $Negozio, "ui": shop, "distance": 1.6}}
+		"negozio": {"node": $Negozio, "ui": shop, "distance": 1.6},
+		"patch": {"node": $Centralino, "ui": patchboard, "distance": 1.2}}
+	patchboard.device = $Centralino
+	$Centralino.hide()   # compare solo dopo averlo comprato
 	for id in stations:
 		add_child(stations[id].ui)
 	wall = board.build_wall()
@@ -302,7 +306,7 @@ func spot() -> String:
 	for id in stations:
 		var node: Node3D = stations[id].node
 		var front := node.position + node.basis.z * 0.6
-		if not outside() and p.distance_to(Vector3(front.x, 0, front.z)) < 0.9:
+		if node.visible and not outside() and p.distance_to(Vector3(front.x, 0, front.z)) < 0.9:
 			return id
 	for id in closed:
 		if p.distance_to(Vector3(4.1 * DOOR_SIDE[id], 0, 0)) < 1.6:
@@ -413,7 +417,7 @@ func use_station(id: String):
 	if over:
 		body.show()
 		return
-	create_tween().set_trans(Tween.TRANS_SINE).tween_property(camera, "h_offset", phone.MENU_WIDTH / 2 / scale_px, 0.4)
+	create_tween().set_trans(Tween.TRANS_SINE).tween_property(camera, "h_offset", stations[id].ui.width / 2 / scale_px, 0.4)
 	station = id
 	stations[id].ui.open()
 	free_mouse(true)
@@ -605,7 +609,7 @@ func _process(delta):
 		hud.text += "\n%s REC   CAM %d - %s   %02d:%02d:%02d" % ["●" if int(time * 2) % 2 == 0 else "  ", cam_index + 1, CAMS[cam_index][0], (clock / 3600) if clock >= 3600 else 12, clock / 60 % 60, clock % 60]
 		tip.text = ""
 	else:
-		var hints := {"board": "[E] bacheca delle prove", "pc": "[E] telecamere", "porta_sx": "[E] porta", "porta_dx": "[E] porta", "gen": "Tieni [E] per ricaricare", "mappa": "[E] mappa", "telefono": "[E] telefono", "briefing": "[E] briefing", "negozio": "[E] negozio",
+		var hints := {"board": "[E] bacheca delle prove", "pc": "[E] telecamere", "porta_sx": "[E] porta", "porta_dx": "[E] porta", "gen": "Tieni [E] per ricaricare", "mappa": "[E] mappa", "telefono": "[E] telefono", "briefing": "[E] briefing", "negozio": "[E] negozio", "patch": "[E] patch-link",
 			"scala": "[E] scendi" if player.position.y > 1.0 else "[E] sali sulla torre"}
 		tip.text = hints.get(at, "WASD muovi   Shift corri   F torcia   C foto   TAB taccuino")
 		if closed.has(at) and outside():
